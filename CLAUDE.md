@@ -9,6 +9,7 @@ NimShare ist **Produkt Nr. 3** (nach Nashira und Foliolux): selbst gehostetes Fi
 
 - Jeder Push auf `main` baut über `.github/workflows/container.yml` ein Image nach `ghcr.io/mnimtz/nimshare`, und die Azure App Service zieht es: **Push auf `main` = Live-Deploy auf nimshare.com.** Nur nach ausdrücklichem OK des Nutzers pushen.
 - Arbeit auf eigenen Branches, Zusammenführen über Pull Request.
+- **Release = Merge + Versions-Tag:** Nach dem Merge den Merge-Commit auf `main` mit `vX.Y.Z` taggen (gleich `VERSION`) und den Tag pushen (`git tag v1.12.NN <merge-commit> && git push origin v1.12.NN`). Ohne Tag erkennt die Azure Web App die neue Version nicht. Tag nur nach ausdrücklichem OK des Nutzers; CI prüft, dass Tag und `VERSION` übereinstimmen.
 - Es gibt nur noch einen Stand: Server **und** iOS-App liegen auf `main` (der frühere Branch `redesign/ios-mobile-v2` ist seit 14.12.2026 zusammengeführt).
 
 ## Versionen

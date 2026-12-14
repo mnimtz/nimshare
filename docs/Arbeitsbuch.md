@@ -37,6 +37,7 @@
 
 - **Azure App Settings:** `App__PublicBaseUrl=https://nimshare.com` setzen (sonst folgen Links in E-Mails dem Host-Header; der Server warnt beim Start).
 - **Deploy-Überlappung:** In der App Service prüfen, dass beim Image-Wechsel nicht zwei Container gleichzeitig auf die SQLite-DB schreiben (WAL auf Azure Files).
+- **Release:** PR zusammenführen, dann Merge-Commit mit `v1.12.25` taggen und den Tag pushen; erst damit zieht die Azure Web App die neue Version.
 - **Nach dem Deploy:** Log auf „V212_Baseline gestempelt“ und `/health` prüfen; meldet der Start fehlende Spalten, Startzustand im Admin-Bereich ansehen.
 - **App Store Connect vor iOS 2.1.0:** App-Datenschutz anpassen: „Ungefährer Standort“ (App-Funktion, nicht verknüpft, kein Tracking) hinzufügen, „Absturzdaten“ entfernen.
 
