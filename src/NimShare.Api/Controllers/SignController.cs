@@ -198,7 +198,7 @@ public class SignController : Controller
         }
         try
         {
-            using var cert = new System.Security.Cryptography.X509Certificates.X509Certificate2(
+            using var cert = System.Security.Cryptography.X509Certificates.X509CertificateLoader.LoadPkcs12(
                 bytes,
                 password ?? "",
                 System.Security.Cryptography.X509Certificates.X509KeyStorageFlags.EphemeralKeySet);

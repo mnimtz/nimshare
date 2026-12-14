@@ -76,7 +76,7 @@ public class LandingTemplateController : Controller
     [HttpPost("/settings/landing/{scopeName}/upload")]
     [ValidateAntiForgeryToken]
     [RequestSizeLimit(6 * 1024 * 1024)]
-    public async Task<IActionResult> Upload(string scopeName, string kind, [FromForm] IFormFile file, CancellationToken ct)
+    public async Task<IActionResult> Upload(string scopeName, string kind, IFormFile file, CancellationToken ct)
     {
         var (t, backUrl) = await ResolveTargetAsync(scopeName, ct);
         if (t is null) return Forbid();

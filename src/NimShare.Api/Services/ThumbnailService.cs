@@ -252,6 +252,15 @@ public class ThumbnailWorker : BackgroundService
             return;
         }
 
+        // v1.12.25 (Z3): sehr große Quellen nicht in den Speicher laden.
+        var probeSize = await _blobs.ProbeAsync(job.BlobPath, ct);
+        if (probeSize.SizeBytes > MagickLimits.MaxThumbnailSourceBytes)
+        {
+            _log.LogWarning("Thumb SKIP {File}: {Bytes}B über dem Limit", job.BlobPath, probeSize.SizeBytes);
+            _svc.MarkFailed(job.FileId);
+            return;
+        }
+        MagickLimits.Apply();
         using var srcMs = new MemoryStream();
         var swDl = System.Diagnostics.Stopwatch.StartNew();
         await _blobs.DownloadToAsync(job.BlobPath, srcMs, ct);
@@ -323,8 +332,7 @@ public class ThumbnailWorker : BackgroundService
             ms.Position = 0;
             var dirs = MetadataExtractor.ImageMetadataReader.ReadMetadata(ms);
             var g = dirs.OfType<MetadataExtractor.Formats.Exif.GpsDirectory>().FirstOrDefault();
-            var loc = g?.GetGeoLocation();
-            if (loc is not null && !loc.IsZero
+            if (g?.GetGeoLocation() is { } loc && !loc.IsZero
                 && !double.IsNaN(loc.Latitude) && !double.IsNaN(loc.Longitude)
                 && loc.Latitude is >= -90 and <= 90 && loc.Longitude is >= -180 and <= 180)
                 return (loc.Latitude, loc.Longitude);

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authentication;
 using System.Globalization;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
@@ -129,6 +130,31 @@ var authBuilder = builder.Services.AddAuthentication(CookieAuthenticationDefault
             ctx.Response.Redirect(ctx.RedirectUri);
             return Task.CompletedTask;
         };
+        // v1.12.25: API-Aufrufe ohne Berechtigung bekommen 403 statt eines
+        // 302 auf /login (Clients konnten "verboten" nicht von "abgemeldet"
+        // unterscheiden).
+        options.Events.OnRedirectToAccessDenied = ctx =>
+        {
+            if (ctx.Request.Path.StartsWithSegments("/api"))
+            {
+                ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
+                return Task.CompletedTask;
+            }
+            ctx.Response.Redirect(ctx.RedirectUri);
+            return Task.CompletedTask;
+        };
+        // v1.12.25 (SECURITY): Sitzung bei Deaktivierung, Rollen- oder
+        // Passwortwechsel beenden (siehe SessionValidator).
+        options.Events.OnValidatePrincipal = async ctx =>
+        {
+            if (ctx.Principal is null) return;
+            var validator = ctx.HttpContext.RequestServices.GetRequiredService<ISessionValidator>();
+            if (!await validator.IsValidAsync(ctx.Principal, ctx.HttpContext.RequestAborted))
+            {
+                ctx.RejectPrincipal();
+                await ctx.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            }
+        };
     });
 
 if (entraConfigured)
@@ -151,17 +177,37 @@ if (entraConfigured)
 // Coexists with the Entra Bearer scheme (when Entra is configured) — the ApiUser
 // policy accepts either.
 builder.Services.AddSingleton<IJwtTokenService, JwtTokenService>();
+builder.Services.AddSingleton<ISessionValidator, SessionValidator>();
+builder.Services.AddSingleton<ILoginThrottle, LoginThrottle>();
+// v1.12.25 (Z3): ImageMagick-Grenzen prozessweit beim Start setzen.
+MagickLimits.Apply();
+// v1.12.25 (SECURITY, S10): ohne App:PublicBaseUrl bauen Passwort-Reset- und
+// Einladungs-Mails ihre Links aus dem Host-Header der Anfrage — ein Angreifer
+// kann so Reset-Links auf seine Domain umbiegen.
+if (!builder.Environment.IsDevelopment() && string.IsNullOrWhiteSpace(builder.Configuration[PublicUrlExtensions.ConfigKey]))
+    Console.WriteLine("[STARTUP][WARN] App:PublicBaseUrl ist nicht gesetzt — Links in E-Mails folgen dem Host-Header. Bitte App__PublicBaseUrl setzen.");
 {
-    // A separate helper to build the scheme without pulling the whole service
-    // provider up here — the JwtTokenService is a singleton so it's safe to
-    // resolve once.
-    using var sp = builder.Services.BuildServiceProvider();
-    var jwt = sp.GetRequiredService<IJwtTokenService>();
+    // v1.12.25: Validierungsparameter über das Options-System aus dem
+    // registrierten Singleton holen. Vorher baute ein zweiter
+    // BuildServiceProvider() eine Kopie ALLER Singletons (ASP0000).
+    builder.Services.AddOptions<Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerOptions>(JwtTokenService.SchemeName)
+        .Configure<IJwtTokenService>((o, jwt) => o.TokenValidationParameters = jwt.ValidationParameters);
     builder.Services.AddAuthentication()
         .AddJwtBearer(JwtTokenService.SchemeName, o =>
         {
-            o.TokenValidationParameters = jwt.ValidationParameters;
             o.SaveToken = true;
+            // v1.12.25 (SECURITY): deaktivierte Benutzer / geänderte Passwörter
+            // und Rollen machen bestehende App-Tokens ungültig.
+            o.Events = new Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerEvents
+            {
+                OnTokenValidated = async ctx =>
+                {
+                    if (ctx.Principal is null) return;
+                    var validator = ctx.HttpContext.RequestServices.GetRequiredService<ISessionValidator>();
+                    if (!await validator.IsValidAsync(ctx.Principal, ctx.HttpContext.RequestAborted))
+                        ctx.Fail("Session revoked.");
+                },
+            };
         })
         .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, ApiTokenAuthHandler>(
             ApiTokenAuthHandler.SchemeName, _ => { });
@@ -216,7 +262,7 @@ builder.Services.AddAntiforgery(o => o.HeaderName = "X-XSRF-TOKEN");
             "..", "..", "data", "dp-keys");
     }
     // Normalize
-    keysPath = Path.GetFullPath(keysPath);
+    keysPath = Path.GetFullPath(keysPath!);
     bool persistent = false;
     try
     {
@@ -324,6 +370,18 @@ builder.Services.AddRateLimiter(o =>
                 Window = TimeSpan.FromMinutes(1),
                 QueueLimit = 0,
             }));
+    // v1.12.25 (SECURITY): enges IP-Limit für alle Anmelde-Endpunkte (Login,
+    // 2FA, Setup, Passwort-Reset) — vorher ungedrosselt. 20/min reichen für
+    // Tippfehler und mehrere Geräte hinter einer NAT-Adresse.
+    o.AddPolicy("auth", ctx =>
+        System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: ctx.Connection.RemoteIpAddress?.ToString() ?? "anon",
+            factory: _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 20,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+            }));
     // v1.12 (Review F2): enger Limiter für den teuren KI-Auto-Branding-Endpoint
     // (Domain-Fetch + AI-Call + Blob + DB-Row pro Aufruf) — pro User (Fallback IP).
     o.AddPolicy("ai-branding", ctx =>
@@ -345,6 +403,9 @@ builder.Services.AddSwaggerGen(c =>
     c.DocInclusionPredicate((_, api) =>
         (api.RelativePath ?? "").StartsWith("api/", StringComparison.OrdinalIgnoreCase));
     c.SwaggerDoc("v1", new() { Title = "NimShare API", Version = "v1" });
+    // v1.12.25: viele Controller haben gleichnamige verschachtelte Request-Typen
+    // (CreateReq …) — ohne eindeutige Ids brach die Swagger-Erzeugung ab.
+    c.CustomSchemaIds(t => (t.FullName ?? t.Name).Replace("NimShare.Api.Controllers.", "").Replace('+', '.'));
 });
 
 // ── App services ───────────────────────────────────────────────────────────
@@ -412,6 +473,12 @@ builder.Services.AddHostedService<RecurringUploadReopenerService>();
 // v1.11.50: räumt abgelaufene, nicht-permanente Links/Upload-Requests
 // stündlich weg — siehe ExpiredLinkCleanupService-Doku.
 builder.Services.AddHostedService<ExpiredLinkCleanupService>();
+// v1.12.25 (Z8): gemeinsamer Lösch-Dienst + Papierkorb-Frist.
+builder.Services.AddScoped<IFilePurgeService, FilePurgeService>();
+builder.Services.AddSingleton<TrashRetentionService>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<TrashRetentionService>());
+// v1.12.25 (Z9): offene KI-Aufträge nach Neustart nachholen.
+builder.Services.AddHostedService<AiCatchUpService>();
 
 // Session cookie backs the 2FA setup + login-challenge stashes.
 builder.Services.AddDistributedMemoryCache();
@@ -438,6 +505,10 @@ builder.Services.AddHttpClient("brandfetch", c =>
         c.MaxResponseContentBufferSize = 8_000_000;
     })
     .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
+// v1.12.25 (SECURITY, S8): Webhooks folgen keinen Redirects mehr und
+// verbinden nur zu öffentlichen IPs (Prüfung beim Verbindungsaufbau).
+builder.Services.AddHttpClient("nimshare-webhook")
+    .ConfigurePrimaryHttpMessageHandler(() => SsrfGuard.CreatePinnedHandler());
 builder.Services.AddScoped<IEmailGatewayService, EmailGatewayService>();
 builder.Services.AddScoped<IAiGatewayService, AiGatewayService>();
 builder.Services.AddSingleton<IAiPostProcessor, AiPostProcessor>();
@@ -522,6 +593,10 @@ using (var scope = app.Services.CreateScope())
     {
         try
         {
+            // v1.12.24: Neuinstallation (komplett leere DB) → aktuelles Schema
+            // direkt aus dem Modell anlegen und alle Migrationen stempeln.
+            // Bestands-DBs (Produktion) sind davon nicht betroffen.
+            await BootstrapFreshSqliteDatabaseAsync(db);
             // Rescue path 1: catch-up any columns that never made it in
             // during the "MigrationsAssembly was wrong" era. Idempotent.
             await RepairSqliteMissingColumnsAsync(db, scope.ServiceProvider);
@@ -556,6 +631,10 @@ using (var scope = app.Services.CreateScope())
             // Damit erledigen sich die drei bisherigen ad-hoc Rescue-Pfade
             // (Folders.IsPrivate/LinkEntries/InstanceCas) systematisch für
             // alle künftigen Migrations desselben Musters.
+            // v1.12.25: Migrationen V177–V211 sind zu V212_Baseline gebündelt.
+            // Bestands-DBs bekommen die Basis nur eingetragen (nach Prüfung
+            // jeder Tabelle/Spalte gegen das Modell), nie ausgeführt.
+            await StampBaselineOverExistingSchemaAsync(db);
             await PreStampAlreadyAppliedMigrationsAsync(db);
             await db.Database.MigrateAsync();
             var pendingAfter = (await db.Database.GetPendingMigrationsAsync()).ToList();
@@ -817,7 +896,7 @@ var fwd = new ForwardedHeadersOptions
     // spoofed X-Forwarded-For entries.
     ForwardLimit = 1,
 };
-fwd.KnownNetworks.Clear();
+fwd.KnownIPNetworks.Clear();
 fwd.KnownProxies.Clear();
 // v1.11.81: Ohne bekannte Proxys akzeptiert ASP.NET X-Forwarded-* von JEDEM Aufrufer — damit
 // lässt sich die Client-IP fälschen. Das untergräbt sowohl die IP-basierte Rate-Limit-Partition
@@ -833,9 +912,9 @@ foreach (var n in (builder.Configuration["ForwardedHeaders:KnownNetworks"] ?? ""
 {
     var parts = n.Split('/', 2);
     if (parts.Length == 2 && System.Net.IPAddress.TryParse(parts[0], out var netIp) && int.TryParse(parts[1], out var prefix))
-        fwd.KnownNetworks.Add(new Microsoft.AspNetCore.HttpOverrides.IPNetwork(netIp, prefix));
+        fwd.KnownIPNetworks.Add(new System.Net.IPNetwork(netIp, prefix));
 }
-if (!app.Environment.IsDevelopment() && fwd.KnownProxies.Count == 0 && fwd.KnownNetworks.Count == 0)
+if (!app.Environment.IsDevelopment() && fwd.KnownProxies.Count == 0 && fwd.KnownIPNetworks.Count == 0)
     app.Logger.LogWarning("[STARTUP] ForwardedHeaders: no KnownProxies/KnownNetworks configured — X-Forwarded-For is trusted from any client and the source IP can be spoofed (affects rate-limit partitioning and forensic audit IPs). Set ForwardedHeaders__KnownProxies / ForwardedHeaders__KnownNetworks to the front-door ranges.");
 app.UseForwardedHeaders(fwd);
 
@@ -851,6 +930,11 @@ app.Use(async (ctx, next) =>
     h["X-Content-Type-Options"] = "nosniff";
     h["X-Frame-Options"] = "SAMEORIGIN";
     h["Referrer-Policy"] = "strict-origin-when-cross-origin";
+    // v1.12.25: erste, bewusst nicht-brechende CSP-Stufe. Sie verbietet Plugins
+    // (<object>/<embed>), fremde <base>-Ziele und Formular-Absendungen an fremde
+    // Hosts — ohne die Inline-Skripte der Views anzufassen. script-src folgt,
+    // sobald die Inline-Skripte mit Nonces versehen sind.
+    h["Content-Security-Policy"] = "object-src 'none'; base-uri 'self'; form-action 'self' https://login.microsoftonline.com; frame-ancestors 'self'";
     await next();
 });
 
@@ -1291,6 +1375,80 @@ static async Task<bool> ColumnExistsAsync(NimShareDbContext db, string table, st
         if (string.Equals(rdr.GetString(1), column, StringComparison.OrdinalIgnoreCase)) return true;
     }
     return false;
+}
+
+// v1.12.24: Die Migrationen InitialCreate … V176 liegen in NimShare.Api,
+// die MigrationsAssembly ist aber NimShare.Core (V177+). Auf einer leeren
+// DB lief MigrateAsync deshalb ab V177 gegen nicht vorhandene Tabellen
+// ("no such table: Folders") — eine Neuinstallation (Deploy-to-Azure,
+// lokale Entwicklung) konnte nie starten. Für den Fall "DB hat noch gar
+// keine Tabellen" legen wir das aktuelle Schema aus dem Modell an und
+// stempeln jede bekannte Migration, damit künftige Migrationen normal
+// laufen. Sobald irgendeine Tabelle existiert, tut die Methode nichts.
+static async Task BootstrapFreshSqliteDatabaseAsync(NimShareDbContext db)
+{
+    var conn = db.Database.GetConnectionString();
+    await using (var cn = new Microsoft.Data.Sqlite.SqliteConnection(conn))
+    {
+        await cn.OpenAsync();
+        await using var cmd = cn.CreateCommand();
+        cmd.CommandText = "SELECT COUNT(1) FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'";
+        if (Convert.ToInt32(await cmd.ExecuteScalarAsync() ?? 0) > 0) return;
+    }
+
+    var creator = db.GetService<Microsoft.EntityFrameworkCore.Storage.IRelationalDatabaseCreator>();
+    await creator.CreateTablesAsync();
+
+    var history = db.GetService<Microsoft.EntityFrameworkCore.Migrations.IHistoryRepository>();
+    await db.Database.ExecuteSqlRawAsync(history.GetCreateIfNotExistsScript());
+
+    var migAsm = db.GetService<Microsoft.EntityFrameworkCore.Migrations.IMigrationsAssembly>();
+    foreach (var migId in migAsm.Migrations.Keys)
+        await StampMigrationAsync(db, migId);
+
+    Console.Error.WriteLine($"[STARTUP] Neue leere Datenbank: Schema aus dem Modell angelegt, {migAsm.Migrations.Count} Migrationen gestempelt.");
+}
+
+// v1.12.25: Brücke vom alten Migrationsstand (V177–V211, auf zwei Projekte
+// verteilt, veralteter Snapshot) zur gebündelten Basis V212_Baseline.
+// Neue, leere DBs bekommen das Schema über BootstrapFreshSqliteDatabaseAsync
+// bzw. die Basis-Migration selbst. Bestehende DBs (Produktion) haben das
+// Schema bereits; dort wird die Basis nur in die History eingetragen.
+// Vorher wird jede Tabelle und Spalte des Modells gegen die DB geprüft;
+// Abweichungen landen sichtbar in StartupState (/diagnostics, Admin-Banner).
+static async Task StampBaselineOverExistingSchemaAsync(NimShareDbContext db)
+{
+    var baselineId = db.Database.GetMigrations().FirstOrDefault(m => m.EndsWith("_V212_Baseline", StringComparison.Ordinal));
+    if (baselineId is null) return;
+    var pending = (await db.Database.GetPendingMigrationsAsync()).ToList();
+    if (!pending.Contains(baselineId)) return;
+    if (!await TableExistsAsync(db, "Users")) return; // leere DB → Migrate legt alles an
+
+    var missingTables = new List<string>();
+    var missingColumns = new List<string>();
+    foreach (var table in db.Model.GetRelationalModel().Tables)
+    {
+        if (!await TableExistsAsync(db, table.Name)) { missingTables.Add(table.Name); continue; }
+        foreach (var col in table.Columns)
+        {
+            if (!await ColumnExistsAsync(db, table.Name, col.Name)) missingColumns.Add($"{table.Name}.{col.Name}");
+        }
+    }
+    if (missingTables.Count > 0)
+    {
+        var msg = $"Baseline nicht gestempelt — Tabellen fehlen: {string.Join(", ", missingTables)}. Diese Datenbank ist älter als v1.12.24; bitte zuerst v1.12.24 einspielen.";
+        Console.Error.WriteLine("[STARTUP] " + msg);
+        NimShare.Api.Controllers.StartupState.Add(msg);
+        return;
+    }
+    if (missingColumns.Count > 0)
+    {
+        var msg = $"Schema weicht vom Modell ab, fehlende Spalten: {string.Join(", ", missingColumns)}";
+        Console.Error.WriteLine("[STARTUP] ⚠ " + msg);
+        NimShare.Api.Controllers.StartupState.Add(msg);
+    }
+    await StampMigrationAsync(db, baselineId);
+    Console.Error.WriteLine($"[STARTUP] Bestehendes Schema geprüft, {baselineId} gestempelt (nicht ausgeführt).");
 }
 
 static async Task StampMigrationAsync(NimShareDbContext db, string migId)

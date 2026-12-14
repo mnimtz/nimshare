@@ -2,8 +2,8 @@
 
 ## Prerequisites
 
-- .NET 8 SDK
-- Docker (for Azurite storage emulator)
+- .NET 10 SDK
+- Azurite storage emulator (Docker, or `npx azurite` without Docker)
 - An Entra ID (Azure AD) tenant you can create an app registration in — free personal tenant works.
 
 ## 1. Entra ID app registration

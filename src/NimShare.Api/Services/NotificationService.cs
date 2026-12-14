@@ -158,7 +158,7 @@ public class SmtpNotificationService : INotificationService
             await smtp.ConnectAsync(_options.Host, _options.Port,
                 _options.UseStartTls ? MailKit.Security.SecureSocketOptions.StartTls : MailKit.Security.SecureSocketOptions.SslOnConnect, ct);
             if (!string.IsNullOrEmpty(_options.Username))
-                await smtp.AuthenticateAsync(_options.Username, _options.Password, ct);
+                await smtp.AuthenticateAsync(_options.Username, _options.Password ?? "", ct);
             await smtp.SendAsync(msg, ct);
             await smtp.DisconnectAsync(true, ct);
         }

@@ -243,6 +243,11 @@ struct CertDto: Codable, Identifiable, Hashable {
     let useCount: Int
     let createdAt: Date
     let isExpired: Bool
+    // v2.0.9 (Server v1.11.80): Admins bekommen ALLE Zertifikate geliefert —
+    // isMine/ownerName steuern Vorauswahl + Beschriftung fremder Einträge.
+    // Optional, damit ältere Server-Antworten weiter dekodieren.
+    let ownerName: String?
+    let isMine: Bool?
 }
 
 // MARK: - AI Search & Chat (mirror of server SearchHit)
@@ -427,7 +432,7 @@ enum ApiError: LocalizedError {
         case .notAuthorized: return NSLocalizedString("Not signed in.", comment: "")
         case .notFound: return NSLocalizedString("Not found.", comment: "")
         case .http(let code, let body): return Self.humanizeHttp(code: code, body: body)
-        case .decoding(let msg): return "Decoding failed: \(msg)"
+        case .decoding(let msg): return String(localized: "Antwort des Servers konnte nicht gelesen werden: \(msg)")
         case .network(let msg): return msg
         }
     }
@@ -438,6 +443,12 @@ enum ApiError: LocalizedError {
     // Wir erkennen HTML-Bodies + Standard-Status-Codes und geben statt dessen
     // freundliche, lokalisierte Kurzmeldungen zurück.
     private static func humanizeHttp(code: Int, body: String?) -> String {
+        // v2.0.7 (Audit): der Server rate-limitet inzwischen einzelne Endpoints —
+        // 429 bekam bisher den rohen Body ("HTTP 429: {…}") statt einer Meldung.
+        if code == 429 {
+            return NSLocalizedString("Zu viele Anfragen. Bitte einen Moment warten.",
+                                     comment: "shown on HTTP 429 rate limit")
+        }
         let raw = (body ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         let isHtml = raw.hasPrefix("<!DOCTYPE") || raw.hasPrefix("<html") || raw.contains("<title>")
         // Speziell: Azure/App-Service-„stopped/unavailable"-Seiten haben

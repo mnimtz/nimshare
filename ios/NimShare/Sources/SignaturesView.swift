@@ -15,9 +15,9 @@ struct SignaturesView: View {
             if loading && items.isEmpty {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if items.isEmpty {
-                ContentUnavailableView("Keine Signatur-Anforderungen",
-                    systemImage: "signature",
-                    description: Text("Sende ein PDF an eine Person, damit sie unterschreibt."))
+                RSEmptyState(systemImage: "signature", title: "Keine Signatur-Anforderungen",
+                             desc: "Sende ein PDF an eine Person, damit sie unterschreibt.")
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 // v1.10.56: 3 Sektionen wie im Web — "In Bearbeitung"
                 // (Draft+Sent), "Abgeschlossen" (Completed), "Abgelehnt/
@@ -42,12 +42,13 @@ struct SignaturesView: View {
                         }
                     }
                 }
-                .listStyle(.insetGrouped)
+                .scrollContentBackground(.hidden)
             }
             if let e = error {
-                Text(e).font(.footnote).foregroundStyle(Theme.warnRed).padding()
+                Text(e).font(.footnote).foregroundStyle(Theme.danger2).padding()
             }
         }
+        .background(Theme.bgGradient.ignoresSafeArea())
         .navigationTitle("Signaturen")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -71,30 +72,32 @@ struct SignaturesView: View {
         NavigationLink(destination: SignatureDetailView(requestId: r.id, initialTitle: r.title)) {
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
-                    Text(r.title).font(.body.weight(.semibold)).lineLimit(2)
+                    Text(r.title).font(TFont.titleS).foregroundStyle(Theme.textPrimary).lineLimit(2)
                     Spacer()
                     statusBadge(r.status)
                 }
                 Text("\(r.participants.filter { $0.status == "Signed" || ($0.role == "Viewer" && $0.status == "Viewed") }.count) / \(r.participants.count) fertig")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(TFont.caption).foregroundStyle(Theme.textSecondary)
                 Text(r.createdAt.formatted(date: .abbreviated, time: .shortened))
-                    .font(.caption2).foregroundStyle(.secondary)
+                    .font(TFont.caption).foregroundStyle(Theme.textTertiary)
             }
-            .padding(.vertical, 2)
+            .padding(.vertical, 4)
         }
+        .listRowBackground(Theme.surface2)
+        .listRowSeparator(.hidden)
     }
 
     private func statusBadge(_ status: String) -> some View {
         let (color, label): (Color, String)
         switch status {
-        case "Completed": (color, label) = (.green, "Fertig")
-        case "Sent":      (color, label) = (.orange, "Läuft")
-        case "Declined":  (color, label) = (Theme.warnRed, "Abgelehnt")
-        case "Cancelled": (color, label) = (.gray, "Zurückgezogen")
-        default:          (color, label) = (.gray, "Entwurf")
+        case "Completed": (color, label) = (Theme.success2, "Fertig")
+        case "Sent":      (color, label) = (Theme.yellow, "Läuft")
+        case "Declined":  (color, label) = (Theme.danger2, "Abgelehnt")
+        case "Cancelled": (color, label) = (Theme.textTertiary, "Zurückgezogen")
+        default:          (color, label) = (Theme.textTertiary, "Entwurf")
         }
         return Text(label)
-            .font(.caption2.weight(.medium))
+            .font(TFont.caption.weight(.medium))
             .padding(.horizontal, 6).padding(.vertical, 2)
             .background(color.opacity(0.15))
             .foregroundStyle(color)
@@ -158,6 +161,8 @@ struct NewSignatureRequestSheet: View {
                 default: EmptyView()
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(Theme.bgGradient.ignoresSafeArea())
             .navigationTitle(step == 1 ? "Dokument" : (step == 2 ? "Empfänger" : "Felder platzieren"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -220,10 +225,12 @@ struct NewSignatureRequestSheet: View {
             let didStart = src.startAccessingSecurityScopedResource()
             defer { if didStart { src.stopAccessingSecurityScopedResource() } }
             let name = src.lastPathComponent
-            let tmp = FileManager.default.temporaryDirectory
-                .appendingPathComponent(UUID().uuidString + "-" + name)
+            // v2.1.0 (Codecheck A9): Temp-Kopie über TmpFile (Schutzklasse,
+            // eigener UUID-Ordner, Aufräumen beim Start/Abmelden).
+            let tmp = TmpFile.destinationURL(for: name)
             try FileManager.default.copyItem(at: src, to: tmp)
-            defer { try? FileManager.default.removeItem(at: tmp) }
+            TmpFile.applyProtection(at: tmp)
+            defer { try? FileManager.default.removeItem(at: tmp.deletingLastPathComponent()) }
             let size = ((try? FileManager.default.attributesOfItem(atPath: tmp.path))?[.size] as? NSNumber)?.int64Value ?? 0
             let fid = try await api.uploadFile(name: name, contentType: "application/pdf",
                 folderId: nil, fromFile: tmp)
@@ -297,7 +304,7 @@ struct NewSignatureRequestSheet: View {
                     DatePicker("Deadline", selection: $deadline, in: Date()..., displayedComponents: [.date])
                 }
             }
-            if let e = error { Section { Text(e).foregroundStyle(Theme.warnRed) } }
+            if let e = error { Section { Text(e).foregroundStyle(Theme.danger2) } }
             Section {
                 Button("Weiter →") { Task { await createDraft() } }
                     .disabled(pickedFileId == nil || busy)
@@ -316,7 +323,7 @@ struct NewSignatureRequestSheet: View {
                             newName = c.name
                         } label: {
                             HStack {
-                                Image(systemName: "person.crop.circle").foregroundStyle(Theme.tungstenBlue)
+                                Image(systemName: "person.crop.circle").foregroundStyle(Theme.navyFg)
                                 VStack(alignment: .leading) {
                                     Text(c.name).foregroundStyle(.primary)
                                     Text(c.email).font(.caption).foregroundStyle(.secondary)
@@ -343,7 +350,7 @@ struct NewSignatureRequestSheet: View {
                     ForEach(participants) { p in
                         HStack {
                             Image(systemName: p.role == "Signer" ? "signature" : "eye")
-                                .foregroundStyle(Theme.tungstenBlue)
+                                .foregroundStyle(Theme.navyFg)
                             VStack(alignment: .leading) {
                                 Text(p.name).font(.body.weight(.medium))
                                 Text(p.email).font(.caption).foregroundStyle(.secondary)
@@ -352,7 +359,7 @@ struct NewSignatureRequestSheet: View {
                     }
                 }
             }
-            if let e = error { Section { Text(e).foregroundStyle(Theme.warnRed) } }
+            if let e = error { Section { Text(e).foregroundStyle(Theme.danger2) } }
         }
     }
 

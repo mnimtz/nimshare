@@ -16,6 +16,10 @@ namespace NimShare.Api.Services;
 public interface IBackupService
 {
     Task<string> ExportAsync(CancellationToken ct = default);
+    /// <summary>v1.12.25 (Z6): Export direkt in einen Stream, Tabelle für Tabelle.</summary>
+    Task ExportToAsync(Stream output, CancellationToken ct = default);
+    /// <summary>v1.12.25 (Z6): Restore direkt aus einem Stream (keine String-Kopie).</summary>
+    Task<(int Tables, int Rows)> ImportAsync(Stream json, string? actingAdminEmail, CancellationToken ct = default);
     Task<(int Tables, int Rows)> ImportAsync(string json, CancellationToken ct = default);
     /// <summary>v1.10.145 — Restore mit Self-Lockout-Schutz: bricht ab, wenn
     /// die E-Mail des aktuell handelnden Admins nicht im Backup enthalten ist.</summary>
@@ -61,35 +65,44 @@ public class BackupService : IBackupService
 
     public async Task<string> ExportAsync(CancellationToken ct = default)
     {
-        var payload = new Dictionary<string, object>
-        {
-            ["_meta"] = new { format = "nimshare-backup", version = 1, createdAt = DateTimeOffset.UtcNow },
-        };
-        var tables = new Dictionary<string, List<Dictionary<string, object?>>>();
+        using var ms = new MemoryStream();
+        await ExportToAsync(ms, ct);
+        return System.Text.Encoding.UTF8.GetString(ms.ToArray());
+    }
 
+    // v1.12.25 (Z6): Vorher wurde die komplette DB als Dictionary, dann als
+    // String und im Controller noch einmal als Byte-Array gehalten. Jetzt
+    // streamt der Export Zeile für Zeile (AsAsyncEnumerable) über einen
+    // Utf8JsonWriter. Das Format ist identisch zum bisherigen.
+    public async Task ExportToAsync(Stream output, CancellationToken ct = default)
+    {
+        await using var w = new Utf8JsonWriter(output, new JsonWriterOptions { Indented = JsonOpts.WriteIndented });
+        w.WriteStartObject();
+        w.WritePropertyName("_meta");
+        JsonSerializer.Serialize(w, new { format = "nimshare-backup", version = 1, createdAt = DateTimeOffset.UtcNow }, JsonOpts);
+        w.WritePropertyName("tables");
+        w.WriteStartObject();
         foreach (var et in OrderedEntityTypes())
         {
-            var clr = et.ClrType;
             var props = et.GetProperties().ToList();
-            var rows = new List<Dictionary<string, object?>>();
-            // Ungetrackt laden — reine Lesekopie.
             var set = (IQueryable<object>)typeof(DbContext).GetMethod(nameof(DbContext.Set), Type.EmptyTypes)!
-                .MakeGenericMethod(clr).Invoke(_db, null)!;
-            var list = await EntityFrameworkQueryableExtensions.ToListAsync(set.AsNoTracking(), ct);
-            foreach (var entity in list)
+                .MakeGenericMethod(et.ClrType).Invoke(_db, null)!;
+            w.WritePropertyName(et.Name);
+            w.WriteStartArray();
+            await foreach (var entity in set.AsNoTracking().AsAsyncEnumerable().WithCancellation(ct))
             {
-                var dict = new Dictionary<string, object?>();
+                var dict = new Dictionary<string, object?>(props.Count);
                 foreach (var p in props)
-                {
-                    var val = p.PropertyInfo?.GetValue(entity) ?? p.FieldInfo?.GetValue(entity);
-                    dict[p.Name] = val;
-                }
-                rows.Add(dict);
+                    dict[p.Name] = p.PropertyInfo?.GetValue(entity) ?? p.FieldInfo?.GetValue(entity);
+                JsonSerializer.Serialize(w, dict, JsonOpts);
+                if (w.BytesPending > 64 * 1024) await w.FlushAsync(ct);
             }
-            tables[et.Name] = rows;
+            w.WriteEndArray();
+            await w.FlushAsync(ct);
         }
-        payload["tables"] = tables;
-        return JsonSerializer.Serialize(payload, JsonOpts);
+        w.WriteEndObject();
+        w.WriteEndObject();
+        await w.FlushAsync(ct);
     }
 
     public Task<(int Tables, int Rows)> ImportAsync(string json, CancellationToken ct = default)
@@ -102,9 +115,20 @@ public class BackupService : IBackupService
     ///     dem DB-Umzug-Schreck genau die Absicherung, die wir brauchten;
     /// (2) Aufrufer kann echte InnerException-Kette entfalten (siehe Controller).
     /// </summary>
+    public async Task<(int Tables, int Rows)> ImportAsync(Stream json, string? actingAdminEmail, CancellationToken ct = default)
+    {
+        using var doc = await JsonDocument.ParseAsync(json, cancellationToken: ct);
+        return await ImportDocumentAsync(doc, actingAdminEmail, ct);
+    }
+
     public async Task<(int Tables, int Rows)> ImportAsync(string json, string? actingAdminEmail, CancellationToken ct = default)
     {
         using var doc = JsonDocument.Parse(json);
+        return await ImportDocumentAsync(doc, actingAdminEmail, ct);
+    }
+
+    private async Task<(int Tables, int Rows)> ImportDocumentAsync(JsonDocument doc, string? actingAdminEmail, CancellationToken ct)
+    {
         if (!doc.RootElement.TryGetProperty("tables", out var tablesEl))
             throw new InvalidOperationException("Backup-Datei hat kein 'tables'-Objekt.");
 

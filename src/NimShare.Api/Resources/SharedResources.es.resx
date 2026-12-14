@@ -1459,7 +1459,7 @@ Gracias por usar NimShare.</value></data>
   <data name="privacy.ai.body" xml:space="preserve"><value>Algunas funciones de IA — búsqueda semántica, chat con tus archivos, resúmenes automáticos, etiquetas inteligentes, detección de riesgo de contenido y mensajes redactados por IA — envían partes del contenido de tus archivos, o en algunos casos la dirección de correo de un destinatario, a un proveedor de IA externo configurado por tu administrador (OpenAI, Anthropic, Google Gemini o Azure OpenAI). Esto solo ocurre para la solicitud concreta que realizas y nunca se utiliza para entrenar los modelos del proveedor.</value></data>
   <data name="privacy.ai.consent" xml:space="preserve"><value>Estas funciones son estrictamente opcionales: no se envía nada a un proveedor de IA hasta que des tu consentimiento explícito en la app o en el panel web. Puedes revocar tu consentimiento en cualquier momento desde la configuración de tu cuenta, lo que desactiva inmediatamente todas las funciones de IA de tu cuenta.</value></data>
   <data name="privacy.retention.title" xml:space="preserve"><value>Conservación</value></data>
-  <data name="privacy.retention.body" xml:space="preserve"><value>Los archivos permanecen hasta que los elimine manualmente o elimine su cuenta. Las auditorías de firma se conservan durante 10 años por motivos probatorios. Los registros de acceso a enlaces públicos se anonimizan pasados 12 meses.</value></data>
+  <data name="privacy.retention.body" xml:space="preserve"><value>Los archivos permanecen hasta que los elimine manualmente o elimine su cuenta. Las auditorías de firma se conservan durante 10 años por motivos probatorios. Los registros de acceso a enlaces públicos se anonimizan pasados 12 meses. Los archivos eliminados permanecen 30 días en la papelera y después se eliminan definitivamente, incluidas sus versiones anteriores. Las subidas iniciadas pero nunca completadas se eliminan pasadas 24 horas.</value></data>
   <data name="privacy.rights.title" xml:space="preserve"><value>Sus derechos</value></data>
   <data name="privacy.rights.body" xml:space="preserve"><value>Usted tiene los siguientes derechos:</value></data>
   <data name="privacy.rights.access" xml:space="preserve"><value>Acceso a los datos tratados (art. 15)</value></data>
@@ -1722,8 +1722,9 @@ Gracias por usar NimShare.</value></data>
   <data name="landing.keystore.doc_link"><value>Documentación</value></data>
   <data name="landing.keystore.valid_until_prefix"><value>Válido hasta: </value></data>
   <data name="landing.keystore.email_sent"><value>¡Enviado! Revisa tu bandeja de entrada.</value></data>
+  <data name="landing.keystore.use_email"><value>Por motivos de seguridad, la clave solo se muestra tras confirmar tu dirección de correo. Usa «Enviar por correo» en su lugar.</value></data>
   <data name="share.keystore.mode_label"><value>Usar clave de licencia del Almacén de claves en su lugar</value></data>
-  <data name="share.keystore.mode_hint"><value>El visitante se identifica con su dirección de correo electrónico; la clave correspondiente de tu Almacén de claves se le muestra automáticamente. Se excluye mutuamente con el número de serie fijo de arriba.</value></data>
+  <data name="share.keystore.mode_hint"><value>El visitante introduce su dirección de correo y recibe por correo la clave correspondiente de tu Almacén de claves. Solo se muestra directamente en la página si el enlace exige confirmación por código. Se excluye mutuamente con el número de serie fijo de arriba.</value></data>
   <data name="share.keystore.doc_url_label"><value>Mostrar enlace a la documentación</value></data>
   <data name="share.keystore.doc_url_hint"><value>Muestra un enlace fijo a la documentación del producto PowerPDF como un botón junto a la clave revelada en la página de destino.</value></data>
   <data name="keystore.field.key_value_serial"><value>Número de serie</value></data>
@@ -1849,4 +1850,8 @@ Gracias por usar NimShare.</value></data>
   <data name="share.card.folder" xml:space="preserve"><value>Opciones de carpeta</value></data>
   <data name="share.restrict.patch_failed" xml:space="preserve"><value>No se pudo aplicar la restricción de destinatarios — el enlace se creó SIN restricción.</value></data>
   <data name="share.branding.error" xml:space="preserve"><value>No se pudo crear una vista previa para este dominio.</value></data>
+  <data name="privacy.data.location" xml:space="preserve"><value>Ubicación (app, opcional)</value></data>
+  <data name="privacy.data.location_desc" xml:space="preserve"><value>Para el tiempo del saludo, la app de iOS envía tu ubicación aproximada (precisión de aproximadamente un kilómetro) con la solicitud, si lo permites. Sin permiso, se deduce una ubicación aproximada a partir de tu dirección IP. La ubicación no se guarda.</value></data>
+  <data name="privacy.thirdparty.weather" xml:space="preserve"><value>Servicio meteorológico</value></data>
+  <data name="privacy.thirdparty.weather_desc" xml:space="preserve"><value>Para el tiempo del saludo, el servidor envía solo las coordenadas (sin nombre, correo ni dirección IP) a Open-Meteo (open-meteo.com).</value></data>
 </root>

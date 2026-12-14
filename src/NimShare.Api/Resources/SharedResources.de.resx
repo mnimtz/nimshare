@@ -1475,7 +1475,7 @@ Danke, dass du NimShare nutzt.</value></data>
   <data name="privacy.ai.body" xml:space="preserve"><value>Manche KI-Funktionen — semantische Suche, Chat mit deinen Dateien, automatische Zusammenfassungen, Smart Tags, Risiko-Erkennung und KI-generierte Nachrichten — senden Teile deines Dateiinhalts oder, in manchen Fällen, die E-Mail-Adresse eines Empfängers an einen externen KI-Anbieter, den dein Administrator konfiguriert hat (OpenAI, Anthropic, Google Gemini oder Azure OpenAI). Das passiert ausschließlich für die konkrete Anfrage und wird nie zum Training der Anbieter-Modelle verwendet.</value></data>
   <data name="privacy.ai.consent" xml:space="preserve"><value>Diese Funktionen sind strikt Opt-In: Es wird nichts an einen KI-Anbieter gesendet, bevor du in der App oder im Web-Dashboard ausdrücklich zugestimmt hast. Du kannst deine Zustimmung jederzeit in deinen Kontoeinstellungen widerrufen — das deaktiviert alle KI-Funktionen für deinen Account sofort.</value></data>
   <data name="privacy.retention.title" xml:space="preserve"><value>Aufbewahrung</value></data>
-  <data name="privacy.retention.body" xml:space="preserve"><value>Dateien bleiben bis zur manuellen Löschung durch Sie oder bis zur Löschung Ihres Accounts. Signatur-Audits bleiben aus Beweiskraft-Gründen 10 Jahre erhalten (gesetzliche Aufbewahrungsfrist). Öffentliche Link-Zugriffs-Logs werden nach 12 Monaten anonymisiert.</value></data>
+  <data name="privacy.retention.body" xml:space="preserve"><value>Dateien bleiben bis zur manuellen Löschung durch Sie oder bis zur Löschung Ihres Accounts. Signatur-Audits bleiben aus Beweiskraft-Gründen 10 Jahre erhalten (gesetzliche Aufbewahrungsfrist). Öffentliche Link-Zugriffs-Logs werden nach 12 Monaten anonymisiert. Gelöschte Dateien liegen 30 Tage im Papierkorb und werden danach endgültig entfernt, samt älterer Versionen. Begonnene, nie abgeschlossene Uploads werden nach 24 Stunden entfernt.</value></data>
   <data name="privacy.rights.title" xml:space="preserve"><value>Ihre Rechte</value></data>
   <data name="privacy.rights.body" xml:space="preserve"><value>Sie haben folgende Rechte:</value></data>
   <data name="privacy.rights.access" xml:space="preserve"><value>Auskunft über die verarbeiteten Daten (Art. 15)</value></data>
@@ -1726,8 +1726,9 @@ Danke, dass du NimShare nutzt.</value></data>
   <data name="landing.keystore.doc_link"><value>Dokumentation</value></data>
   <data name="landing.keystore.valid_until_prefix"><value>Gültig bis: </value></data>
   <data name="landing.keystore.email_sent"><value>Gesendet! Bitte Posteingang prüfen.</value></data>
+  <data name="landing.keystore.use_email"><value>Aus Sicherheitsgründen wird der Schlüssel nur nach bestätigter E-Mail-Adresse angezeigt. Bitte stattdessen „Per E-Mail senden“ nutzen.</value></data>
   <data name="share.keystore.mode_label"><value>Stattdessen Lizenzschlüssel aus Key-Store verwenden</value></data>
-  <data name="share.keystore.mode_hint"><value>Der Besucher identifiziert sich mit seiner E-Mail-Adresse; der passende Schlüssel aus deinem Key-Store wird ihm automatisch angezeigt. Schließt sich mit der festen Seriennummer oben aus.</value></data>
+  <data name="share.keystore.mode_hint"><value>Der Besucher gibt seine E-Mail-Adresse ein und bekommt den passenden Schlüssel aus deinem Key-Store per E-Mail. Direkt auf der Seite angezeigt wird er nur, wenn der Link eine Bestätigung per Code verlangt. Schließt sich mit der festen Seriennummer oben aus.</value></data>
   <data name="share.keystore.doc_url_label"><value>Link zur Dokumentation anzeigen</value></data>
   <data name="share.keystore.doc_url_hint"><value>Zeigt einen festen Link zur PowerPDF-Produktdokumentation als Button neben dem angezeigten Schlüssel auf der Landing-Seite.</value></data>
   <data name="keystore.field.key_value_serial"><value>Seriennummer</value></data>
@@ -1853,4 +1854,8 @@ Danke, dass du NimShare nutzt.</value></data>
   <data name="share.card.folder" xml:space="preserve"><value>Ordner-Optionen</value></data>
   <data name="share.restrict.patch_failed" xml:space="preserve"><value>Die Empfänger-Beschränkung konnte nicht gesetzt werden — der Link wurde OHNE Beschränkung erstellt.</value></data>
   <data name="share.branding.error" xml:space="preserve"><value>Für diese Domain konnte keine Vorschau erstellt werden.</value></data>
+  <data name="privacy.data.location" xml:space="preserve"><value>Standort (App, optional)</value></data>
+  <data name="privacy.data.location_desc" xml:space="preserve"><value>Für das Wetter in der Begrüßung sendet die iOS-App deinen ungefähren Standort (Genauigkeit etwa ein Kilometer) mit der Anfrage, sofern du es erlaubst. Ohne Erlaubnis wird ein ungefährer Ort aus der IP-Adresse abgeleitet. Der Standort wird nicht gespeichert.</value></data>
+  <data name="privacy.thirdparty.weather" xml:space="preserve"><value>Wetterdienst</value></data>
+  <data name="privacy.thirdparty.weather_desc" xml:space="preserve"><value>Für das Begrüßungswetter sendet der Server nur die Koordinaten (keinen Namen, keine E-Mail, keine IP-Adresse) an Open-Meteo (open-meteo.com).</value></data>
 </root>

@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.Localization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -87,6 +89,14 @@ public class ProfileController : Controller
         }
 
         await _db.SaveChangesAsync(ct);
+        if (!string.IsNullOrEmpty(form.NewPassword))
+        {
+            // v1.12.25: eigene Sitzung mit neuem Stempel erneuern (andere enden).
+            var current = await HttpContext.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            await HttpContext.RequestServices.GetRequiredService<ILocalAuthService>()
+                .SignInAsync(HttpContext, me, current.Properties?.IsPersistent ?? false);
+            HttpContext.RequestServices.GetRequiredService<ISessionValidator>().Invalidate(me.Id);
+        }
         TempData["Notice"] = _l["notice.profile_saved"].Value;
         return RedirectToAction(nameof(Index));
     }
@@ -96,7 +106,7 @@ public class ProfileController : Controller
     [HttpPost("/settings/profile/avatar")]
     [ValidateAntiForgeryToken]
     [RequestSizeLimit(4 * 1024 * 1024)] // 4 MiB is more than enough for a 256px PNG
-    public async Task<IActionResult> UploadAvatar([FromForm] IFormFile file,
+    public async Task<IActionResult> UploadAvatar(IFormFile file,
         [FromServices] IBlobStorageService blobs, CancellationToken ct)
     {
         var me = await _users.GetOrProvisionAsync(User, ct);

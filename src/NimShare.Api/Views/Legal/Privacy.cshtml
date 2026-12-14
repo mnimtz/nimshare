@@ -1,7 +1,7 @@
 @{
     ViewData["Title"] = "Privacy Policy — NimShare";
     Layout = "_AppShell";
-    var lastUpdated = new DateTime(2026, 7, 21);
+    var lastUpdated = new DateTime(2026, 12, 14);
 }
 @* v1.10.89 fix: kein zweites @inject — T kommt bereits aus _ViewImports.cshtml.
    Doppel-inject brach die Razor-AOT-Compilation still ("Ambiguous inject T"),
@@ -26,6 +26,7 @@
         <li><strong>@T["privacy.data.signatures"]:</strong> @T["privacy.data.signatures_desc"]</li>
         <li><strong>@T["privacy.data.contacts"]:</strong> @T["privacy.data.contacts_desc"]</li>
         <li><strong>@T["privacy.data.moderation"]:</strong> @T["privacy.data.moderation_desc"]</li>
+        <li><strong>@T["privacy.data.location"]:</strong> @T["privacy.data.location_desc"]</li>
     </ul>
 
     <h2>@T["privacy.purposes.title"]</h2>
@@ -41,6 +42,7 @@
         <li><strong>@T["privacy.thirdparty.hoster"]:</strong> @T["privacy.thirdparty.hoster_desc"]</li>
         <li><strong>@T["privacy.thirdparty.smtp"]:</strong> @T["privacy.thirdparty.smtp_desc"]</li>
         <li><strong>@T["privacy.thirdparty.ai"]:</strong> @T["privacy.thirdparty.ai_desc"]</li>
+        <li><strong>@T["privacy.thirdparty.weather"]:</strong> @T["privacy.thirdparty.weather_desc"]</li>
     </ul>
 
     <h2>@T["privacy.ai.title"]</h2>

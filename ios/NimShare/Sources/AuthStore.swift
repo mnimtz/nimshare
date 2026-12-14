@@ -15,6 +15,11 @@ final class AuthStore: ObservableObject {
     @Published var serverURL: URL?
     @Published var api: NimShareAPI?
 
+    /// v2.0.5: Optionales biometrisches App-Schloss (Face ID / Touch ID).
+    /// true = eine bestehende Sitzung ist gesperrt und muss vor Nutzung
+    /// biometrisch entsperrt werden. Rein lokal, kein Server-Gegenpart.
+    @Published var isLocked = false
+
     // v1.10.165: AI-Consent-Cache (Apple 5.1.1(i)). nil = noch nicht geladen,
     // false = User hat abgelehnt oder noch nie zugestimmt, true = zugestimmt.
     // Wird bei bootstrap + Login geladen und nach setAiConsent aktualisiert.
@@ -66,13 +71,18 @@ final class AuthStore: ObservableObject {
     /// zweiten Gerät widerrufener Consent hier lokal spiegelt und das
     /// Consent-Sheet automatisch aufgeht statt einer rohen 403-Fehlermeldung.
     func handleServerErrorForAiConsent(_ error: Error) -> Bool {
-        // v1.11.55: die alte "http 403"-Substring-Prüfung matchte nie —
-        // String(describing:) auf ApiError.http(403, ...) liefert "http(403, ...)"
-        // ohne Leerzeichen. Jeder rohe 403 auf einem AI-Endpoint (nicht nur der
-        // spezifische ai_consent_required-Body) soll das Consent-Sheet öffnen.
-        if case .http(403, _) = error as? ApiError {
-            aiConsented = false
-            return true
+        // v1.11.55: die alte "http 403"-Substring-Prüfung matchte nie (Format von
+        // String(describing:)) — damals wurde deshalb JEDER 403 zum Consent-Sheet.
+        // v2.0.7 (Audit): das trappte bei echten 403ern (Rechte/WAF) in einer
+        // Consent→Retry→Consent-Schleife. Jetzt wird der Body DIREKT aus dem
+        // ApiError gezogen und nur der echte Server-Marker "ai_consent_required"
+        // (AiConsentController.ErrorCode, garantiert im 403-Body) öffnet das Sheet.
+        if case let .http(403, body) = error as? ApiError {
+            if (body ?? "").contains("ai_consent_required") {
+                aiConsented = false
+                return true
+            }
+            return false // echter 403 → normale Fehlermeldung statt Consent-Loop
         }
         let s = String(describing: error).lowercased()
         if s.contains("ai_consent_required") {
@@ -87,6 +97,7 @@ final class AuthStore: ObservableObject {
     private let tokenKey = "nimshare.jwt"
     private let lastEmailKey = "nimshare.lastEmail"
     private let rememberKey = "nimshare.rememberCredentials"
+    private let biometricLockKey = "nimshare.biometricLock"
 
     /// v1.10.59: Werksseitig eingestellte Standard-URL. Marcus's Vorgabe.
     /// User kann via "Server ändern" trotzdem umschalten wenn nötig.
@@ -110,6 +121,30 @@ final class AuthStore: ObservableObject {
         set { defaults.set(newValue, forKey: rememberKey) }
     }
 
+    /// v2.0.5: Nutzer-Opt-in für das biometrische App-Schloss. Default false.
+    var biometricLockEnabled: Bool {
+        get { defaults.bool(forKey: biometricLockKey) }
+        set { defaults.set(newValue, forKey: biometricLockKey) }
+    }
+
+    /// Sperrt eine bestehende Sitzung, wenn das Schloss aktiviert ist
+    /// (App-Start / Rückkehr aus dem Hintergrund).
+    /// v2.0.7 (Audit): Gate auf canAuthenticate (Biometrie ODER Passcode) statt
+    /// nur Biometrie — sonst deaktivierte ein Face-ID-Lockout (5 Fehlversuche,
+    /// bewusst provozierbar) das Schloss komplett, obwohl der Unlock-Pfad den
+    /// Passcode-Fallback beherrscht.
+    func lockIfEnabled() {
+        guard state == .signedIn, biometricLockEnabled, BiometricAuth.canAuthenticate else { return }
+        isLocked = true
+    }
+
+    /// Führt die Biometrie aus; bei Erfolg wird entsperrt. true = entsperrt.
+    func unlock() async -> Bool {
+        let ok = await BiometricAuth.authenticate(reason: String(localized: "NimShare entsperren"))
+        if ok { isLocked = false }
+        return ok
+    }
+
     func bootstrap() async {
         // v1.10.59: Wenn kein Server konfiguriert ist, den default nutzen
         // statt auf einen expliziten Setup-Screen zu warten. Marcus's
@@ -123,12 +158,13 @@ final class AuthStore: ObservableObject {
         }
         serverURL = url
         let token = Keychain.get(tokenKey)
-        api = NimShareAPI(baseURL: url, token: token)
+        api = makeAPI(baseURL: url, token: token)
         if token != nil, let api = api {
             do {
                 let me = try await api.me()
                 user = me
                 state = .signedIn
+                lockIfEnabled()
                 Task { await refreshAiConsent() }
                 return
             } catch ApiError.notAuthorized {
@@ -145,16 +181,52 @@ final class AuthStore: ObservableObject {
                 // Token und tun so als wären wir signedIn. Beim nächsten
                 // API-Call kommt der echte Auth-Check.
                 state = .signedIn
+                lockIfEnabled()
                 return
             }
         }
         state = .needsLogin
     }
 
+    /// v2.1.0 (Codecheck A3/A4): baut den API-Client und hängt die zentralen
+    /// Hooks an — 401 meldet ab, ein Erfolg lädt ggf. fehlende Benutzerdaten.
+    private func makeAPI(baseURL: URL, token: String? = nil) -> NimShareAPI {
+        let a = NimShareAPI(baseURL: baseURL, token: token)
+        a.onUnauthorized = { [weak self] in self?.handleUnauthorized() }
+        a.onAuthorizedSuccess = { [weak self] in self?.refreshUserIfNeeded() }
+        return a
+    }
+
+    /// v2.1.0 (Codecheck A3): abgelaufenes/widerrufenes Token (30 Tage) → zentral
+    /// abmelden statt „Not signed in." in jeder Ansicht. Während des Bootstraps
+    /// (.booting) entscheidet bootstrap() selbst.
+    private func handleUnauthorized() {
+        guard state == .signedIn else { return }
+        signOut()
+    }
+
+    private var refreshingUser = false
+
+    /// v2.1.0 (Codecheck A4): Offline-Start lässt `user` leer (Token wird
+    /// vertraut). Sobald der Server wieder erreichbar ist — Rückkehr in den
+    /// Vordergrund oder irgendeine erfolgreiche Antwort — Benutzerdaten und
+    /// KI-Zustimmung nachladen, statt bis zum nächsten Kaltstart zu warten.
+    func refreshUserIfNeeded() {
+        guard state == .signedIn, user == nil, !refreshingUser, let api else { return }
+        refreshingUser = true
+        Task {
+            defer { refreshingUser = false }
+            guard let me = try? await api.me() else { return }
+            guard state == .signedIn else { return }
+            user = me
+            await refreshAiConsent()
+        }
+    }
+
     func setServer(_ url: URL) {
         serverURL = url
         defaults.set(url.absoluteString, forKey: serverURLKey)
-        api = NimShareAPI(baseURL: url)
+        api = makeAPI(baseURL: url)
         state = .needsLogin
     }
 
@@ -163,7 +235,7 @@ final class AuthStore: ObservableObject {
     @Published var pendingTotpChallenge: String?
 
     func login(email: String, password: String) async throws {
-        guard let api else { throw ApiError.network("No server") }
+        guard let api else { throw ApiError.network(String(localized: "Kein Server konfiguriert.")) }
         let result = try await api.login(email: email, password: password)
         switch result {
         case .success(let resp):
@@ -171,7 +243,7 @@ final class AuthStore: ObservableObject {
             // gar nicht im Keychain landet — sonst wirkt der Login erfolgreich,
             // ist aber beim nächsten App-Start spurlos wieder ausgeloggt.
             guard Keychain.set(resp.token, forKey: tokenKey) else {
-                throw ApiError.network("Could not save your session securely. Please try again.")
+                throw ApiError.network(String(localized: "Die Sitzung konnte nicht sicher gespeichert werden. Bitte erneut versuchen."))
             }
             api.setToken(resp.token)
             user = resp.user
@@ -188,10 +260,10 @@ final class AuthStore: ObservableObject {
     }
 
     func completeTotpLogin(code: String) async throws {
-        guard let api, let ch = pendingTotpChallenge else { throw ApiError.network("No challenge in flight") }
+        guard let api, let ch = pendingTotpChallenge else { throw ApiError.network(String(localized: "Die Anmeldung ist abgelaufen. Bitte erneut anmelden.")) }
         let resp = try await api.loginTotp(challengeToken: ch, code: code)
         guard Keychain.set(resp.token, forKey: tokenKey) else {
-            throw ApiError.network("Could not save your session securely. Please try again.")
+            throw ApiError.network(String(localized: "Die Sitzung konnte nicht sicher gespeichert werden. Bitte erneut versuchen."))
         }
         api.setToken(resp.token)
         user = resp.user
@@ -210,7 +282,11 @@ final class AuthStore: ObservableObject {
         Keychain.remove(forKey: tokenKey)
         api?.setToken(nil)
         user = nil
+        isLocked = false
         state = .needsLogin
+        // v2.0.7 (Audit): heruntergeladene Previews/ZIPs dürfen den Logout
+        // nicht überleben — komplettes nimshare-tmp wegräumen.
+        TmpFile.cleanupAll()
     }
 
     func changeServer() {
@@ -220,7 +296,7 @@ final class AuthStore: ObservableObject {
         // Default-Server zurück und lassen den User via ServerConfig-Sheet
         // ändern. Damit bleibt die App IMMER in einem funktionierenden Zustand.
         serverURL = Self.defaultServerURL
-        api = NimShareAPI(baseURL: Self.defaultServerURL)
+        api = makeAPI(baseURL: Self.defaultServerURL)
         state = .needsLogin
     }
 }

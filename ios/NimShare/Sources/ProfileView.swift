@@ -13,27 +13,31 @@ struct ProfileView: View {
     private let cultureOptions = [("de", "Deutsch"), ("en", "English"), ("fr", "Français"),
                                    ("it", "Italiano"), ("es", "Español"), ("nl", "Nederlands")]
 
+    // v1.11.73: Erscheinungsbild-Picker — siehe AppearanceMode in NimShareApp.swift.
+    @AppStorage("appearance.mode") private var appearanceRaw: String = AppearanceMode.system.rawValue
+
     var body: some View {
         Form {
             Section {
                 HStack(spacing: 16) {
                     AvatarView(user: auth.user, size: 72)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(auth.user?.displayName ?? "").font(.title3.weight(.semibold))
-                        Text(auth.user?.email ?? "").font(.footnote).foregroundStyle(.secondary)
+                        Text(auth.user?.displayName ?? "").font(TFont.titleM).foregroundStyle(Theme.textPrimary)
+                        Text(auth.user?.email ?? "").font(TFont.bodyS).foregroundStyle(Theme.textSecondary)
                         if let role = auth.user?.role {
-                            Text(role).font(.caption).foregroundStyle(Theme.tungstenBlue)
+                            Chip(verbatim: role, color: Theme.navy, bg: Theme.navy.opacity(0.12))
                         }
                     }
                 }
                 .padding(.vertical, 4)
             }
+            .listRowBackground(Theme.surface2)
 
             if let u = auth.user {
                 // v1.10.149: EN/DE-Mix behoben — vorher hartkodiertes
                 // „Storage quota"/„Quota"/„Language" mitten in deutscher
                 // Section-Umgebung.
-                Section("Speicher") {
+                Section {
                     LabeledContent("Kontingent", value: ByteCountFormatter.string(fromByteCount: u.quotaBytes, countStyle: .file))
                     Picker("Sprache", selection: Binding(
                         get: { u.preferredCulture },
@@ -42,43 +46,59 @@ struct ProfileView: View {
                         ForEach(cultureOptions, id: \.0) { code, name in Text(name).tag(code) }
                     }
                     .disabled(cultureBusy)
-                    if let e = cultureError { Text(e).font(.caption).foregroundStyle(Theme.warnRed) }
-                }
+                    if let e = cultureError { Text(e).font(TFont.caption).foregroundStyle(Theme.danger2) }
+                } header: { RSSectionHeader(title: "Speicher") }
+                    .listRowBackground(Theme.surface2)
             }
+
+            // v1.11.73: Erscheinungsbild-Picker (Marcus's Wunsch).
+            Section {
+                Picker("Erscheinungsbild", selection: $appearanceRaw) {
+                    ForEach(AppearanceMode.allCases) { mode in
+                        Text(mode.label).tag(mode.rawValue)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .tint(Theme.navy)
+            } header: { RSSectionHeader(title: "Erscheinungsbild") }
+                .listRowBackground(Theme.surface2)
 
             // v1.10.126: Papierkorb von der Startseiten-Kachel hierher —
             // dafür ist „Linksammlung" jetzt eine Kachel auf der Startseite.
-            Section("Dateien") {
+            Section {
                 // v1.10.147: Upload-Anforderungen sichtbar/widerrufbar
                 // machen — vorher gab's nur Erstellen, keine Listen-Ansicht.
                 NavigationLink { UploadRequestsView() } label: {
-                    Label("Upload-Anforderungen", systemImage: "tray.and.arrow.down")
+                    Label("Upload-Anforderungen", systemImage: "tray.and.arrow.down").foregroundStyle(Theme.navyFg)
                 }
                 // v1.11.42: hierher getauscht — die Startseiten-Kachel zeigt
                 // jetzt stattdessen Key-Store/"Lizenzverwaltung" (Marcus's
                 // Wunsch, siehe BrowseRootView).
                 NavigationLink { SharedWithMeView() } label: {
-                    Label("Freigegeben für mich", systemImage: "person.crop.circle.badge.checkmark")
+                    Label("Freigegeben für mich", systemImage: "person.crop.circle.badge.checkmark").foregroundStyle(Theme.navyFg)
                 }
                 NavigationLink { TrashView() } label: {
-                    Label("Papierkorb", systemImage: "trash").foregroundStyle(Theme.warnRed)
+                    Label("Papierkorb", systemImage: "trash").foregroundStyle(Theme.danger2)
                 }
                 // v1.11.63: von der Startseite hierher verschoben — die
                 // Startseiten-Kachel zeigt jetzt stattdessen "Benutzerverwaltung"
                 // (admin-only, siehe BrowseRootView).
                 NavigationLink { ActivityView() } label: {
-                    Label("Aktivität", systemImage: "clock.fill")
+                    Label("Aktivität", systemImage: "clock.fill").foregroundStyle(Theme.navyFg)
                 }
-            }
+            } header: { RSSectionHeader(title: "Dateien") }
+                .listRowBackground(Theme.surface2)
 
-            Section("Signaturen") {
+            Section {
                 NavigationLink { CertificatesView() } label: {
-                    Label("Meine Zertifikate", systemImage: "seal")
+                    Label("Meine Zertifikate", systemImage: "seal").foregroundStyle(Theme.navyFg)
                 }
                 NavigationLink { ContactsView() } label: {
-                    Label("Adressbuch", systemImage: "person.crop.circle.badge.checkmark")
+                    Label("Adressbuch", systemImage: "person.crop.circle.badge.checkmark").foregroundStyle(Theme.navyFg)
                 }
-            }
+            } header: { RSSectionHeader(title: "Signaturen") }
+                .listRowBackground(Theme.surface2)
 
             // v1.10.88: iOS-Parität — API-Tokens, Webhooks
             // (v1.10.126: Linksammlung als Startseiten-Kachel ausgelagert)
@@ -87,14 +107,15 @@ struct ProfileView: View {
             // Report: "ich kann als normaler User Domain sehen, sollte man
             // nicht — auch keine API-Tokens"). iOS zeigte es bislang jedem.
             if auth.isAdmin {
-                Section("Wissen & Automatisierung") {
+                Section {
                     NavigationLink { ApiTokensView() } label: {
-                        Label("API-Tokens", systemImage: "key")
+                        Label("API-Tokens", systemImage: "key").foregroundStyle(Theme.navyFg)
                     }
                     NavigationLink { WebhooksView() } label: {
-                        Label("Webhooks", systemImage: "bolt.horizontal")
+                        Label("Webhooks", systemImage: "bolt.horizontal").foregroundStyle(Theme.navyFg)
                     }
-                }
+                } header: { RSSectionHeader(title: "Wissen & Automatisierung") }
+                    .listRowBackground(Theme.surface2)
             }
 
             // v1.10.165: AI-Consent-Toggle für Widerruf (Apple 5.1.1(i)).
@@ -104,42 +125,54 @@ struct ProfileView: View {
                     set: { newVal in Task { await auth.setAiConsent(newVal) } }
                 )) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("KI-Verarbeitung erlaubt")
+                        Text("KI-Verarbeitung erlaubt").font(TFont.bodyM).foregroundStyle(Theme.textPrimary)
                         if let info = auth.aiProviderInfo, info.enabled {
                             Text("Provider: \(info.provider)\(info.model.map { " · \($0)" } ?? "")")
-                                .font(.caption).foregroundStyle(.secondary)
+                                .font(TFont.caption).foregroundStyle(Theme.textSecondary)
                         } else {
                             Text("Auf dieser Instanz ist KI nicht aktiviert.")
-                                .font(.caption).foregroundStyle(.secondary)
+                                .font(TFont.caption).foregroundStyle(Theme.textSecondary)
                         }
                     }
                 }
+                .tint(Theme.cyan)
             } header: {
-                Text("KI-Nutzung")
+                RSSectionHeader(title: "KI-Nutzung")
             } footer: {
                 Text("Erforderlich für Chat mit Dateien, semantische Suche und intelligente Zusammenfassungen. Widerrufen deaktiviert diese Funktionen sofort. Details in der Datenschutzerklärung.")
             }
+            .listRowBackground(Theme.surface2)
 
-            Section("Sicherheit") {
+            Section {
                 NavigationLink { TwoFactorSetupView() } label: {
-                    Label("Zwei-Faktor-Anmeldung", systemImage: "lock.shield")
+                    Label("Zwei-Faktor-Anmeldung", systemImage: "lock.shield").foregroundStyle(Theme.navyFg)
                 }
                 // v1.10.82: App-Store-Blocker Apple 1.2 — Blockliste einsehbar.
                 NavigationLink { BlocksView() } label: {
-                    Label("Blockierte Nutzer", systemImage: "hand.raised")
+                    Label("Blockierte Nutzer", systemImage: "hand.raised").foregroundStyle(Theme.navyFg)
                 }
+                // v2.0.5: biometrisches App-Schloss (Face ID / Touch ID).
+                BiometricLockRow()
+            } header: { RSSectionHeader(title: "Sicherheit") } footer: {
+                Text(BiometricAuth.available == .none
+                     ? "Richte Face ID oder Touch ID in den iOS-Einstellungen ein, um die App-Sperre zu nutzen."
+                     : "Verlangt beim Öffnen der App eine biometrische Bestätigung.")
+                    .font(TFont.caption).foregroundStyle(Theme.textTertiary)
             }
+                .listRowBackground(Theme.surface2)
 
-            Section("Server") {
+            Section {
                 LabeledContent("URL", value: auth.serverURL?.absoluteString ?? "")
-                Button("Server ändern", action: auth.changeServer)
-            }
+                Button("Server ändern", action: auth.changeServer).tint(Theme.cyan)
+            } header: { RSSectionHeader(title: "Server") }
+                .listRowBackground(Theme.surface2)
 
             Section {
                 Button(role: .destructive, action: auth.signOut) {
                     Label("Abmelden", systemImage: "rectangle.portrait.and.arrow.right")
                 }
             }
+            .listRowBackground(Theme.surface2)
 
             // v1.10.82: App-Store-Blocker Apple 5.1.1(v) — Account-Löschung
             // MUSS aus der App heraus möglich sein. Eigene Section damit sie
@@ -147,39 +180,44 @@ struct ProfileView: View {
             Section {
                 NavigationLink { DeleteAccountView() } label: {
                     Label("Account löschen", systemImage: "trash")
-                        .foregroundStyle(Theme.warnRed)
+                        .foregroundStyle(Theme.danger2)
                 }
             } footer: {
                 Text("Löscht deinen Account und alle deine Dateien unwiderruflich vom Server.")
-                    .font(.caption)
+                    .font(TFont.caption)
             }
+            .listRowBackground(Theme.surface2)
 
             // v1.10.88: App-Store Round 3 — Privacy/Support/Impressum-Links.
             // Öffnen im System-Browser gegen die eigene Server-Instanz —
             // damit der User die Policy sieht die zu SEINEM Backend gehört.
-            Section("Rechtliches") {
+            Section {
                 if let base = auth.serverURL {
                     Link(destination: base.appendingPathComponent("privacy")) {
-                        Label("Datenschutz", systemImage: "lock.doc")
+                        Label("Datenschutz", systemImage: "lock.doc").foregroundStyle(Theme.navyFg)
                     }
                     Link(destination: base.appendingPathComponent("support")) {
-                        Label("Support & Hilfe", systemImage: "questionmark.circle")
+                        Label("Support & Hilfe", systemImage: "questionmark.circle").foregroundStyle(Theme.navyFg)
                     }
                     Link(destination: base.appendingPathComponent("imprint")) {
-                        Label("Impressum", systemImage: "info.circle")
+                        Label("Impressum", systemImage: "info.circle").foregroundStyle(Theme.navyFg)
                     }
                 }
-            }
+            } header: { RSSectionHeader(title: "Rechtliches") }
+                .listRowBackground(Theme.surface2)
 
             Section {
                 HStack {
-                    Text("NimShare iOS")
+                    Text("NimShare iOS").font(TFont.bodyM).foregroundStyle(Theme.textPrimary)
                     Spacer()
                     Text(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")
-                        .foregroundStyle(.secondary)
+                        .font(TFont.bodyM).foregroundStyle(Theme.textSecondary)
                 }
             }
+            .listRowBackground(Theme.surface2)
         }
+        .scrollContentBackground(.hidden)
+        .background(Theme.bgGradient.ignoresSafeArea())
         .navigationTitle("Einstellungen")
         .alert("Sprache geändert", isPresented: $showRestartHint) {
             Button("OK", role: .cancel) {}

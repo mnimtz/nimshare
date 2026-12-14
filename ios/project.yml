@@ -4,6 +4,9 @@ options:
   deploymentTarget:
     iOS: "17.0"
   createIntermediateGroups: true
+  # v2.1.0: Entwicklungsregion an CFBundleDevelopmentRegion (de) angleichen —
+  # Quelltexte im Code sind Deutsch.
+  developmentLanguage: de
 settings:
   base:
     # v1.10.64: Marcus's Apple-Team direkt fest verdrahtet (KQGPPH4S33 —
@@ -13,10 +16,14 @@ settings:
     # wischte. Jetzt: einmal setzen, für immer stabil.
     DEVELOPMENT_TEAM: KQGPPH4S33
     CODE_SIGN_STYLE: Automatic
-    SWIFT_VERSION: "5.9"
+    SWIFT_VERSION: "6.0"
     ENABLE_USER_SCRIPT_SANDBOXING: NO
-    MARKETING_VERSION: "1.11.62"
-    CURRENT_PROJECT_VERSION: "61"
+    # v2.1.0: Xcode extrahiert Texte aus dem Code beim Bauen automatisch in
+    # Resources/Localizable.xcstrings (fehlende Übersetzungen werden sichtbar).
+    SWIFT_EMIT_LOC_STRINGS: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    MARKETING_VERSION: "2.1.0"
+    CURRENT_PROJECT_VERSION: "72"
 targets:
   NimShare:
     type: application
@@ -47,10 +54,29 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         ITSAppUsesNonExemptEncryption: false
-        NSPhotoLibraryUsageDescription: "Choose a photo or file to share via NimShare."
-        NSCameraUsageDescription: "Take a photo to share via NimShare."
+        # v2.0.9: erlaubt Verbindungen nur zu lokalen Adressen (localhost) ohne
+        # TLS, für Tests gegen einen lokalen Server. Öffentliche Server bleiben
+        # durch ATS und ServerConfigView.isAllowedServer auf HTTPS beschränkt.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        # v2.0.7 (Audit): Photo-Library-/Camera-Purpose-Strings entfernt — es gibt
+        # keinerlei PhotosPicker/Camera-Code (Uploads laufen über .fileImporter);
+        # ungenutzte Berechtigungstexte sind für App Review nur Angriffsfläche.
         # v1.10.114: optionaler Standort für die Wetter-Begrüssung auf der Startseite.
         NSLocationWhenInUseUsageDescription: "NimShare nutzt deinen ungefähren Standort nur für eine freundliche Wetter-Begrüssung auf der Startseite. Optional — die App funktioniert ohne."
+        # v2.0.5: biometrisches App-Schloss (Face ID). Übersetzungen der
+        # System-Aufforderung liegen in Resources/InfoPlist.xcstrings (EFIGS+NL).
+        NSFaceIDUsageDescription: "NimShare nutzt Face ID, um deine Sitzung beim Öffnen der App zu entsperren."
+        # Redesign-Pilot (redesign/ios-mobile-v2): Red Hat Display/Mono als
+        # Variable Fonts, siehe Resources/Fonts. v1.11.71: xcodegen flacht
+        # die Resources/Fonts-Unterordner-Struktur beim Kopieren ins Bundle
+        # — die .ttf landen direkt im Bundle-Root, nicht unter "Fonts/".
+        # Die zusätzlich probehalber gelisteten "Fonts/…"-Pfade trafen
+        # daher nie und produzierten nur Konsolen-Spam ("FontParser could
+        # not open filePath … Fonts/RedHatDisplay-Variable.ttf") — entfernt.
+        UIAppFonts:
+          - RedHatDisplay-Variable.ttf
+          - RedHatMono-Variable.ttf
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: email.nimtz.nimshare

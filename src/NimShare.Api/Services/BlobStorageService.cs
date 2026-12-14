@@ -227,7 +227,8 @@ public class BlobStorageService : IBlobStorageService
             // For simplicity here, we synchronously fetch one per SAS. In production, cache it for its TTL.
             var udk = _serviceClient.GetUserDelegationKey(
                 startsOn: DateTimeOffset.UtcNow.AddMinutes(-1),
-                expiresOn: sas.ExpiresOn.AddMinutes(1)).Value;
+                expiresOn: sas.ExpiresOn.AddMinutes(1),
+                cancellationToken: default).Value;
             sasQuery = sas.ToSasQueryParameters(udk, _serviceClient.AccountName).ToString();
         }
         return new UriBuilder(blob.Uri) { Query = sasQuery }.Uri;
@@ -236,6 +237,12 @@ public class BlobStorageService : IBlobStorageService
     private static StorageSharedKeyCredential? TryExtractSharedKey(string connectionString)
     {
         // Parse the classic connection string to get AccountName/AccountKey for SAS signing.
+        // v1.12.24: "UseDevelopmentStorage=true" (Azurite) carries no key, which sent SAS
+        // creation down the managed-identity path and failed locally. Use Azurite's
+        // well-known, publicly documented development account instead.
+        if (connectionString.Contains("UseDevelopmentStorage=true", StringComparison.OrdinalIgnoreCase))
+            return new StorageSharedKeyCredential("devstoreaccount1",
+                "Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==");
         string? accountName = null, accountKey = null;
         foreach (var part in connectionString.Split(';', StringSplitOptions.RemoveEmptyEntries))
         {

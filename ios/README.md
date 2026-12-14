@@ -1,24 +1,34 @@
 # NimShare iOS
 
-Native SwiftUI companion app for a self-hosted NimShare server.
+Native SwiftUI-App für einen selbst gehosteten NimShare-Server (App Store: Bundle `email.nimtz.nimshare`).
+iPhone und iPad, iOS/iPadOS 17+. Version und Build-Nummer stehen in `project.yml`
+(`MARKETING_VERSION`, `CURRENT_PROJECT_VERSION`).
 
-## Features
+## Funktionen
 
-- Sign in with email + password (JWT). Server URL is configurable — point it at your own instance.
-- **Files**: browse Personal / Public / Group libraries with folder navigation, sizes, owners, AI tags and risk badges.
-- **Preview**: native QuickLook for PDFs, images, Office docs, videos, etc.
-- **Search**: semantic search across all files you can access (needs AI provider configured on the server).
-- **Chat**: RAG chat with citations, tap a citation to preview the source file.
-- **Links**: list of your share links with copy / native share sheet.
-- **Profile**: avatar, quota, sign out, change server.
+- **Anmeldung** mit E-Mail und Passwort (JWT im Schlüsselbund), optional TOTP-Zwei-Faktor, Passwort zurücksetzen.
+  Serveradresse einstellbar (Standard `https://nimshare.com`).
+- **Dateien**: persönliche, öffentliche und Gruppen-Bibliotheken, Ordner, Uploads aus der Dateien-App,
+  Verschieben, Kopieren, Umbenennen, Mehrfachauswahl (Löschen, ZIP-Download), Versionen, Papierkorb, Favoriten, KI-Tags.
+- **Vorschau**: QuickLook für PDFs, Bilder, Office-Dokumente, Videos.
+- **Teilen**: Freigabe-Links (Passwort, Ablauf, Download-Limit, QR-Code, E-Mail), Upload-Anfragen,
+  direkte Freigaben und Berechtigungen, Link-Berichte.
+- **Signaturen**: Signaturanfragen anlegen, Felder im PDF platzieren, Erinnerungen, signiertes PDF und Audit-Bericht.
+- **Key-Store**: Kunden, Lizenz-Pool, Dokumentationslinks.
+- **KI** (braucht einen KI-Anbieter auf dem Server und die Zustimmung des Nutzers): semantische Suche, Chat mit
+  Quellenangaben, Begrüßung mit optionalem Wetter über den ungefähren Standort.
+- **Admin**: Benutzerverwaltung und Einladungen.
+- **App-Sperre mit Face ID / Touch ID** (optional), Sichtschutz im App-Umschalter.
+- **Sechs Sprachen**: Deutsch (Quelle), Englisch, Französisch, Italienisch, Spanisch, Niederländisch —
+  `NimShare/Resources/Localizable.xcstrings` und `InfoPlist.xcstrings`.
 
-## Requirements
+## Voraussetzungen
 
-- Xcode 15+, iOS 17+
-- [xcodegen](https://github.com/yonaskolb/XcodeGen) — `brew install xcodegen`
-- A running NimShare server (v0.9.1+ — the JSON auth endpoints were added in that release).
+- Xcode 27 (Swift-6-Sprachmodus), Deployment-Ziel iOS 17
+- [XcodeGen](https://github.com/yonaskolb/XcodeGen) — `brew install xcodegen`
+- Ein NimShare-Server mit den `/api/v1/*`-Endpunkten
 
-## Setup
+## Einrichtung
 
 ```bash
 cd ios
@@ -26,33 +36,29 @@ xcodegen generate
 open NimShare.xcodeproj
 ```
 
-In Xcode:
-1. Select the **NimShare** target, then the **Signing & Capabilities** tab.
-2. Set your **Team** (Apple ID). Bundle ID stays `email.nimtz.nimshare`.
-3. Plug in your iPhone (or pick the simulator) and hit ⌘R.
+`NimShare.xcodeproj` wird erzeugt und liegt nicht im Git. Nie von Hand bearbeiten: `project.yml` ändern
+und nach dem Hinzufügen oder Entfernen von Dateien oder geänderten Einstellungen `xcodegen generate` erneut ausführen.
+Das Apple-Team (`KQGPPH4S33`) ist in `project.yml` fest eingetragen; in Xcode ist keine Signatur-Einrichtung nötig.
 
-## First run
+Build über die Kommandozeile ohne Signatur:
 
-1. Enter your NimShare server URL (`https://your.nimshare.tld`).
-2. Sign in with an existing NimShare local account.
-3. All views populate from the server — no separate mobile setup needed.
+```bash
+xcodebuild -project NimShare.xcodeproj -scheme NimShare \
+  -destination 'generic/platform=iOS Simulator' build CODE_SIGNING_ALLOWED=NO
+```
 
-## Architecture
+## Lokaler Server
 
-- Pure SwiftUI, no third-party dependencies.
-- `NimShareAPI` — small async URLSession client with ISO-8601 date handling.
-- `AuthStore` — `@ObservableObject` state machine (booting → needsServer / needsLogin → signedIn). Token in Keychain, server URL in UserDefaults.
-- Views map 1:1 to server endpoints — adding a new API is a matter of adding a struct in `Models.swift` and a method on `NimShareAPI`.
+Store-Builds akzeptieren nur HTTPS-Server. Debug-Builds dürfen zusätzlich `http://localhost` oder
+`http://127.0.0.1` verwenden, um gegen einen lokalen Server zu testen (siehe `docs/DEV_SETUP.md`).
 
-## Backend endpoints used
+## Aufbau
 
-- `POST /api/v1/auth/login`
-- `GET  /api/v1/auth/me`
-- `GET  /api/v1/browse/scopes`
-- `GET  /api/v1/browse/list?scope=&groupId=&path=`
-- `GET  /api/v1/files/{id}/preview-url`
-- `GET  /api/v1/links`
-- `POST /api/v1/ai/search`
-- `POST /api/v1/ai/chat`
-
-Uploads and admin views intentionally live on the web app for now.
+- Reines SwiftUI, keine Fremdbibliotheken.
+- `NimShareAPI` — asynchroner URLSession-Client für alle `/api/v1/*`-Endpunkte. Ein 401 auf eine
+  angemeldete Anfrage meldet zentral ab (`AuthStore`); große Downloads werden in geschützte
+  Temp-Dateien gestreamt (`TmpFile`).
+- `AuthStore` — Zustände (booting → needsLogin → signedIn), Token im Schlüsselbund,
+  Serveradresse in UserDefaults, Zustand der App-Sperre.
+- `TmpFile` — Temp-Dateien mit Dateischutz, beim Start und beim Abmelden aufgeräumt.
+- `PrivacyInfo.xcprivacy` — Datenschutz-Manifest; mit den Datenschutzangaben in App Store Connect abgleichen.

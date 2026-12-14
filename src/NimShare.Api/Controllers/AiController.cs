@@ -334,6 +334,9 @@ public class AiController : ControllerBase
     /// has landed via a valid share link (slug provided).
     /// </summary>
     [AllowAnonymous]
+    // v1.12.25 (SECURITY, S10): anonym erreichbar und kostet pro Aufruf einen
+    // KI-Request — enges Limit pro IP.
+    [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("ai-branding")]
     [HttpPost("summary")]
     public async Task<IActionResult> Summary([FromBody] SummaryReq req,
         [FromServices] ILogger<AiController> log, CancellationToken ct)
@@ -345,7 +348,7 @@ public class AiController : ControllerBase
 
         // Only serve summaries for files behind a currently-valid share link.
         var link = await _db.ShareLinks
-            .Include(l => l.File).ThenInclude(f => f.Owner)
+            .Include(l => l.File).ThenInclude(f => f!.Owner)
             .SingleOrDefaultAsync(l => l.Slug == req.Slug && l.FileId != null, ct);
         if (link is null || link.File is null) return NotFound();
         // v1.10.148: dieselben Access-Gates wie im Download-Pfad
@@ -452,7 +455,7 @@ public class AiController : ControllerBase
         }
         else
         {
-            var text = await _ai.ExtractTextAsync(file.BlobPath, file.ContentType, _blobs, ct);
+            var text = await _ai.ExtractTextAsync(file.BlobPath, file.ContentType ?? "application/octet-stream", _blobs, ct);
             if (string.IsNullOrWhiteSpace(text))
                 return Problem(statusCode: 415, title: "Cannot summarise this file type",
                     detail: "Text extraction is currently available for text and PDF files.");
@@ -621,6 +624,28 @@ public class AiController : ControllerBase
     {
         var text = (raw ?? "").Trim();
         if (string.IsNullOrEmpty(text)) return ("", "");
+
+        // v2.0.1: manche LLM-Antworten stellen ein Kategorie-/Stil-Label vor
+        // die "SUBJECT:"-Zeile (z.B. "Formaler Vertrag / Unterschrift erbeten
+        // \nSUBJECT: ..."), obwohl der Prompt "genau zwei Blöcke" verlangt.
+        // Der strikte StartsWith-Check unten griff dann nicht, und die
+        // komplette Präambel + die "SUBJECT:"-Zeile landeten wortwörtlich
+        // im Email-Body (Marcus's Bug-Report: "SUBJECT: Einladung..." als
+        // erste Zeile in der Mail vorm eigentlichen Anschreiben). Wir suchen
+        // "SUBJECT:" daher auch außerhalb der Text-Startposition — aber nur
+        // wenn die Präambel kurz/einzeilig ist, damit ein zufälliges
+        // "SUBJECT:" mitten im echten Fließtext nicht fälschlich alles davor
+        // verwirft.
+        var subjectIdx = text.IndexOf("SUBJECT:", StringComparison.OrdinalIgnoreCase);
+        if (subjectIdx > 0)
+        {
+            var preamble = text[..subjectIdx];
+            if (!preamble.Contains('\n') && preamble.Trim().Length < 80)
+            {
+                text = text[subjectIdx..];
+            }
+        }
+
         var idx = text.IndexOf("BODY:", StringComparison.OrdinalIgnoreCase);
         if (idx > 0)
         {

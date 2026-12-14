@@ -1458,7 +1458,7 @@ Bedankt voor het gebruik van NimShare.</value></data>
   <data name="privacy.ai.body" xml:space="preserve"><value>Sommige AI-functies — semantisch zoeken, chatten met je bestanden, automatische samenvattingen, slimme tags, risicodetectie van inhoud en door AI opgestelde berichten — sturen delen van je bestandsinhoud, of in sommige gevallen het e-mailadres van een ontvanger, naar een externe AI-provider die door je beheerder is geconfigureerd (OpenAI, Anthropic, Google Gemini of Azure OpenAI). Dit gebeurt alleen voor het specifieke verzoek dat je doet en wordt nooit gebruikt om de modellen van de provider te trainen.</value></data>
   <data name="privacy.ai.consent" xml:space="preserve"><value>Deze functies zijn strikt opt-in: er wordt niets naar een AI-provider gestuurd totdat je expliciet toestemming geeft in de app of het webdashboard. Je kunt je toestemming op elk moment intrekken in je accountinstellingen, waardoor alle AI-functies voor je account onmiddellijk worden uitgeschakeld.</value></data>
   <data name="privacy.retention.title" xml:space="preserve"><value>Bewaartermijn</value></data>
-  <data name="privacy.retention.body" xml:space="preserve"><value>Bestanden blijven bewaard totdat u ze handmatig verwijdert of uw account verwijdert. Ondertekeningsaudits blijven om bewijsredenen 10 jaar bewaard (wettelijke bewaartermijn). Toegangslogs van openbare links worden na 12 maanden geanonimiseerd.</value></data>
+  <data name="privacy.retention.body" xml:space="preserve"><value>Bestanden blijven bewaard totdat u ze handmatig verwijdert of uw account verwijdert. Ondertekeningsaudits blijven om bewijsredenen 10 jaar bewaard (wettelijke bewaartermijn). Toegangslogs van openbare links worden na 12 maanden geanonimiseerd. Verwijderde bestanden blijven 30 dagen in de prullenbak en worden daarna definitief verwijderd, inclusief oudere versies. Uploads die zijn gestart maar nooit voltooid, worden na 24 uur verwijderd.</value></data>
   <data name="privacy.rights.title" xml:space="preserve"><value>Uw rechten</value></data>
   <data name="privacy.rights.body" xml:space="preserve"><value>U heeft de volgende rechten:</value></data>
   <data name="privacy.rights.access" xml:space="preserve"><value>Inzage in de verwerkte gegevens (Art. 15)</value></data>
@@ -1721,8 +1721,9 @@ Bedankt voor het gebruik van NimShare.</value></data>
   <data name="landing.keystore.doc_link"><value>Documentatie</value></data>
   <data name="landing.keystore.valid_until_prefix"><value>Geldig tot: </value></data>
   <data name="landing.keystore.email_sent"><value>Verzonden! Controleer je inbox.</value></data>
+  <data name="landing.keystore.use_email"><value>Om veiligheidsredenen wordt de sleutel alleen getoond nadat je e-mailadres is bevestigd. Gebruik in plaats daarvan „Per e-mail versturen”.</value></data>
   <data name="share.keystore.mode_label"><value>Gebruik in plaats daarvan een licentiesleutel uit de Key-Store</value></data>
-  <data name="share.keystore.mode_hint"><value>De bezoeker identificeert zich met zijn e-mailadres; de bijpassende sleutel uit jouw Key-Store wordt automatisch getoond. Sluit elkaar uit met het vaste serienummer hierboven.</value></data>
+  <data name="share.keystore.mode_hint"><value>De bezoeker voert zijn e-mailadres in en ontvangt de bijpassende sleutel uit jouw Key-Store per e-mail. Alleen als de link bevestiging met een code vereist, wordt hij direct op de pagina getoond. Sluit elkaar uit met het vaste serienummer hierboven.</value></data>
   <data name="share.keystore.doc_url_label"><value>Link naar documentatie tonen</value></data>
   <data name="share.keystore.doc_url_hint"><value>Toont een vaste link naar de PowerPDF-productdocumentatie als knop naast de onthulde sleutel op de landingspagina.</value></data>
   <data name="keystore.field.key_value_serial"><value>Serienummer</value></data>
@@ -1848,4 +1849,8 @@ Bedankt voor het gebruik van NimShare.</value></data>
   <data name="share.card.folder" xml:space="preserve"><value>Mapopties</value></data>
   <data name="share.restrict.patch_failed" xml:space="preserve"><value>De ontvangersbeperking kon niet worden toegepast — de link is ZONDER beperking aangemaakt.</value></data>
   <data name="share.branding.error" xml:space="preserve"><value>Kon geen voorbeeld maken voor dit domein.</value></data>
+  <data name="privacy.data.location" xml:space="preserve"><value>Locatie (app, optioneel)</value></data>
+  <data name="privacy.data.location_desc" xml:space="preserve"><value>Voor het weer in de begroeting stuurt de iOS-app je geschatte locatie (nauwkeurigheid ongeveer één kilometer) mee met het verzoek, als je dat toestaat. Zonder toestemming wordt een geschatte locatie afgeleid uit je IP-adres. De locatie wordt niet opgeslagen.</value></data>
+  <data name="privacy.thirdparty.weather" xml:space="preserve"><value>Weerdienst</value></data>
+  <data name="privacy.thirdparty.weather_desc" xml:space="preserve"><value>Voor het weer in de begroeting stuurt de server alleen de coördinaten (geen naam, e-mail of IP-adres) naar Open-Meteo (open-meteo.com).</value></data>
 </root>

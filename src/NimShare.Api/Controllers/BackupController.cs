@@ -41,11 +41,13 @@ public class BackupController : Controller
     public async Task<IActionResult> Export(CancellationToken ct)
     {
         if (!await IsAdminAsync(ct)) return Forbid();
-        var json = await _backup.ExportAsync(ct);
-        var bytes = Encoding.UTF8.GetBytes(json);
         var name = $"nimshare-backup-{DateTimeOffset.UtcNow:yyyyMMdd-HHmmss}.json";
-        _log.LogWarning("Admin exported full DB backup ({Bytes} bytes).", bytes.Length);
-        return File(bytes, "application/json", name);
+        // v1.12.25 (Z6): direkt in die Antwort streamen statt die ganze DB im Speicher zu halten.
+        Response.ContentType = "application/json";
+        Response.Headers.ContentDisposition = new System.Net.Mime.ContentDisposition { FileName = name }.ToString();
+        await _backup.ExportToAsync(Response.Body, ct);
+        _log.LogWarning("Admin exported full DB backup (streamed).");
+        return new EmptyResult();
     }
 
     // ── Restore (Upload) ─────────────────────────────────────────────────────
@@ -67,8 +69,7 @@ public class BackupController : Controller
         }
         try
         {
-            using var reader = new StreamReader(file.OpenReadStream(), Encoding.UTF8);
-            var json = await reader.ReadToEndAsync(ct);
+            await using var json = file.OpenReadStream();
             // v1.10.145: Admin-Email an Restore reichen → Self-Lockout-Schutz
             // im Service bricht ab, wenn der handelnde Admin im Backup fehlt.
             var me = await _users.GetOrProvisionAsync(User, ct);

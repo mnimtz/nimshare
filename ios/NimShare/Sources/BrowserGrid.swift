@@ -74,10 +74,18 @@ actor ThumbLoader {
         /// a thumb exists; must retry on next scroll-into-view instead of
         /// being cached as a permanent failure forever.
         case transientFailure
+        /// v2.0.7 (Audit): 429 — Server drosselt. Als transient behandelt würde
+        /// jedes Scroll-into-View sofort nachfeuern und das Rate-Limit
+        /// verstärken; stattdessen globaler Cooldown.
+        case rateLimited
     }
+
+    /// v2.0.7 (Audit): bis hierhin keine neuen Thumb-Requests (429-Backoff).
+    private var rateLimitedUntil: Date = .distantPast
 
     func image(for fileId: UUID, request: URLRequest) async -> UIImage? {
         if let hit = cache.object(forKey: fileId as NSUUID) { return hit }
+        if Date() < rateLimitedUntil { return nil } // 429-Cooldown: Cache ja, Netz nein
         if failed.contains(fileId) { return nil }
         if let running = inflight[fileId] {
             if case .image(let img) = await running.value { return img }
@@ -88,6 +96,7 @@ actor ThumbLoader {
                   let http = resp as? HTTPURLResponse else { return .transientFailure }
             if http.statusCode == 200, let img = UIImage(data: data) { return .image(img) }
             if http.statusCode == 404 { return .permanentMiss }
+            if http.statusCode == 429 { return .rateLimited }
             return .transientFailure
         }
         inflight[fileId] = task
@@ -101,6 +110,9 @@ actor ThumbLoader {
             if !Task.isCancelled { failed.insert(fileId) }
             return nil
         case .transientFailure:
+            return nil
+        case .rateLimited:
+            rateLimitedUntil = Date().addingTimeInterval(30)
             return nil
         }
     }
@@ -129,23 +141,28 @@ struct FolderTileView: View {
 
     var body: some View {
         VStack(spacing: 6) {
-            RoundedRectangle(cornerRadius: 10)
-                .fill(Theme.cardBackground)
+            RoundedRectangle(cornerRadius: Theme.Radius2.card, style: .continuous)
+                .fill(Theme.surface2)
                 .aspectRatio(1, contentMode: .fit)
+                .overlay(
+                    RoundedRectangle(cornerRadius: Theme.Radius2.card, style: .continuous)
+                        .stroke(Theme.border2, lineWidth: 1)
+                )
                 .overlay {
                     Image(systemName: "folder.fill")
                         .font(.system(size: mode == .preview ? 52 : 34))
-                        .foregroundStyle(Theme.tungstenBlue)
+                        .foregroundStyle(Theme.navyFg)
                 }
             Text(name)
-                .font(mode == .preview ? .footnote : .caption2)
+                .font(mode == .preview ? TFont.bodyS : TFont.caption)
+                .foregroundStyle(Theme.textPrimary)
                 .lineLimit(2)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
             if mode == .preview {
                 // Platzhalter-Zeile, damit Ordner- und Datei-Kacheln im
                 // Vorschau-Modus gleich hoch layouten.
-                Text(" ").font(.caption2)
+                Text(" ").font(TFont.caption)
             }
         }
         .contentShape(Rectangle())
@@ -162,14 +179,15 @@ struct FileTileView: View {
         VStack(spacing: 6) {
             FileThumbView(file: file, iconSize: mode == .preview ? 52 : 34)
             Text(file.name)
-                .font(mode == .preview ? .footnote : .caption2)
+                .font(mode == .preview ? TFont.bodyS : TFont.caption)
+                .foregroundStyle(Theme.textPrimary)
                 .lineLimit(2)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
             if mode == .preview {
                 Text(ByteCountFormatter.string(fromByteCount: file.sizeBytes, countStyle: .file))
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
+                    .font(TFont.caption)
+                    .foregroundStyle(Theme.textTertiary)
             }
         }
         .contentShape(Rectangle())
@@ -185,9 +203,13 @@ struct FileThumbView: View {
     @State private var image: UIImage?
 
     var body: some View {
-        RoundedRectangle(cornerRadius: 10)
-            .fill(Theme.cardBackground)
+        RoundedRectangle(cornerRadius: Theme.Radius2.card, style: .continuous)
+            .fill(Theme.surface2)
             .aspectRatio(1, contentMode: .fit)
+            .overlay(
+                RoundedRectangle(cornerRadius: Theme.Radius2.card, style: .continuous)
+                    .stroke(Theme.border2, lineWidth: 1)
+            )
             .overlay {
                 if let image {
                     Image(uiImage: image)
@@ -197,7 +219,7 @@ struct FileThumbView: View {
                     FileFormatBadge(name: file.name, size: iconSize)
                 }
             }
-            .clipShape(RoundedRectangle(cornerRadius: 10))
+            .clipShape(RoundedRectangle(cornerRadius: Theme.Radius2.card, style: .continuous))
             .task(id: file.id) {
                 guard image == nil, let api = auth.api else { return }
                 let req = api.thumbnailRequest(fileId: file.id, size: 400)

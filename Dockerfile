@@ -3,13 +3,13 @@
 # NimShare — self-hosted file sharing on Azure
 # ============================================================================
 # Multi-stage:
-#   1. build   — restore + publish the ASP.NET Core 8 app
-#   2. runtime — small aspnet:8.0 image, non-root user, /data volume for Sqlite
+#   1. build   — restore + publish the ASP.NET Core 10 app
+#   2. runtime — small aspnet:10.0 image, non-root user, /data volume for Sqlite
 #
 # Target platforms: linux/amd64 (linux/arm64 also supported by the base image)
 # ============================================================================
 
-ARG DOTNET_VERSION=8.0
+ARG DOTNET_VERSION=10.0
 
 # ---------------------------------------------------------------------------
 # Stage 1: build
@@ -34,7 +34,7 @@ RUN dotnet publish src/NimShare.Api/NimShare.Api.csproj \
 # ---------------------------------------------------------------------------
 FROM mcr.microsoft.com/dotnet/aspnet:${DOTNET_VERSION} AS runtime
 
-# The aspnet:8.0 image already ships with a non-root "app" user (UID 1654),
+# The aspnet:10.0 image already ships with a non-root "app" user (UID 1654),
 # exposed via the $APP_UID build arg. Reuse it — do NOT try to add users;
 # groupadd/useradd fail with SIGKILL (exit 9) under buildx here, and any
 # custom apt install has been observed to conflict with the base's libs.
@@ -58,7 +58,7 @@ RUN chown -R ${APP_UID}:${APP_UID} /app
 # App Service reads WEBSITES_PORT; the ASP.NET Core listener follows ASPNETCORE_URLS.
 ENV ASPNETCORE_URLS=http://0.0.0.0:8080 \
     ASPNETCORE_ENVIRONMENT=Production \
-    ConnectionStrings__Default="Data Source=/data/nimshare.db;Cache=Shared" \
+    ConnectionStrings__Default="Data Source=/data/nimshare.db" \
     DOTNET_RUNNING_IN_CONTAINER=true \
     DOTNET_gcServer=1
 

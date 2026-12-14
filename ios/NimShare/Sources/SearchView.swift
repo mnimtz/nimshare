@@ -2,6 +2,9 @@ import SwiftUI
 
 struct SearchView: View {
     @EnvironmentObject var auth: AuthStore
+    // v2.0.2: von KIView durchgereicht — Bereichs-Picker (Persönlich/
+    // Öffentlich/Gruppe), siehe KIView.swift.
+    @Binding var scope: KiScope
     @State private var query = ""
     @State private var results: [SearchHitDto] = []
     @State private var busy = false
@@ -15,58 +18,62 @@ struct SearchView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Image(systemName: "sparkle.magnifyingglass").foregroundStyle(Theme.tungstenBlue)
+                Image(systemName: "sparkle.magnifyingglass").foregroundStyle(Theme.cyan)
                 TextField("Dateien nach Bedeutung suchen…", text: $query)
+                    .font(TFont.bodyM)
                     .textFieldStyle(.plain)
                     .submitLabel(.search)
                     .onSubmit { Task { await run() } }
                 if busy { ProgressView() }
                 else if !query.isEmpty {
                     Button { query = ""; results = []; hasSearched = false } label: {
-                        Image(systemName: "xmark.circle.fill").foregroundStyle(.tertiary)
+                        Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.textTertiary)
                     }
                 }
             }
             .padding(10)
-            .background(RoundedRectangle(cornerRadius: 10).fill(Theme.cardBackground))
+            .background(RoundedRectangle(cornerRadius: 10).fill(Theme.surface2))
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Theme.border2, lineWidth: 1))
             .padding()
 
             if let e = error {
-                Text(e).font(.footnote).foregroundStyle(Theme.warnRed).padding(.horizontal)
+                Text(e).font(TFont.bodyS).foregroundStyle(Theme.danger2).padding(.horizontal)
             }
 
             if results.isEmpty {
-                ContentUnavailableView(
-                    hasSearched ? "Keine Treffer" : "Semantische Suche",
+                RSEmptyState(
                     systemImage: hasSearched ? "magnifyingglass" : "sparkle.magnifyingglass",
-                    description: Text(hasSearched
+                    title: hasSearched ? "Keine Treffer" : "Semantische Suche",
+                    desc: hasSearched
                         ? "Versuch andere Stichworte oder eine längere Formulierung."
                         : #"Frag wie bei einer Suchmaschine — „Budget-Folien Q4" oder „Vertrag Lizenz". Benötigt einen konfigurierten AI-Provider in den Server-Einstellungen."#)
-                )
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 List(results) { hit in
                     Button { open(hit) } label: {
                         VStack(alignment: .leading, spacing: 4) {
                             HStack {
-                                Text(hit.name).lineLimit(2)
+                                Text(hit.name).font(TFont.titleS).foregroundStyle(Theme.textPrimary).lineLimit(2)
                                 Spacer()
                                 Text(Int(hit.score * 100).description + "%")
-                                    .font(.caption.monospaced())
-                                    .foregroundStyle(.secondary)
+                                    .font(TFont.mono12)
+                                    .foregroundStyle(Theme.textSecondary)
                             }
                             if let s = hit.snippet, !s.isEmpty {
-                                Text(s).font(.caption).foregroundStyle(.secondary).lineLimit(3)
+                                Text(s).font(TFont.caption).foregroundStyle(Theme.textSecondary).lineLimit(3)
                             }
-                        }.padding(.vertical, 2)
+                        }.padding(.vertical, 4)
                     }.buttonStyle(.plain)
+                    .listRowBackground(Theme.surface2)
+                    .listRowSeparator(.hidden)
                 }
                 .listStyle(.plain)
+                .scrollContentBackground(.hidden)
             }
         }
-        .navigationTitle("Suche")
+        .background(Theme.bgGradient.ignoresSafeArea())
         .sheet(item: $previewFileItem) { f in
-            NavigationStack { FilePreviewView(file: f) }
+            FileDetailView(file: f)
         }
         // v1.10.165: AI-Consent-Gate (Apple 5.1.1(i))
         .sheet(isPresented: $showAiConsent) {
@@ -92,7 +99,7 @@ struct SearchView: View {
         }
         busy = true; error = nil; hasSearched = true
         defer { busy = false }
-        do { results = try await api.semanticSearch(query: query) }
+        do { results = try await api.semanticSearch(query: query, scope: scope.apiValue) }
         catch let e as ApiError {
             // v1.10.171: 403 „ai_consent_required" (Consent auf anderem Gerät
             // widerrufen) → lokal spiegeln + Consent-Sheet öffnen.

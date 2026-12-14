@@ -71,7 +71,7 @@ struct UserEditView: View {
                                     Text(g.name).foregroundStyle(.primary)
                                     Spacer()
                                     if selectedGroupIds.contains(g.id) {
-                                        Image(systemName: "checkmark").foregroundStyle(Theme.tungstenBlue)
+                                        Image(systemName: "checkmark").foregroundStyle(Theme.navyFg)
                                     }
                                 }
                             }
@@ -81,7 +81,7 @@ struct UserEditView: View {
                 Section("Passwort zurücksetzen (optional)") {
                     SecureField("Neues Passwort (min. 8 Zeichen)", text: $newPassword)
                 }
-                if let e = error { Section { Text(e).foregroundStyle(Theme.warnRed) } }
+                if let e = error { Section { Text(e).foregroundStyle(Theme.danger2) } }
                 if !isSelf {
                     Section {
                         Button("Benutzer löschen", role: .destructive) { showDeleteConfirm = true }
@@ -89,6 +89,8 @@ struct UserEditView: View {
                 }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Theme.bgGradient.ignoresSafeArea())
         .navigationTitle(detail?.displayName ?? "Benutzer")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

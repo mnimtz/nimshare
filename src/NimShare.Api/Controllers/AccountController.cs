@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication;
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -38,6 +40,7 @@ public class AccountController : Controller
     }
 
     [HttpPost("/setup")]
+    [EnableRateLimiting("auth")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Setup(SetupViewModel vm, CancellationToken ct)
     {
@@ -73,6 +76,7 @@ public class AccountController : Controller
     }
 
     [HttpPost("/login")]
+    [EnableRateLimiting("auth")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Login(LoginViewModel vm, string? returnUrl = null, CancellationToken ct = default)
     {
@@ -91,6 +95,7 @@ public class AccountController : Controller
         if (user.TotpEnabled)
         {
             HttpContext.Session.SetString("2fa.awaiting", user.Id.ToString());
+            HttpContext.Session.Remove("2fa.tries");
             HttpContext.Session.SetInt32("2fa.persist", vm.RememberMe ? 1 : 0);
             if (!string.IsNullOrEmpty(returnUrl)) HttpContext.Session.SetString("2fa.return", returnUrl);
             return RedirectToAction(nameof(TwoFactorChallenge));
@@ -109,6 +114,7 @@ public class AccountController : Controller
     }
 
     [HttpPost("/login/2fa")]
+    [EnableRateLimiting("auth")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> TwoFactorSubmit(string code, [FromServices] ITotpService totp, [FromServices] NimShare.Core.Data.NimShareDbContext db, CancellationToken ct)
     {
@@ -120,9 +126,22 @@ public class AccountController : Controller
             return RedirectToAction(nameof(Login));
         if (!totp.Verify(user.TotpSecret, code ?? ""))
         {
+            // v1.12.25 (SECURITY): höchstens 5 Code-Versuche pro Passwort-Login,
+            // danach beginnt die Anmeldung von vorn (vorher unbegrenzt).
+            var tries = (HttpContext.Session.GetInt32("2fa.tries") ?? 0) + 1;
+            if (tries >= 5)
+            {
+                HttpContext.Session.Remove("2fa.awaiting");
+                HttpContext.Session.Remove("2fa.persist");
+                HttpContext.Session.Remove("2fa.return");
+                HttpContext.Session.Remove("2fa.tries");
+                return RedirectToAction(nameof(Login));
+            }
+            HttpContext.Session.SetInt32("2fa.tries", tries);
             ModelState.AddModelError("", _l["err.2fa_code_wrong"].Value);
             return View("TwoFactorChallenge");
         }
+        HttpContext.Session.Remove("2fa.tries");
         var persist = HttpContext.Session.GetInt32("2fa.persist") == 1;
         var returnUrl = HttpContext.Session.GetString("2fa.return");
         HttpContext.Session.Remove("2fa.awaiting");
@@ -153,15 +172,17 @@ public class AccountController : Controller
 
     // ── Change password (self) ─────────────────────────────────────────────
 
-    [Authorize(Policy = "WebUser")]
+    // v1.12.25: Das [AllowAnonymous] der Klasse hob das [Authorize] hier auf
+    // (ASP0026) — die Seiten waren ohne Anmeldung erreichbar. Jetzt explizit.
     [HttpGet("/account/password")]
-    public IActionResult ChangePassword() => View(new ChangePasswordViewModel());
+    public IActionResult ChangePassword()
+        => User.Identity?.IsAuthenticated == true ? View(new ChangePasswordViewModel()) : Challenge();
 
-    [Authorize(Policy = "WebUser")]
     [HttpPost("/account/password")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ChangePassword(ChangePasswordViewModel vm, [FromServices] NimShare.Core.Data.NimShareDbContext db, [FromServices] IPasswordHasher hasher, [FromServices] ICurrentUserService currentUser, CancellationToken ct)
     {
+        if (User.Identity?.IsAuthenticated != true) return Challenge();
         if (!ModelState.IsValid) return View(vm);
         if (vm.NewPassword != vm.NewPasswordConfirm)
         {
@@ -181,6 +202,11 @@ public class AccountController : Controller
         }
         me.PasswordHash = hasher.Hash(vm.NewPassword);
         await db.SaveChangesAsync(ct);
+        // v1.12.25: Passwortwechsel beendet alle anderen Sitzungen (SessionValidator);
+        // die eigene wird mit neuem Stempel erneuert.
+        var current = await HttpContext.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        await _auth.SignInAsync(HttpContext, me, current.Properties?.IsPersistent ?? false);
+        HttpContext.RequestServices.GetRequiredService<ISessionValidator>().Invalidate(me.Id);
         TempData["Notice"] = _l["notice.password_updated"].Value;
         return RedirectToAction("Settings", "Home");
     }
@@ -256,6 +282,7 @@ public class AccountController : Controller
 
     [AllowAnonymous]
     [HttpPost("/reset-password/{id:guid}")]
+    [EnableRateLimiting("auth")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ResetPassword(Guid id, ResetPasswordViewModel vm,
         [FromServices] NimShareDbContext db, [FromServices] IPasswordHasher hasher, CancellationToken ct)

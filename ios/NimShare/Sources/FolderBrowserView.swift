@@ -185,7 +185,7 @@ struct FolderBrowserView: View {
             activeTransfers.removeAll()
         }
         .sheet(item: $previewFile) { file in
-            NavigationStack { FilePreviewView(file: file) }
+            FileDetailView(file: file)
         }
         .sheet(item: $directShareTarget) { target in
             DirectShareSheet(target: target, itemName: directShareName)
@@ -338,9 +338,13 @@ struct FolderBrowserView: View {
         // v1.10.72: List mit selection-Set → Multi-Select im EditMode.
         // Nur Files sind selektierbar (Folders navigierbar; bulk-ops
         // operieren nur auf Files — analog Web).
+        // v1.11.70 (redesign-Pilot): nur die Präsentation angepasst — Karten-
+        // Optik statt Standard-List-Insets, `⋯`-Menü pro Zeile (dasselbe
+        // fileMenu/folderMenu wie vorher per Kontextmenü), Format-Badge
+        // statt SF-Symbol-Ordner-Icon. Auswahl/Bulk/Swipe-Logik unverändert.
         List(selection: $selection) {
             if !d.subfolders.isEmpty {
-                Section("Ordner") {
+                Section {
                     ForEach(d.subfolders) { f in
                         NavigationLink {
                             FolderBrowserView(
@@ -349,14 +353,11 @@ struct FolderBrowserView: View {
                                 title: f.name
                             )
                         } label: {
-                            HStack(spacing: 12) {
-                                Image(systemName: "folder.fill")
-                                    .foregroundStyle(Theme.tungstenBlue)
-                                    .frame(width: 24)
-                                Text(f.name)
-                            }
+                            folderRow(f)
                         }
                         .contextMenu { folderMenu(f) }
+                        .listRowBackground(Theme.surface2)
+                        .listRowSeparator(.hidden)
                         // v1.11.5: Ohne dies wird die Row im EditMode (Auswahl-Modus)
                         // von List(selection:) als selektierbar behandelt — der
                         // NavigationLink navigiert dann NICHT mehr, sondern der Tap
@@ -365,47 +366,68 @@ struct FolderBrowserView: View {
                         // File-IDs und würden mit einer Folder-ID fehlschlagen.
                         .selectionDisabled()
                     }
-                }
+                } header: { RSSectionHeader(title: "Ordner") }
             }
             if !d.files.isEmpty {
-                Section("Dateien") {
+                Section {
                     ForEach(d.files) { f in
                         Group {
                             if editMode == .active {
                                 // Im Auswahl-Modus: Row selbst als
                                 // selection-Target — Tap toggelt Checkmark.
-                                FileRowView(file: f)
+                                FileRowView(file: f, onMenu: { fileMenu(f) })
                             } else {
                                 Button { previewFile = f } label: {
-                                    FileRowView(file: f)
+                                    FileRowView(file: f, onMenu: { fileMenu(f) })
                                 }
                                 .buttonStyle(.plain)
                             }
                         }
                         .contextMenu { fileMenu(f) }
+                        .listRowBackground(Theme.surface2)
+                        .listRowSeparator(.hidden)
                         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                             Button(role: .destructive) { pendingDelete = (f.id, f.name) } label: {
                                 Label("Löschen", systemImage: "trash")
                             }
                             Button { Task { await toggleFav(fileId: f.id) } } label: {
                                 Label("Fav", systemImage: "star")
-                            }.tint(.yellow)
+                            }.tint(Theme.yellow)
                             Button {
                                 shareItemName = f.name
                                 shareTarget = .file(f.id)
                             } label: {
                                 Label("Teilen", systemImage: "link.badge.plus")
-                            }.tint(Theme.tungstenBlue)
+                            }.tint(Theme.cyan)
                         }
                     }
-                }
+                } header: { RSSectionHeader(title: "Dateien") }
             }
             if d.subfolders.isEmpty && d.files.isEmpty {
-                ContentUnavailableView("Leer", systemImage: "tray", description: Text("Dieser Ordner ist leer."))
+                RSEmptyState(systemImage: "tray", title: "Leer", desc: "Dieser Ordner ist leer.")
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Theme.bgGradient.ignoresSafeArea())
+    }
+
+    /// v1.11.70: Ordner-Zeile im Karten-Stil, ersetzt das schlichte
+    /// SF-Symbol+Text-HStack — matched die Optik der neuen FileRowView.
+    private func folderRow(_ f: FolderItem) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: "folder.fill")
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(Theme.navyFg)
+                .frame(width: 36, height: 36)
+                .background(RoundedRectangle(cornerRadius: 10).fill(Theme.navy.opacity(0.12)))
+            Text(f.name)
+                .font(TFont.titleS)
+                .foregroundStyle(Theme.textPrimary)
+            Spacer()
+        }
+        .padding(.vertical, 4)
     }
 
     // MARK: - Kontextmenüs (v1.10.195: extrahiert, damit Liste UND
@@ -507,8 +529,8 @@ struct FolderBrowserView: View {
                             count: viewMode == .grid ? 3 : 2)
         return ScrollView {
             if d.subfolders.isEmpty && d.files.isEmpty {
-                ContentUnavailableView("Leer", systemImage: "tray",
-                                       description: Text("Dieser Ordner ist leer."))
+                RSEmptyState(systemImage: "tray", title: "Leer",
+                             desc: "Dieser Ordner ist leer.")
                     .padding(.top, 60)
             } else {
                 LazyVGrid(columns: columns, spacing: 16) {
@@ -533,9 +555,10 @@ struct FolderBrowserView: View {
                         .contextMenu { fileMenu(f) }
                     }
                 }
-                .padding(12)
+                .padding(Theme.Space.md)
             }
         }
+        .background(Theme.bgGradient.ignoresSafeArea())
     }
 
     private func joinPath(_ base: String, _ segment: String) -> String {
@@ -547,7 +570,7 @@ struct FolderBrowserView: View {
 
     private func errorView(_ e: String) -> some View {
         VStack(spacing: 12) {
-            Image(systemName: "exclamationmark.triangle").font(.largeTitle).foregroundStyle(Theme.warnRed)
+            Image(systemName: "exclamationmark.triangle").font(.largeTitle).foregroundStyle(Theme.danger2)
             Text(e).multilineTextAlignment(.center).padding(.horizontal)
             Button("Erneut versuchen") { Task { await load() } }
         }.frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -662,10 +685,9 @@ struct FolderBrowserView: View {
         guard let api = auth.api else { return }
         busy = true; defer { busy = false }
         do {
-            let (bytes, name) = try await api.bulkZipFiles(Array(selection))
-            // v1.10.79: TmpFile + iPad-safe Share-Sheet via zentralem Helper
-            let dest = TmpFile.destinationURL(for: name)
-            try bytes.write(to: dest)
+            // v2.1.0 (Codecheck A7): ZIP kommt bereits als geschützte TmpFile-
+            // Datei (gestreamt, nicht mehr komplett im RAM).
+            let dest = try await api.bulkZipFiles(Array(selection))
             selection.removeAll()
             editMode = .inactive
             await MainActor.run { TmpFile.presentShareSheet(for: [dest]) }
@@ -684,7 +706,7 @@ struct FolderBrowserView: View {
                 }
             } catch { fail += 1 }
         }
-        if fail > 0 { error = "\(ok) OK, \(fail) fehlgeschlagen" }
+        if fail > 0 { error = String(localized: "\(ok) OK, \(fail) fehlgeschlagen") }
         selection.removeAll()
         editMode = .inactive
         await load()
@@ -754,10 +776,13 @@ struct FolderBrowserView: View {
             let didStart = src.startAccessingSecurityScopedResource()
             defer { if didStart { src.stopAccessingSecurityScopedResource() } }
             let name = src.lastPathComponent
-            let tmp = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + "-" + name)
+            // v2.1.0 (Codecheck A9): Temp-Kopie über TmpFile (Schutzklasse,
+            // eigener UUID-Ordner, Aufräumen beim Start/Abmelden).
+            let tmp = TmpFile.destinationURL(for: name)
             do {
                 try FileManager.default.copyItem(at: src, to: tmp)
-                defer { try? FileManager.default.removeItem(at: tmp) }
+                TmpFile.applyProtection(at: tmp)
+                defer { try? FileManager.default.removeItem(at: tmp.deletingLastPathComponent()) }
                 let contentType = UTType(filenameExtension: (name as NSString).pathExtension)?.preferredMIMEType
                     ?? "application/octet-stream"
                 _ = try await api.uploadFile(name: name, contentType: contentType,
@@ -765,7 +790,7 @@ struct FolderBrowserView: View {
                 ok += 1
             } catch { fail += 1 }
         }
-        if fail > 0 { error = "\(ok) hochgeladen, \(fail) fehlgeschlagen" }
+        if fail > 0 { error = String(localized: "\(ok) hochgeladen, \(fail) fehlgeschlagen") }
         await load()
     }
 
@@ -782,6 +807,7 @@ struct FolderBrowserView: View {
             // v1.10.79: TmpFile + iPad-safe Share-Sheet via zentralem Helper
             let dest = TmpFile.destinationURL(for: f.name)
             try FileManager.default.moveItem(at: tmp, to: dest)
+            TmpFile.applyProtection(at: dest) // v2.0.7: Move behält Quell-Schutzklasse
             await MainActor.run { TmpFile.presentShareSheet(for: [dest]) }
         } catch is CancellationError { /* Pull-Refresh/Task-Cancel — kein Fehler */ } catch let ex { error = ex.localizedDescription }
     }
@@ -798,9 +824,9 @@ struct LinkResultSheet: View {
         VStack(spacing: 16) {
             Image(systemName: "link.circle.fill")
                 .font(.system(size: 44))
-                .foregroundStyle(Theme.tungstenBlue)
+                .foregroundStyle(Theme.cyan)
                 .padding(.top, 20)
-            Text(title).font(.headline).multilineTextAlignment(.center)
+            Text(title).font(TFont.titleM).foregroundStyle(Theme.textPrimary).multilineTextAlignment(.center)
             TextField("", text: .constant(url))
                 .textFieldStyle(.roundedBorder)
                 .disabled(true)
@@ -812,18 +838,19 @@ struct LinkResultSheet: View {
                     Label("Kopieren", systemImage: "doc.on.doc")
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(Theme.tungstenBlue)
+                .tint(Theme.navy)
                 if let u = URL(string: url) {
                     ShareLink(item: u) {
                         Label("Teilen", systemImage: "square.and.arrow.up")
                     }
                     .buttonStyle(.bordered)
-                    .tint(Theme.tungstenBlue)
+                    .tint(Theme.navy)
                 }
             }
             Spacer()
         }
         .padding()
+        .background(Theme.bgGradient.ignoresSafeArea())
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Fertig") { dismiss() }
@@ -841,46 +868,72 @@ extension DirectShareSheet.Target: Identifiable {
     }
 }
 
-struct FileRowView: View {
+/// v1.11.70 (redesign-Pilot): neue Optik — Format-Badge größer, Dateiname
+/// OHNE Erweiterung (das Badge zeigt den Typ bereits, siehe QA-Checkliste
+/// im Handoff), `⋯`-Button rechts öffnet dasselbe Menü wie der bestehende
+/// Kontext-Menü-Long-Press (`onMenu`-Closure — Aufrufer übergibt weiterhin
+/// `fileMenu(f)`, keine doppelte Logik). Business-Logik unverändert.
+struct FileRowView<Menu: View>: View {
     let file: FileItem
+    @ViewBuilder let onMenu: () -> Menu
+
+    private var displayName: String {
+        let stripped = (file.name as NSString).deletingPathExtension
+        return stripped.isEmpty ? file.name : stripped
+    }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            // v1.10.143: präzises Format-Icon statt einfarbigem SF-Symbol.
-            FileFormatBadge(name: file.name, size: 30)
-                .frame(width: 26, alignment: .center)
-                .padding(.top, 2)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(file.name).lineLimit(2)
+        HStack(alignment: .center, spacing: 12) {
+            FileFormatBadge(name: file.name, size: 34)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(displayName)
+                    .font(TFont.titleS)
+                    .foregroundStyle(Theme.textPrimary)
+                    .lineLimit(1)
                 HStack(spacing: 8) {
-                    Text(byteCountFormatter.string(fromByteCount: file.sizeBytes))
-                        .font(.caption).foregroundStyle(.secondary)
+                    Text(file.sizeBytes.formatted(.byteCount(style: .file)))
+                        .font(TFont.caption).foregroundStyle(Theme.textSecondary)
                     if let owner = file.ownerName {
-                        Text("· " + owner).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                        Text("· " + owner).font(TFont.caption).foregroundStyle(Theme.textSecondary).lineLimit(1)
                     }
                 }
                 if !file.tags.isEmpty || file.aiRiskFlag != nil {
                     HStack(spacing: 6) {
                         if let risk = file.aiRiskFlag {
-                            Chip(text: "⚠ " + risk, color: Theme.warnRed, bg: Theme.warnRed.opacity(0.12))
+                            Chip(verbatim: "⚠ " + risk, color: Theme.danger2, bg: Theme.danger2.opacity(0.12))
                         }
                         ForEach(file.tags.prefix(3), id: \.self) { tag in
-                            Chip(text: tag, color: Theme.tungstenBlue, bg: Theme.aiBlueTintBg)
+                            Chip(verbatim: tag, color: Theme.cyan, bg: Theme.cyan.opacity(0.12))
                         }
                     }
                 }
             }
+            Spacer(minLength: 4)
+            SwiftUI.Menu { onMenu() } label: {
+                Image(systemName: "ellipsis")
+                    .foregroundStyle(Theme.textTertiary)
+                    .frame(width: 30, height: 30)
+                    .contentShape(Rectangle())
+            }
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, 4)
     }
 }
 
 struct Chip: View {
-    let text: String
+    // v2.1.0 (Codecheck A2): feste Texte (LocalizedStringKey) werden übersetzt,
+    // dynamische Werte (Tags, Rollen) über init(verbatim:) unverändert gezeigt.
+    let label: Text
     let color: Color
     let bg: Color
+    init(text: LocalizedStringKey, color: Color, bg: Color) {
+        self.label = Text(text); self.color = color; self.bg = bg
+    }
+    init(verbatim: String, color: Color, bg: Color) {
+        self.label = Text(verbatim: verbatim); self.color = color; self.bg = bg
+    }
     var body: some View {
-        Text(text)
+        label
             .font(.caption2.weight(.medium))
             .padding(.horizontal, 6).padding(.vertical, 2)
             .foregroundStyle(color)
@@ -889,8 +942,3 @@ struct Chip: View {
     }
 }
 
-private let byteCountFormatter: ByteCountFormatter = {
-    let f = ByteCountFormatter()
-    f.countStyle = .file
-    return f
-}()

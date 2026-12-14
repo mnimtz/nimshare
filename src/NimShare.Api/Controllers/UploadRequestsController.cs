@@ -174,8 +174,12 @@ public class UploadRequestsController : ControllerBase
         // Lösch-/Bearbeitungsrechte — die bleiben Owner/Admin-only, siehe
         // Delete()). Ohne diesen Merge sah iOS überhaupt keine fremden
         // Subdomain-Upload-Links, Web schon.
+        // v1.12.24 (SECURITY): wie im Web seit v1.12.21 — fremde Subdomain-
+        // Upload-Links nur noch für Admins, nicht mehr für alle User.
+        var isAdmin = user.Role == UserRole.Admin;
         var subdomainExtra = await _db.UploadRequests
-            .Where(l => l.SubdomainSlug != null && l.SubdomainSlug != "")
+            .Where(l => l.SubdomainSlug != null && l.SubdomainSlug != ""
+                     && (isAdmin || l.OwnerId == user.Id))
             .ToListAsync(ct);
         var merged = own.Concat(subdomainExtra)
             .GroupBy(l => l.Id).Select(g => g.First())

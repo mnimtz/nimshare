@@ -19,6 +19,7 @@ struct SignatureDetailView: View {
     @State private var busy = false
     @State private var pdfURL: URL?
     @State private var showPdfQuickLook = false
+    @State private var auditURL: URL?
     @State private var showFinalizeInfo = false
     @State private var finalizeInfo: String = ""
     @State private var showDeleteConfirm = false
@@ -44,6 +45,7 @@ struct SignatureDetailView: View {
         .task { await load() }
         .refreshable { await load() }
         .quickLookPreview($pdfURL)
+        .quickLookPreview($auditURL)
         .alert("Abschluss-Info", isPresented: $showFinalizeInfo) {
             Button("OK", role: .cancel) { }
         } message: {
@@ -77,34 +79,36 @@ struct SignatureDetailView: View {
                     statusBadge(d.status)
                     Spacer()
                     Text("\(signedCount(d)) / \(d.participants.count) fertig")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(TFont.caption).foregroundStyle(Theme.textSecondary)
                 }
-                Text(d.sourceFileName).font(.footnote).foregroundStyle(.secondary)
+                Text(d.sourceFileName).font(TFont.bodyS).foregroundStyle(Theme.textSecondary)
                 Text("Erstellt: \(d.createdAt.formatted(date: .abbreviated, time: .shortened))")
-                    .font(.caption2).foregroundStyle(.secondary)
+                    .font(TFont.caption).foregroundStyle(Theme.textTertiary)
                 if let sent = d.sentAt {
                     Text("Gesendet: \(sent.formatted(date: .abbreviated, time: .shortened))")
-                        .font(.caption2).foregroundStyle(.secondary)
+                        .font(TFont.caption).foregroundStyle(Theme.textTertiary)
                 }
                 if let done = d.completedAt {
                     Text("Abgeschlossen: \(done.formatted(date: .abbreviated, time: .shortened))")
-                        .font(.caption2).foregroundStyle(.secondary)
+                        .font(TFont.caption).foregroundStyle(Theme.textTertiary)
                 }
             }
+            .listRowBackground(Theme.surface2)
             Section("Beteiligte") {
                 ForEach(d.participants.sorted { $0.order < $1.order }) { p in
                     HStack(alignment: .top) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(p.name).font(.body.weight(.medium))
-                            Text(p.email).font(.caption).foregroundStyle(.secondary)
+                            Text(p.name).font(TFont.titleS).foregroundStyle(Theme.textPrimary)
+                            Text(p.email).font(TFont.caption).foregroundStyle(Theme.textSecondary)
                             Text("\(p.role) · \(p.status)")
-                                .font(.caption2).foregroundStyle(.secondary)
+                                .font(TFont.caption).foregroundStyle(Theme.textTertiary)
                         }
                         Spacer()
                         participantIcon(p)
                     }
                     .padding(.vertical, 2)
                 }
+                .listRowBackground(Theme.surface2)
             }
             Section("Aktionen") {
                 if d.status == "Completed", d.finalFileId != nil {
@@ -112,6 +116,21 @@ struct SignatureDetailView: View {
                         Task { await openSignedPdf() }
                     } label: {
                         Label("Signiertes PDF öffnen", systemImage: "doc.text.fill")
+                    }
+                    .disabled(busy)
+                }
+                // v2.0.4: Marcus vermisste bei einem abgeschlossenen Vorgang
+                // eine Möglichkeit, den forensischen Audit-Bericht (IP/
+                // Zeitstempel/Gerät/Standort je Ereignis) einzusehen — Web
+                // zeigt den "🔐 Audit"-Button ab jedem Status außer Draft
+                // (Detail.cshtml: "sichtbar ab Sent, weil ab da Events
+                // anfallen... für Draft macht Audit noch keinen Sinn"),
+                // hier dieselbe Regel.
+                if d.status != "Draft" {
+                    Button {
+                        Task { await openAuditReport() }
+                    } label: {
+                        Label("Audit-Bericht", systemImage: "lock.shield")
                     }
                     .disabled(busy)
                 }
@@ -142,12 +161,15 @@ struct SignatureDetailView: View {
                 }
                 .disabled(busy)
             }
+            .listRowBackground(Theme.surface2)
             if let e = error {
                 Section {
-                    Text(e).font(.footnote).foregroundStyle(Theme.warnRed)
+                    Text(e).font(.footnote).foregroundStyle(Theme.danger2)
                 }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Theme.bgGradient.ignoresSafeArea())
         .overlay {
             if busy { ProgressView().padding().background(.thickMaterial).clipShape(RoundedRectangle(cornerRadius: 10)) }
         }
@@ -160,14 +182,14 @@ struct SignatureDetailView: View {
     private func statusBadge(_ status: String) -> some View {
         let (color, label): (Color, String)
         switch status {
-        case "Completed": (color, label) = (.green, "Abgeschlossen")
-        case "Sent":      (color, label) = (.orange, "Läuft")
-        case "Declined":  (color, label) = (Theme.warnRed, "Abgelehnt")
-        case "Cancelled": (color, label) = (.gray, "Abgebrochen")
-        default:          (color, label) = (.gray, "Entwurf")
+        case "Completed": (color, label) = (Theme.success2, "Abgeschlossen")
+        case "Sent":      (color, label) = (Theme.yellow, "Läuft")
+        case "Declined":  (color, label) = (Theme.danger2, "Abgelehnt")
+        case "Cancelled": (color, label) = (Theme.textTertiary, "Abgebrochen")
+        default:          (color, label) = (Theme.textTertiary, "Entwurf")
         }
         return Text(label)
-            .font(.caption.weight(.semibold))
+            .font(TFont.caption.weight(.semibold))
             .padding(.horizontal, 8).padding(.vertical, 3)
             .background(color.opacity(0.15))
             .foregroundStyle(color)
@@ -178,13 +200,13 @@ struct SignatureDetailView: View {
     private func participantIcon(_ p: SignatureParticipantDto) -> some View {
         switch p.status {
         case "Signed":
-            Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+            Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.success2)
         case "Viewed":
-            Image(systemName: "eye.fill").foregroundStyle(.blue)
+            Image(systemName: "eye.fill").foregroundStyle(Theme.cyan)
         case "Declined":
-            Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.warnRed)
+            Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.danger2)
         default:
-            Image(systemName: "circle").foregroundStyle(.secondary)
+            Image(systemName: "circle").foregroundStyle(Theme.textTertiary)
         }
     }
 
@@ -203,15 +225,23 @@ struct SignatureDetailView: View {
         guard let api = auth.api else { return }
         busy = true; defer { busy = false }
         do {
-            let (data, filename) = try await api.downloadSignedPdf(requestId)
-            // v1.10.79: TmpFile für Kollisionsschutz — signierte PDFs vom
-            // selben Request wurden vorher überschrieben, was den PDF-
-            // Viewer beim Öffnen mehrerer Signaturen durcheinanderbrachte.
-            let tmp = TmpFile.destinationURL(for: filename)
-            try data.write(to: tmp, options: .atomic)
-            pdfURL = tmp
+            // v2.1.0 (Codecheck A7): API streamt direkt in eine geschützte
+            // TmpFile-Datei (kollisionsfrei, nicht mehr komplett im RAM).
+            pdfURL = try await api.downloadSignedPdf(requestId)
+        } catch is CancellationError {
         } catch let ex {
-            error = "PDF konnte nicht geladen werden: \(ex.localizedDescription)"
+            error = String(localized: "PDF konnte nicht geladen werden: \(ex.localizedDescription)")
+        }
+    }
+
+    private func openAuditReport() async {
+        guard let api = auth.api else { return }
+        busy = true; defer { busy = false }
+        do {
+            auditURL = try await api.downloadAuditReport(requestId)
+        } catch is CancellationError {
+        } catch let ex {
+            error = String(localized: "Audit-Bericht konnte nicht geladen werden: \(ex.localizedDescription)")
         }
     }
 
@@ -221,17 +251,17 @@ struct SignatureDetailView: View {
         do {
             let resp = try await api.forceFinalizeSignature(requestId)
             if resp.status == "Completed" {
-                finalizeInfo = "Vorgang wurde soeben abgeschlossen. Das signierte PDF ist jetzt verfügbar."
+                finalizeInfo = String(localized: "Vorgang wurde soeben abgeschlossen. Das signierte PDF ist jetzt verfügbar.")
                 await load()
             } else if let pending = resp.pending, !pending.isEmpty {
                 let lines = pending.map { "• \($0.name ?? $0.email ?? "?") (\($0.role ?? "?")) — \($0.status ?? "?")" }
-                finalizeInfo = "Kann noch nicht abgeschlossen werden — folgende Beteiligte fehlen:\n\n" + lines.joined(separator: "\n")
+                finalizeInfo = String(localized: "Kann noch nicht abgeschlossen werden — folgende Beteiligte fehlen:") + "\n\n" + lines.joined(separator: "\n")
             } else {
-                finalizeInfo = "Finalizer lief, aber der Vorgang ist nicht abgeschlossen.\n\n" + (resp.note ?? "")
+                finalizeInfo = String(localized: "Finalizer lief, aber der Vorgang ist nicht abgeschlossen.") + "\n\n" + (resp.note ?? "")
             }
             showFinalizeInfo = true
         } catch let ex {
-            error = "Finalize fehlgeschlagen: \(ex.localizedDescription)"
+            error = String(localized: "Abschließen fehlgeschlagen: \(ex.localizedDescription)")
         }
     }
 
@@ -242,7 +272,7 @@ struct SignatureDetailView: View {
             try await api.cancelSignatureRequest(requestId)
             await load()
         } catch let ex {
-            error = "Abbrechen fehlgeschlagen: \(ex.localizedDescription)"
+            error = String(localized: "Abbrechen fehlgeschlagen: \(ex.localizedDescription)")
         }
     }
 
@@ -254,10 +284,10 @@ struct SignatureDetailView: View {
         busy = true; defer { busy = false }
         do {
             try await api.remindSignature(requestId)
-            finalizeInfo = "Erinnerung an alle offenen Signierer versendet."
+            finalizeInfo = String(localized: "Erinnerung an alle offenen Signierer versendet.")
             showFinalizeInfo = true
         } catch let ex {
-            error = "Erinnerung fehlgeschlagen: \(ex.localizedDescription)"
+            error = String(localized: "Erinnerung fehlgeschlagen: \(ex.localizedDescription)")
         }
     }
 
@@ -268,7 +298,7 @@ struct SignatureDetailView: View {
             try await api.deleteSignatureRequest(requestId)
             dismiss()
         } catch let ex {
-            error = "Löschen fehlgeschlagen: \(ex.localizedDescription)"
+            error = String(localized: "Löschen fehlgeschlagen: \(ex.localizedDescription)")
         }
     }
 }

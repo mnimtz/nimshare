@@ -1,4 +1,4 @@
-using PdfSharpCore.Fonts;
+using PdfSharp.Fonts;
 
 namespace NimShare.Api.Services;
 
@@ -39,7 +39,7 @@ public sealed class LiberationPdfFontResolver : IFontResolver
 
     public string DefaultFontName => "Sans#Regular";
 
-    public FontResolverInfo ResolveTypeface(string familyName, bool isBold, bool isItalic)
+    public FontResolverInfo? ResolveTypeface(string familyName, bool isBold, bool isItalic)
     {
         var family = familyName.Equals("Courier New", StringComparison.OrdinalIgnoreCase) ? "Mono" : "Sans";
         var style = (isBold, isItalic) switch
@@ -55,7 +55,7 @@ public sealed class LiberationPdfFontResolver : IFontResolver
         return new FontResolverInfo(key);
     }
 
-    public byte[] GetFont(string faceName)
+    public byte[]? GetFont(string faceName)
     {
         if (_cache.TryGetValue(faceName, out var cached)) return cached;
         if (!CandidateFiles.TryGetValue(faceName, out var fileNames))

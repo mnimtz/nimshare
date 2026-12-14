@@ -26,9 +26,13 @@ public class FileLocksController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> Status(Guid id, CancellationToken ct)
     {
+        var me = await _users.GetOrProvisionAsync(User, ct);
         var f = await _db.Files.Include(x => x.LockedByUser)
             .SingleOrDefaultAsync(x => x.Id == id, ct);
-        if (f is null) return NotFound();
+        // v1.12.25 (SECURITY, S10): nur wer die Datei lesen darf, sieht den
+        // Sperrstatus (vorher: jeder Nutzer für jede Datei-Id inkl. Name des
+        // Sperrenden).
+        if (f is null || !await _access.CanReadAsync(me, f, ct)) return NotFound();
         var live = f.LockedUntil is DateTimeOffset lu && lu > DateTimeOffset.UtcNow;
         return Ok(new LockStatusDto(live, live ? f.LockedByUserId : null,
             live ? f.LockedByUser?.DisplayName : null, live ? f.LockedUntil : null, live ? f.LockKind : null));
@@ -40,7 +44,7 @@ public class FileLocksController : ControllerBase
     {
         var me = await _users.GetOrProvisionAsync(User, ct);
         var f = await _db.Files.SingleOrDefaultAsync(x => x.Id == id, ct);
-        if (f is null) return NotFound();
+        if (f is null || !await _access.CanReadAsync(me, f, ct)) return NotFound();
         // Only writers can lock — otherwise a public-read-only user could freeze the file.
         if (!await _access.CanDeleteAsync(me, f, ct)) return Forbid();
         var now = DateTimeOffset.UtcNow;

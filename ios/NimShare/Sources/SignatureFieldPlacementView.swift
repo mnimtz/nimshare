@@ -62,9 +62,10 @@ struct SignatureFieldPlacementView: View {
                             Button(p.name) { selectedParticipantId = p.serverId }
                         }
                     } label: {
-                        Label(signers.first(where: { $0.serverId == selectedParticipantId })?.name ?? "Empfänger wählen",
+                        Label(signers.first(where: { $0.serverId == selectedParticipantId })?.name ?? String(localized: "Empfänger wählen"),
                               systemImage: "person.crop.circle")
                     }
+                    .tint(Theme.navy)
                     Spacer()
                     Menu {
                         Button("✍ Unterschrift") { selectedType = "Signature" }
@@ -74,8 +75,9 @@ struct SignatureFieldPlacementView: View {
                     } label: {
                         Label(typeLabel(selectedType), systemImage: "square.dashed")
                     }
+                    .tint(Theme.cyan)
                 }
-                .font(.subheadline)
+                .font(TFont.bodyM)
                 .padding(.horizontal)
                 .padding(.top, 8)
                 .padding(.bottom, 4)
@@ -95,7 +97,7 @@ struct SignatureFieldPlacementView: View {
                 ProgressView("PDF wird geladen…").frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if let e = error {
                 VStack(spacing: 12) {
-                    Image(systemName: "exclamationmark.triangle").font(.largeTitle).foregroundStyle(Theme.warnRed)
+                    Image(systemName: "exclamationmark.triangle").font(.largeTitle).foregroundStyle(Theme.danger2)
                     Text(e).multilineTextAlignment(.center).padding(.horizontal)
                 }.frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if let pdf, pdf.pageCount > 0 {
@@ -117,12 +119,14 @@ struct SignatureFieldPlacementView: View {
                 Text(pdf.pageCount > 1
                      ? "Seite \(currentPage + 1) von \(pdf.pageCount) · Ziehe ein Rechteck, um ein Feld zu platzieren"
                      : "Ziehe ein Rechteck auf das Dokument, um ein Feld zu platzieren")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(TFont.caption).foregroundStyle(Theme.textSecondary)
                     .padding(.vertical, 6)
             } else {
-                ContentUnavailableView("PDF leer", systemImage: "doc.questionmark")
+                RSEmptyState(systemImage: "doc.questionmark", title: "PDF leer", desc: "")
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
+        .background(Theme.bgGradient.ignoresSafeArea())
         .task { await load() }
         .onAppear {
             if selectedParticipantId == nil { selectedParticipantId = signers.first?.serverId }
@@ -150,7 +154,7 @@ struct SignatureFieldPlacementView: View {
             try? FileManager.default.removeItem(at: dest)
             try FileManager.default.moveItem(at: tmp, to: dest)
             guard let doc = PDFDocument(url: dest) else {
-                error = "PDF konnte nicht geladen werden."
+                error = String(localized: "PDF konnte nicht geladen werden.")
                 return
             }
             pdf = doc
@@ -232,7 +236,7 @@ private struct PageCanvas: View {
                             Button { Task { await onDelete(f) } } label: {
                                 Image(systemName: "xmark.circle.fill")
                                     .symbolRenderingMode(.palette)
-                                    .foregroundStyle(.white, Theme.warnRed)
+                                    .foregroundStyle(.white, Theme.danger2)
                             }
                             .offset(x: 10, y: -10)
                         }
@@ -289,8 +293,8 @@ private struct PageCanvas: View {
 
     private func fieldBox(_ r: CGRect, kind: String) -> some View {
         RoundedRectangle(cornerRadius: 4)
-            .strokeBorder(Theme.tungstenBlue, style: StrokeStyle(lineWidth: 2, dash: [5, 3]))
-            .background(RoundedRectangle(cornerRadius: 4).fill(Theme.tungstenBlue.opacity(0.12)))
+            .strokeBorder(Theme.cyan, style: StrokeStyle(lineWidth: 2, dash: [5, 3]))
+            .background(RoundedRectangle(cornerRadius: 4).fill(Theme.cyan.opacity(0.12)))
             .frame(width: max(r.width, 1), height: max(r.height, 1))
             .overlay(Text(icon(for: kind)).font(.caption))
     }

@@ -1473,7 +1473,7 @@ Thanks for using NimShare.</value></data>
   <data name="privacy.ai.body" xml:space="preserve"><value>Some AI-powered features — semantic search, chat with your files, automatic summaries, smart tags, content risk detection, and AI-drafted messages — send parts of your file content, or in some cases a recipient's email address, to an external AI provider configured by your administrator (OpenAI, Anthropic, Google Gemini, or Azure OpenAI). This only happens for the specific request you make and is never used to train the provider's models.</value></data>
   <data name="privacy.ai.consent" xml:space="preserve"><value>These features are strictly opt-in: nothing is sent to an AI provider until you explicitly consent from within the app or web dashboard. You can revoke your consent at any time in your account settings, which immediately disables all AI-powered features for your account.</value></data>
   <data name="privacy.retention.title" xml:space="preserve"><value>Retention</value></data>
-  <data name="privacy.retention.body" xml:space="preserve"><value>Files remain until you delete them manually or delete your account. Signature audits are retained for 10 years for evidentiary reasons. Public link access logs are anonymized after 12 months.</value></data>
+  <data name="privacy.retention.body" xml:space="preserve"><value>Files remain until you delete them manually or delete your account. Signature audits are retained for 10 years for evidentiary reasons. Public link access logs are anonymized after 12 months. Deleted files stay in the trash for 30 days and are then removed permanently, including older versions. Uploads that were started but never completed are removed after 24 hours.</value></data>
   <data name="privacy.rights.title" xml:space="preserve"><value>Your rights</value></data>
   <data name="privacy.rights.body" xml:space="preserve"><value>You have the following rights:</value></data>
   <data name="privacy.rights.access" xml:space="preserve"><value>Access to the processed data (Art. 15)</value></data>
@@ -1724,8 +1724,9 @@ Thanks for using NimShare.</value></data>
   <data name="landing.keystore.doc_link"><value>Documentation</value></data>
   <data name="landing.keystore.valid_until_prefix"><value>Valid until: </value></data>
   <data name="landing.keystore.email_sent"><value>Sent! Check your inbox.</value></data>
+  <data name="landing.keystore.use_email"><value>For security reasons the key is only shown after your email address has been confirmed. Please use "Send by email" instead.</value></data>
   <data name="share.keystore.mode_label"><value>Use license key from Key-Store instead</value></data>
-  <data name="share.keystore.mode_hint"><value>The visitor identifies with their email address; the matching key from your Key-Store is shown to them automatically. Mutually exclusive with the fixed serial number above.</value></data>
+  <data name="share.keystore.mode_hint"><value>The visitor enters their email address and receives the matching key from your Key-Store by email. It is shown directly on the page only if the link requires email confirmation by code. Mutually exclusive with the fixed serial number above.</value></data>
   <data name="share.keystore.doc_url_label"><value>Show documentation link</value></data>
   <data name="share.keystore.doc_url_hint"><value>Shows a fixed link to the PowerPDF product documentation as a button next to the revealed key on the landing page.</value></data>
   <data name="keystore.field.key_value_serial"><value>Serial number</value></data>
@@ -1851,4 +1852,8 @@ Thanks for using NimShare.</value></data>
   <data name="share.card.folder" xml:space="preserve"><value>Folder options</value></data>
   <data name="share.restrict.patch_failed" xml:space="preserve"><value>The recipient restriction could not be applied — the link was created WITHOUT restriction.</value></data>
   <data name="share.branding.error" xml:space="preserve"><value>Couldn't build a preview for this domain.</value></data>
+  <data name="privacy.data.location" xml:space="preserve"><value>Location (app, optional)</value></data>
+  <data name="privacy.data.location_desc" xml:space="preserve"><value>For the weather in the app greeting, the iOS app sends your approximate location (accuracy about one kilometre) with the request, if you allow it. Without permission, an approximate location is derived from your IP address. The location is not stored.</value></data>
+  <data name="privacy.thirdparty.weather" xml:space="preserve"><value>Weather service</value></data>
+  <data name="privacy.thirdparty.weather_desc" xml:space="preserve"><value>For the greeting weather, the server sends only the coordinates (no name, email or IP address) to Open-Meteo (open-meteo.com).</value></data>
 </root>

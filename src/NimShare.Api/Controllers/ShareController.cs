@@ -258,7 +258,7 @@ public class ShareController : Controller
                 var relPath = link.IncludeSubfolders && f.FolderId is Guid ffid
                     ? (subtree.GetValueOrDefault(ffid, "") is { Length: > 0 } rp ? rp : null)
                     : null;
-                landingFiles.Add(new FolderLandingFile(f.Id, f.Name, f.SizeBytes, f.ContentType, t400, t1600, thumbFailed, relPath));
+                landingFiles.Add(new FolderLandingFile(f.Id, f.Name, f.SizeBytes, f.ContentType ?? "application/octet-stream", t400, t1600, thumbFailed, relPath));
             }
             _ = zipCache.WarmupAsync(link.Id, CancellationToken.None);
             var isProtectedFolder = link.PasswordHash is not null;
@@ -511,7 +511,11 @@ public class ShareController : Controller
     public async Task<IActionResult> React(string slug, [FromBody] ReactRequest req, CancellationToken ct)
     {
         var link = await _access.FindActiveAsync(slug, ct);
-        if (link is null) return NotFound();
+        // v1.12.25 (SECURITY, S10): nur für erreichbare Links — nicht nach Ablauf
+        // oder Widerruf und nicht vorbei an Empfänger-/Passwort-Gate (Feedback
+        // erzeugt E-Mails an den Besitzer).
+        if (link is null || link.IsRevoked || (link.ExpiresAt is DateTimeOffset exp && exp <= DateTimeOffset.UtcNow)
+            || !RecipientGateOk(link) || !PasswordGateOk(link)) return NotFound();
         if (req?.Emoji is null || !AllowedReactionEmojis.Contains(req.Emoji))
             return Problem(statusCode: 422, title: "Unknown reaction.");
 
@@ -547,7 +551,11 @@ public class ShareController : Controller
     public async Task<IActionResult> Feedback(string slug, [FromBody] FeedbackRequest req, CancellationToken ct)
     {
         var link = await _access.FindActiveAsync(slug, ct);
-        if (link is null) return NotFound();
+        // v1.12.25 (SECURITY, S10): nur für erreichbare Links — nicht nach Ablauf
+        // oder Widerruf und nicht vorbei an Empfänger-/Passwort-Gate (Feedback
+        // erzeugt E-Mails an den Besitzer).
+        if (link is null || link.IsRevoked || (link.ExpiresAt is DateTimeOffset exp && exp <= DateTimeOffset.UtcNow)
+            || !RecipientGateOk(link) || !PasswordGateOk(link)) return NotFound();
         var message = (req?.Message ?? "").Trim();
         if (string.IsNullOrEmpty(message)) return Problem(statusCode: 422, title: "Message required.");
         if (message.Length > 2000) message = message[..2000];
@@ -620,7 +628,7 @@ public class ShareController : Controller
             // leer bleibt bis der Worker fertig ist.
             if (ct2 is "image/heic" or "image/heif") return NotFound();
         }
-        var sas = _blobs.CreateInlineSas(link.File.BlobPath, link.File.ContentType);
+        var sas = _blobs.CreateInlineSas(link.File.BlobPath, link.File.ContentType ?? "application/octet-stream");
         return Redirect(sas.ToString());
     }
 
@@ -898,9 +906,8 @@ public class ShareController : Controller
 
     private static string RenderMarkdown(string? md)
     {
-        if (string.IsNullOrWhiteSpace(md)) return "";
-        var pipeline = new MarkdownPipelineBuilder().DisableHtml().UseSoftlineBreakAsHardlineBreak().Build();
-        return Markdown.ToHtml(md, pipeline);
+        // v1.12.25 (SECURITY): gemeinsamer gehärteter Renderer (filtert javascript:-Links).
+        return SafeMarkdown.ToHtml(md);
     }
 
     // v1.10.181: „Alle herunterladen" auf der Gallery-Landing — packt sämtliche
@@ -964,67 +971,17 @@ public class ShareController : Controller
         _ = zipCache.WarmupAsync(link.Id, CancellationToken.None);
 
         var archiveName = SanitiseArchiveName(folder.Name) + ".zip";
-        var tmp = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"nimshare-zip-{Guid.NewGuid():N}.zip");
-        int written = 0, skipped = 0;
-        try
+        // v1.12.25 (Z7): direkt streamen statt Temp-Datei (siehe ZipStreaming).
+        if (!await ZipStreaming.AnyReadableAsync(_blobs, ready.Select(f => f.BlobPath), ct))
+            return Problem(statusCode: 502, title: "ZIP fehlgeschlagen");
+        var zipItems = ready.Select(f =>
         {
-            await using (var fs = new System.IO.FileStream(tmp, System.IO.FileMode.Create,
-                System.IO.FileAccess.ReadWrite, System.IO.FileShare.None, 1 << 16, System.IO.FileOptions.Asynchronous))
-            using (var zip = new System.IO.Compression.ZipArchive(fs, System.IO.Compression.ZipArchiveMode.Create))
-            {
-                var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                foreach (var f in ready)
-                {
-                    ct.ThrowIfCancellationRequested();
-                    // v1.12.12: relativer Pfad aus dem Teilbaum ("" für Wurzel).
-                    var prefix = zipSubtree.GetValueOrDefault(f.FolderId!.Value, "");
-                    var rel = prefix.Length == 0 ? f.Name : prefix + "/" + f.Name;
-                    var name = UniqueZipEntryName(rel, used);
-                    // v1.10.191: Store statt Optimal-Deflate für Medien (siehe
-                    // AlbumZipCache.PickCompression) — CPU-Entlastung auf B1.
-                    var entry = zip.CreateEntry(name, AlbumZipCache.PickCompression(f.Name));
-                    try
-                    {
-                        await using var es = entry.Open();
-                        await _blobs.DownloadToAsync(f.BlobPath, es, ct);
-                        written++;
-                    }
-                    catch (OperationCanceledException) { throw; }
-                    catch (Exception ex)
-                    {
-                        skipped++;
-                        log.LogWarning(ex, "download-all: skip blob {Blob}: {Msg}", f.BlobPath, ex.Message);
-                    }
-                }
-            }
-            if (written == 0)
-            {
-                try { System.IO.File.Delete(tmp); } catch { }
-                return Problem(statusCode: 502, title: "ZIP fehlgeschlagen");
-            }
-            if (skipped > 0)
-                Response.Headers["X-Zip-Skipped"] = skipped.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            var read = new System.IO.FileStream(tmp, System.IO.FileMode.Open, System.IO.FileAccess.Read,
-                System.IO.FileShare.Read, 1 << 16, System.IO.FileOptions.Asynchronous | System.IO.FileOptions.DeleteOnClose);
-            return File(read, "application/zip", archiveName);
-        }
-        catch
-        {
-            try { if (System.IO.File.Exists(tmp)) System.IO.File.Delete(tmp); } catch { }
-            throw;
-        }
-    }
-
-    private static string UniqueZipEntryName(string desired, HashSet<string> used)
-    {
-        var name = desired; int n = 1;
-        while (!used.Add(name))
-        {
-            var ext = System.IO.Path.GetExtension(desired);
-            var stem = System.IO.Path.GetFileNameWithoutExtension(desired);
-            name = $"{stem} ({++n}){ext}";
-        }
-        return name;
+            var prefix = zipSubtree.GetValueOrDefault(f.FolderId!.Value, "");
+            var rel = prefix.Length == 0 ? f.Name : prefix + "/" + f.Name;
+            return (f.BlobPath, rel, AlbumZipCache.PickCompression(f.Name));
+        }).ToList();
+        await ZipStreaming.WriteAsync(Response, archiveName, zipItems, _blobs, log, ct);
+        return new EmptyResult();
     }
 
     private static string SanitiseArchiveName(string name)
@@ -1227,6 +1184,14 @@ public class ShareController : Controller
         if (file is null) return NotFound();
         var probe = await _blobs.ProbeAsync(file.BlobPath, ct);
         if (!probe.Exists) return Problem(statusCode: 409, title: "Blob not found");
+        // v1.12.25 (SECURITY, S7): größer als angemeldet (Limit 100 MB) → verwerfen.
+        if (probe.SizeBytes > file.SizeBytes)
+        {
+            try { await _blobs.DeleteAsync(file.BlobPath, ct); } catch { /* best effort */ }
+            db.Files.Remove(file);
+            await db.SaveChangesAsync(ct);
+            return Problem(statusCode: 413, title: _t["gallery.upload.too_large"].Value);
+        }
         // v1.10.167 (post-review): der Client bestimmt den PUT-Content-Type frei,
         // die Init-MIME-Whitelist ist damit umgehbar. Nach dem Complete den
         // Probe-Type gegen die Whitelist prüfen und den Blob im Zweifel löschen.
@@ -1282,7 +1247,7 @@ public class ShareController : Controller
         if (link.PasswordHash is null) return true;
         // v1.12.22: Passwort-Gate der Landing schaltet auch Uploads frei.
         if (HttpContext.Session.GetString($"gate.pw.{link.Slug}") == "ok") return true;
-        if (HttpContext.Session.GetString($"gate.{link.Slug}") == "ok") return true;
+        // v1.12.25 (SECURITY, S5): Empfänger-Gate ersetzt das Passwort nicht mehr.
         if (!string.IsNullOrEmpty(bodyPassword) && _hasher.Verify(bodyPassword, link.PasswordHash)) return true;
         return false;
     }

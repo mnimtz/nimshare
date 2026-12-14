@@ -57,7 +57,8 @@ public class LinkReportController : Controller
                 || (l.File != null && l.File.Scope == FileScope.Public)
                 || (l.Folder != null && l.Folder.Scope == FileScope.Public)
                 || l.IsPublic
-                || (l.SubdomainSlug != null && l.SubdomainSlug != "")
+                // v1.12.24 (SECURITY): "jeder Subdomain-Link für alle" entfernt,
+                // gleiche Regel wie HomeController.Links seit v1.12.21.
             ), ct);
         if (link is null) return NotFound();
 

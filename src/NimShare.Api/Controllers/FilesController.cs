@@ -116,6 +116,16 @@ public class FilesController : ControllerBase
 
         var probe = await _blobs.ProbeAsync(file.BlobPath, ct);
         if (!probe.Exists) return Problem(statusCode: 409, title: "Blob not found", detail: "Upload the file bytes before calling complete.");
+        // v1.12.25 (SECURITY, S7): Quota und Limits werden beim Init gegen die
+        // ANGEMELDETE Größe geprüft; der SAS-PUT kann aber beliebig viel
+        // hochladen. Größer als angemeldet → verwerfen.
+        if (file.Status == StorageFileStatus.Pending && probe.SizeBytes > file.SizeBytes)
+        {
+            try { await _blobs.DeleteAsync(file.BlobPath, ct); } catch { /* best effort */ }
+            _db.Files.Remove(file);
+            await _db.SaveChangesAsync(ct);
+            return Problem(statusCode: 413, title: "Upload larger than announced");
+        }
 
         file.SizeBytes = probe.SizeBytes;
         if (!string.IsNullOrEmpty(probe.ContentType)) file.ContentType = probe.ContentType!;
@@ -208,56 +218,14 @@ public class FilesController : ControllerBase
         IReadOnlyList<(string BlobPath, string EntryName)> items,
         string archiveName, ILogger log, CancellationToken ct)
     {
-        var tmp = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"nimshare-zip-{Guid.NewGuid():N}.zip");
-        int written = 0, skipped = 0;
-        try
-        {
-            await using (var fs = new System.IO.FileStream(tmp, System.IO.FileMode.Create,
-                System.IO.FileAccess.ReadWrite, System.IO.FileShare.None, 1 << 16, System.IO.FileOptions.Asynchronous))
-            using (var zip = new System.IO.Compression.ZipArchive(fs, System.IO.Compression.ZipArchiveMode.Create))
-            {
-                var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                foreach (var (blobPath, entryName) in items)
-                {
-                    ct.ThrowIfCancellationRequested();
-                    var name = MakeUnique(entryName, used);
-                    var entry = zip.CreateEntry(name, System.IO.Compression.CompressionLevel.Optimal);
-                    try
-                    {
-                        await using var es = entry.Open();
-                        await _blobs.DownloadToAsync(blobPath, es, ct);
-                        written++;
-                    }
-                    catch (OperationCanceledException) { throw; }
-                    catch (Exception ex)
-                    {
-                        // Einzelnen Blob-Fehler NICHT die ganze ZIP killen —
-                        // Eintrag (evtl. leer) bleibt, wir machen weiter.
-                        skipped++;
-                        log.LogWarning(ex, "ZIP: Blob {Blob} übersprungen: {Msg}", blobPath, ex.Message);
-                    }
-                }
-            }
-
-            if (written == 0)
-            {
-                try { System.IO.File.Delete(tmp); } catch { }
-                return Problem(statusCode: 502, title: "ZIP fehlgeschlagen",
-                    detail: "Keine der Dateien konnte aus dem Speicher gelesen werden.");
-            }
-
-            if (skipped > 0)
-                Response.Headers["X-Zip-Skipped"] = skipped.ToString(System.Globalization.CultureInfo.InvariantCulture);
-
-            var read = new System.IO.FileStream(tmp, System.IO.FileMode.Open, System.IO.FileAccess.Read,
-                System.IO.FileShare.Read, 1 << 16, System.IO.FileOptions.Asynchronous | System.IO.FileOptions.DeleteOnClose);
-            return File(read, "application/zip", archiveName);
-        }
-        catch
-        {
-            try { if (System.IO.File.Exists(tmp)) System.IO.File.Delete(tmp); } catch { }
-            throw;
-        }
+        // v1.12.25 (Z7): direkt streamen statt Temp-Datei (siehe ZipStreaming).
+        if (!await ZipStreaming.AnyReadableAsync(_blobs, items.Select(i => i.BlobPath), ct))
+            return Problem(statusCode: 502, title: "ZIP fehlgeschlagen",
+                detail: "Keine der Dateien konnte aus dem Speicher gelesen werden.");
+        await ZipStreaming.WriteAsync(Response, archiveName,
+            items.Select(i => (i.BlobPath, i.EntryName, AlbumZipCache.PickCompression(i.EntryName))).ToList(),
+            _blobs, log, ct);
+        return new EmptyResult();
     }
 
     /// <summary>
@@ -365,20 +333,6 @@ public class FilesController : ControllerBase
         return string.IsNullOrWhiteSpace(cleaned) ? "unbenannt" : cleaned.Trim();
     }
 
-    private static string MakeUnique(string name, HashSet<string> used)
-    {
-        if (used.Add(name)) return name;
-        var dot = name.LastIndexOf('.');
-        var stem = dot > 0 ? name[..dot] : name;
-        var ext = dot > 0 ? name[dot..] : "";
-        for (int i = 2; i < 10000; i++)
-        {
-            var c = $"{stem} ({i}){ext}";
-            if (used.Add(c)) return c;
-        }
-        return $"{Guid.NewGuid():N}{ext}";
-    }
-
     [HttpGet]
     public async Task<IActionResult> List(int page = 1, int pageSize = 50, string? folder = null, string? search = null, CancellationToken ct = default)
     {
@@ -398,7 +352,14 @@ public class FilesController : ControllerBase
     public async Task<IActionResult> GetById(Guid id, CancellationToken ct)
     {
         var user = await _users.GetOrProvisionAsync(User, ct);
-        var file = await _db.Files.SingleOrDefaultAsync(f => f.Id == id && f.OwnerId == user.Id, ct);
+        // v1.12.24: Projektion statt Entity. Vorher wurde das komplette
+        // StorageFile inkl. Navigation Owner → Files → Owner … serialisiert:
+        // immer HTTP 500 (Objektzyklus) und ohne Zyklus hätte die Antwort den
+        // ganzen User-Datensatz (inkl. Passwort-Hash) enthalten.
+        var file = await _db.Files
+            .Where(f => f.Id == id && f.OwnerId == user.Id)
+            .Select(f => new { f.Id, f.Name, f.SizeBytes, f.ContentType, f.Folder, f.CreatedAt, f.Status })
+            .SingleOrDefaultAsync(ct);
         return file is null ? NotFound() : Ok(file);
     }
 
