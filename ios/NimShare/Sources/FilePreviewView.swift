@@ -121,12 +121,10 @@ struct FilePreviewView: View {
                 player = AVPlayer(url: url)
                 return
             }
-            let (tmp, _) = try await URLSession.shared.download(from: url)
             // v1.10.79: TmpFile-Helper — UUID-Unterordner verhindert
             // Kollision bei gleichnamigen Files aus verschiedenen Ordnern.
-            let dest = TmpFile.destinationURL(for: file.name)
-            try FileManager.default.moveItem(at: tmp, to: dest)
-            TmpFile.applyProtection(at: dest) // v2.0.7: Move behält Quell-Schutzklasse
+            // v2.1.0 (Codecheck): mit HTTP-Statusprüfung.
+            let dest = try await TmpFile.download(from: url, filename: file.name)
             localURL = dest
         } catch let e as ApiError { error = e.localizedDescription }
         catch is CancellationError { /* Pull-Refresh/Task-Cancel — kein Fehler */ }

@@ -262,8 +262,10 @@ public class SignaturesController : ControllerBase
         await _db.SaveChangesAsync(ct);
 
         // Decide who gets an email right now.
+        // v1.12.28 (Codecheck 2): bei gleicher Order alle der ersten Stufe einladen (vorher nur .First()).
+        var firstLevel = r.Participants.Count == 0 ? 0 : r.Participants.Min(p => p.Order);
         var toEmail = r.DeliveryOrder == SignatureDeliveryOrder.Sequential
-            ? new[] { r.Participants.OrderBy(p => p.Order).First() }
+            ? r.Participants.Where(p => p.Order == firstLevel).ToArray()
             : r.Participants.ToArray();
         foreach (var p in toEmail)
         {
@@ -648,11 +650,7 @@ public class SignaturesController : ControllerBase
         // Zunächst prüfen wer noch aussteht — das ist die häufigste Ursache
         // für "steckt auf läuft".
         var pending = r.Participants
-            .Where(p => !(
-                (p.Role == SignatureParticipantRole.Signer && p.Status == SignatureParticipantStatus.Signed)
-                || (p.Role == SignatureParticipantRole.Viewer
-                    && (p.Status == SignatureParticipantStatus.Viewed || p.Status == SignatureParticipantStatus.Signed))
-            ))
+            .Where(p => !SignatureCompletion.IsDone(p))
             .Select(p => new { p.Id, p.Name, p.Email, p.Role, p.Status })
             .ToList();
         if (pending.Count > 0)

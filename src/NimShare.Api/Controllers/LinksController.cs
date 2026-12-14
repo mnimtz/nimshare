@@ -288,6 +288,8 @@ public class LinksController : ControllerBase
         // reinen Nicht-Gallery-Ordner-Links serverseitig hart auf false.
         var isGalleryLink = displayAsGallery || (folder is not null && folder.Kind == FolderKind.Gallery);
         var allowUploads = req.AllowUploads && folder is not null && isGalleryLink;
+        // v1.12.28 (Codecheck 2): Gäste-Uploads schreiben in den Ordner → nur mit Schreibrecht.
+        if (allowUploads && !await folderSvc.CanWriteAsync(folder!, user, ct)) return Forbid();
 
         // v1.11.50: Marcus's Wunsch — Links sollen nicht endlos liegen bleiben,
         // wenn niemand sie später von Hand löscht. Default: 8 Wochen ab
@@ -514,7 +516,7 @@ public class LinksController : ControllerBase
         // iOS-App — lieferte weiterhin fremde Subdomain-Links auf Personal-/
         // Group-Ziele inklusive funktionierender URL. Subdomain-Links folgen
         // jetzt derselben Regel wie alle anderen (Filter oben).
-        var merged = rows;
+        var merged = await LinkVisibility.FilterAsync(rows, user, HttpContext.RequestServices, ct);
         var subBase = await SubdomainBaseAsync(ct);
         return Ok(merged.Select(l => ToDto(l, user.Id, subBase)));
     }
@@ -534,6 +536,7 @@ public class LinksController : ControllerBase
                      || (l.File != null && l.File.Scope == FileScope.Public)
                      || (l.Folder != null && l.Folder.Scope == FileScope.Public)
                      || l.IsPublic), ct);
+        if (link is not null && !await LinkVisibility.CanSeeAsync(link, user, HttpContext.RequestServices, ct)) link = null;
         return link is null ? NotFound() : Ok(ToDto(link, user.Id, await SubdomainBaseAsync(ct)));
     }
 
@@ -602,7 +605,7 @@ public class LinksController : ControllerBase
                 // v1.12.24 (SECURITY): "jeder Subdomain-Link für alle" entfernt,
                 // gleiche Regel wie HomeController.Links seit v1.12.21.
             ), ct);
-        if (link is null) return NotFound();
+        if (link is null || !await LinkVisibility.CanSeeAsync(link, user, HttpContext.RequestServices, ct)) return NotFound();
 
         var all = await _db.ShareLinkAccesses
             .Where(a => a.ShareLinkId == id)
@@ -710,11 +713,13 @@ public class LinksController : ControllerBase
         // Link für fremde Public-Links ein toter 404 (die QR kodiert ohnehin
         // nur die public /s/{slug}-URL, kein Owner-Geheimnis).
         var link = await _db.ShareLinks
+            .Include(l => l.File).Include(l => l.Folder)
             .SingleOrDefaultAsync(l => l.Id == id && (l.OwnerId == user.Id
+                     || user.Role == UserRole.Admin
                      || (l.File != null && l.File.Scope == FileScope.Public)
                      || (l.Folder != null && l.Folder.Scope == FileScope.Public)
                      || l.IsPublic), ct);
-        if (link is null) return NotFound();
+        if (link is null || !await LinkVisibility.CanSeeAsync(link, user, HttpContext.RequestServices, ct)) return NotFound();
         var url = BuildPublicUrl(link.Slug);
         return Content(_qr.RenderSvg(url), "image/svg+xml; charset=utf-8");
     }
@@ -861,7 +866,17 @@ public class LinksController : ControllerBase
         if (link.FolderId is not null)
         {
             if (req.DisplayAsGallery is not null) link.DisplayAsGallery = req.DisplayAsGallery.Value;
-            if (req.AllowUploads is not null) link.AllowUploads = req.AllowUploads.Value;
+            if (req.AllowUploads is not null)
+            {
+                // v1.12.28: Gäste-Uploads nur, wenn der Link-Besitzer in den Ordner schreiben darf.
+                if (req.AllowUploads.Value)
+                {
+                    var lf = await _db.Folders.FindAsync(new object[] { link.FolderId.Value }, ct);
+                    var fsvc = HttpContext.RequestServices.GetRequiredService<IFolderService>();
+                    if (lf is null || !await fsvc.CanWriteAsync(lf, user, ct)) return Forbid();
+                }
+                link.AllowUploads = req.AllowUploads.Value;
+            }
             if (req.ShowGpsMap is not null) link.ShowGpsMap = req.ShowGpsMap.Value;
             if (req.IncludeSubfolders is not null && link.IncludeSubfolders != req.IncludeSubfolders.Value)
             {

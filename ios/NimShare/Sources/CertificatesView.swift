@@ -46,16 +46,20 @@ struct CertificatesView: View {
                         .padding(.vertical, 4)
                         .listRowBackground(Theme.surface2)
                         .listRowSeparator(.hidden)
+                        // v2.1.0 (Codecheck): Admins sehen fremde Zertifikate nur
+                        // lesend — Standard/Löschen sind serverseitig owner-only.
                         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                            if !c.isDefault {
-                                Button {
-                                    Task { await setDefault(c.id) }
-                                } label: { Label("Standard", systemImage: "star.fill") }
-                                    .tint(Theme.yellow)
+                            if c.isMine {
+                                if !c.isDefault {
+                                    Button {
+                                        Task { await setDefault(c.id) }
+                                    } label: { Label("Standard", systemImage: "star.fill") }
+                                        .tint(Theme.yellow)
+                                }
+                                Button(role: .destructive) {
+                                    Task { await delete(c.id) }
+                                } label: { Label("Löschen", systemImage: "trash") }
                             }
-                            Button(role: .destructive) {
-                                Task { await delete(c.id) }
-                            } label: { Label("Löschen", systemImage: "trash") }
                         }
                     }
                 }

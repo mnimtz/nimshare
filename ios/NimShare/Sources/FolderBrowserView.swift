@@ -66,6 +66,7 @@ struct FolderBrowserView: View {
     @State private var pendingFolderDelete: (id: UUID, name: String)?
     // v1.10.113: Upload-Anfrage für einen bestimmten Ordner.
     @State private var uploadReqFolderName: String?
+    @State private var uploadReqFolderId: UUID?
     // v1.10.104: Berechtigungen-Sheet (Public „Windows-ACL"). Nur für
     // Public-Scope-Ordner sinnvoll — Long-Press blendet den Eintrag
     // in Personal/Group aus.
@@ -143,6 +144,8 @@ struct FolderBrowserView: View {
                         } label: {
                             Label("Datei hochladen", systemImage: "square.and.arrow.up")
                         }
+                        // v2.1.0 (Codecheck): kein zweiter, paralleler Import.
+                        .disabled(uploadBusy || busy)
                         if let cur = data?.currentFolderId {
                             Button {
                                 // v1.11.42: SwiftUI schluckt gelegentlich einen
@@ -203,8 +206,8 @@ struct FolderBrowserView: View {
         .sheet(item: $shareTarget) { t in
             ShareLinkCreateSheet(target: t, itemName: shareItemName)
         }
-        .sheet(isPresented: $showUploadRequest, onDismiss: { uploadReqFolderName = nil }) {
-            UploadRequestCreateSheet(targetFolderName: uploadReqFolderName)
+        .sheet(isPresented: $showUploadRequest, onDismiss: { uploadReqFolderName = nil; uploadReqFolderId = nil }) {
+            UploadRequestCreateSheet(targetFolderName: uploadReqFolderName, targetFolderId: uploadReqFolderId)
         }
         // v1.11.42: direkter Datei-Upload aus dem Browser in den aktuell
         // geöffneten Ordner — beliebiger Dateityp, mehrere auf einmal.
@@ -214,7 +217,10 @@ struct FolderBrowserView: View {
         // v1.10.72: Bulk-Move/Copy — dasselbe FolderPickerSheet wie
         // Single-Item, aber loopt über die Selection.
         .sheet(item: $bulkPickerOp) { op in
-            FolderPickerSheet(title: op == .move ? "\(selection.count) verschieben nach" : "\(selection.count) kopieren nach",
+            // v2.1.0 (Codecheck): String(localized:) — als Interpolation in einem
+            // String blieben diese Titel immer Deutsch.
+            FolderPickerSheet(title: op == .move ? String(localized: "\(selection.count) verschieben nach")
+                                                 : String(localized: "\(selection.count) kopieren nach"),
                                crossScope: op == .copy, currentScope: scope, currentGroupId: groupId) { targetId, _ in
                 Task { await bulkMoveOrCopy(op, targetId: targetId) }
             }
@@ -223,22 +229,22 @@ struct FolderBrowserView: View {
         .sheet(item: $pickerOp) { op in
             switch op {
             case .move(let fid, let name):
-                FolderPickerSheet(title: "\"\(name)\" verschieben nach",
+                FolderPickerSheet(title: String(localized: "\"\(name)\" verschieben nach"),
                                    crossScope: false, currentScope: scope, currentGroupId: groupId) { targetId, targetPath in
                     Task { await performMove(fileId: fid, targetId: targetId, targetPath: targetPath) }
                 }
             case .copy(let fid, let name):
-                FolderPickerSheet(title: "\"\(name)\" kopieren nach",
+                FolderPickerSheet(title: String(localized: "\"\(name)\" kopieren nach"),
                                    crossScope: true, currentScope: scope, currentGroupId: groupId) { targetId, targetPath in
                     Task { await performCopy(fileId: fid, targetId: targetId, targetPath: targetPath) }
                 }
             case .moveFolder(let fid, let name):
-                FolderPickerSheet(title: "\"\(name)\" verschieben nach",
+                FolderPickerSheet(title: String(localized: "\"\(name)\" verschieben nach"),
                                    crossScope: false, currentScope: scope, currentGroupId: groupId, excludeFolderId: fid) { targetId, targetPath in
                     Task { await performMoveFolder(folderId: fid, targetId: targetId, targetPath: targetPath) }
                 }
             case .copyFolder(let fid, let name):
-                FolderPickerSheet(title: "\"\(name)\" kopieren nach",
+                FolderPickerSheet(title: String(localized: "\"\(name)\" kopieren nach"),
                                    crossScope: true, currentScope: scope, currentGroupId: groupId, excludeFolderId: fid) { targetId, targetPath in
                     Task { await performCopyFolder(folderId: fid, targetId: targetId, targetPath: targetPath) }
                 }
@@ -274,7 +280,7 @@ struct FolderBrowserView: View {
                 Task { await performRename(target: target, newName: newName) }
             }
         } message: {
-            Text(renaming.map { "Neuer Name für \"\($0.current)\"" } ?? "")
+            Text(renaming.map { String(localized: "Neuer Name für \"\($0.current)\"") } ?? "")
         }
         // v1.10.70: Neuer-Unterordner-Alert
         .alert("Neuer Ordner", isPresented: Binding(
@@ -305,7 +311,7 @@ struct FolderBrowserView: View {
         // v1.10.79: Delete-Confirmation für Datei-Löschen. Kein One-Tap-
         // Datenverlust mehr aus Kontext-Menü oder Swipe.
         .confirmationDialog(
-            pendingDelete.map { "\"\($0.name)\" in Papierkorb?" } ?? "",
+            pendingDelete.map { String(localized: "\"\($0.name)\" in Papierkorb?") } ?? "",
             isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }),
             titleVisibility: .visible
         ) {
@@ -459,6 +465,7 @@ struct FolderBrowserView: View {
         // v1.10.113: Upload anfordern für DIESEN Ordner (Web-Parität).
         Button {
             uploadReqFolderName = f.name
+            uploadReqFolderId = f.id
             showUploadRequest = true
         } label: { Label("Upload anfordern", systemImage: "tray.and.arrow.down") }
         Button {
@@ -583,8 +590,9 @@ struct FolderBrowserView: View {
         do {
             data = try await api.browse(scope: scope, groupId: groupId, path: path.isEmpty ? nil : path)
         } catch let e as ApiError {
+            // v2.1.0 (Codecheck): 401 meldet AuthStore zentral ab (nur für das
+            // aktuelle Token) — kein eigenes signOut() mehr.
             error = e.localizedDescription
-            if case .notAuthorized = e { auth.signOut() }
         } catch is CancellationError { /* Pull-Refresh/Task-Cancel — kein Fehler */ } catch let ex { error = ex.localizedDescription }
     }
 
@@ -630,7 +638,7 @@ struct FolderBrowserView: View {
         busy = true; defer { busy = false }
         do {
             let link = try await api.createShareLink(fileId: fileId, folderId: folderId)
-            linkResult = LinkResult(title: "Freigabelink: \(name)", url: link.url)
+            linkResult = LinkResult(title: String(localized: "Freigabelink: \(name)"), url: link.url)
         } catch is CancellationError { /* Pull-Refresh/Task-Cancel — kein Fehler */ } catch let ex { error = ex.localizedDescription }
     }
 
@@ -639,7 +647,7 @@ struct FolderBrowserView: View {
         busy = true; defer { busy = false }
         do {
             let r = try await api.createUploadRequest(message: nil)
-            linkResult = LinkResult(title: "Upload-Anforderung", url: r.url)
+            linkResult = LinkResult(title: String(localized: "Upload-Anforderung"), url: r.url)
         } catch is CancellationError { /* Pull-Refresh/Task-Cancel — kein Fehler */ } catch let ex { error = ex.localizedDescription }
     }
 
@@ -765,12 +773,16 @@ struct FolderBrowserView: View {
     /// PDF-Picker (Security-Scoped-URL → Temp-Datei → `fromFile:`-Upload,
     /// hält auch große Dateien nicht komplett im RAM).
     private func handleFileUpload(_ result: Result<[URL], Error>) async {
-        guard let api = auth.api else { return }
+        guard let api = auth.api, !uploadBusy else { return }
         let urls: [URL]
         do { urls = try result.get() } catch { return }
         guard !urls.isEmpty else { return }
         uploadBusy = true; busy = true
-        defer { uploadBusy = false; busy = false }
+        // v2.1.0 (Codecheck): Upload-Schleife beim Wechsel in den Hintergrund
+        // weiterlaufen lassen (iOS gewährt einige Zeit), statt sie mitten in
+        // einer Datei einzufrieren.
+        let bgTask = BackgroundTaskGuard(name: "NimShare-Upload")
+        defer { uploadBusy = false; busy = false; bgTask.end() }
         var ok = 0, fail = 0
         for src in urls {
             let didStart = src.startAccessingSecurityScopedResource()
@@ -803,11 +815,9 @@ struct FolderBrowserView: View {
         do {
             let r = try await api.previewUrl(fileId: f.id)
             guard let src = URL(string: r.url) else { throw ApiError.network("Bad URL") }
-            let (tmp, _) = try await URLSession.shared.download(from: src)
-            // v1.10.79: TmpFile + iPad-safe Share-Sheet via zentralem Helper
-            let dest = TmpFile.destinationURL(for: f.name)
-            try FileManager.default.moveItem(at: tmp, to: dest)
-            TmpFile.applyProtection(at: dest) // v2.0.7: Move behält Quell-Schutzklasse
+            // v1.10.79: TmpFile + iPad-safe Share-Sheet via zentralem Helper.
+            // v2.1.0 (Codecheck): mit HTTP-Statusprüfung.
+            let dest = try await TmpFile.download(from: src, filename: f.name)
             await MainActor.run { TmpFile.presentShareSheet(for: [dest]) }
         } catch is CancellationError { /* Pull-Refresh/Task-Cancel — kein Fehler */ } catch let ex { error = ex.localizedDescription }
     }
@@ -942,3 +952,23 @@ struct Chip: View {
     }
 }
 
+
+/// v2.1.0 (Codecheck): kapselt `beginBackgroundTask`/`endBackgroundTask`.
+/// `end()` ist idempotent; läuft die Zeit ab, beendet der Expiration-Handler
+/// den Task selbst (sonst beendet iOS die App).
+@MainActor
+final class BackgroundTaskGuard {
+    private var id: UIBackgroundTaskIdentifier = .invalid
+
+    init(name: String) {
+        id = UIApplication.shared.beginBackgroundTask(withName: name) { [weak self] in
+            MainActor.assumeIsolated { self?.end() }
+        }
+    }
+
+    func end() {
+        guard id != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(id)
+        id = .invalid
+    }
+}

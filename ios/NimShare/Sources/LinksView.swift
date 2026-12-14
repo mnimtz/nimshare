@@ -399,8 +399,9 @@ struct LinksView: View {
             uploadRequests = try await u
         }
         catch let e as ApiError {
+            // v2.1.0 (Codecheck): 401 meldet AuthStore zentral ab (nur für das
+            // aktuelle Token) — kein eigenes signOut() mehr.
             error = e.localizedDescription
-            if case .notAuthorized = e { auth.signOut() }
         } catch is CancellationError { /* Pull-Refresh/Task-Cancel — kein Fehler */ } catch let ex { error = ex.localizedDescription }
     }
 }

@@ -54,6 +54,10 @@ public class TwoFactorApiController : ControllerBase
     public async Task<IActionResult> Verify([FromBody] VerifyReq req, CancellationToken ct)
     {
         var me = await _users.GetOrProvisionAsync(User, ct);
+        // v1.12.28 (Codecheck 2): Ein aktives 2FA darf nicht ohne den aktuellen Code ersetzt
+        // werden (Deaktivieren verlangt ihn auch). Erst deaktivieren, dann neu einrichten.
+        if (me.TotpEnabled && !string.IsNullOrEmpty(me.TotpSecret))
+            return Problem(statusCode: 409, title: "Zwei-Faktor ist bereits aktiv. Bitte zuerst deaktivieren.");
         if (string.IsNullOrWhiteSpace(req.Secret) || !_totp.Verify(req.Secret, req.Code))
             return Problem(statusCode: 400, title: "Der Code stimmt nicht.");
         me.TotpSecret = req.Secret;

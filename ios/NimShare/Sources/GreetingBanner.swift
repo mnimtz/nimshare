@@ -101,6 +101,10 @@ struct GreetingBanner: View {
         // Zuerst schnell ohne Standort begrüssen, damit sofort etwas da ist.
         await load(lat: nil, lon: nil)
         // Dann — falls möglich — mit Standort fürs Wetter nachlegen.
+        // v2.1.0 (Codecheck): Standort NUR mit KI-Zustimmung abfragen — ohne
+        // Zustimmung wird er nie verwendet (Fallback-Begrüssung ohne Wetter),
+        // eine Standort-Abfrage wäre dann unnötig und für die Prüfung heikel.
+        guard auth.aiReady else { return }
         if let c = await loc.requestOnce() {
             await load(lat: c.latitude, lon: c.longitude)
         }
@@ -129,7 +133,7 @@ struct GreetingBanner: View {
             let f = localFallback()
             salutation = f.salutation
             message = auth.aiConsented == false
-                ? "KI-Verarbeitung ist im Profil noch nicht aktiviert."
+                ? String(localized: "KI-Verarbeitung ist im Profil noch nicht aktiviert.")
                 : f.message
             return
         }

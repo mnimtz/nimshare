@@ -165,8 +165,9 @@ public class UsersApiController : ControllerBase
         var otherAdmins = await _db.Users.CountAsync(x => x.Role == UserRole.Admin && x.Id != u.Id && x.IsActive, ct);
         if (u.Role == UserRole.Admin && otherAdmins == 0)
             return Problem(statusCode: 422, title: "Cannot delete the last admin.");
-        _db.Users.Remove(u);
-        await _db.SaveChangesAsync(ct);
+        // v1.12.28: über den Lösch-Dienst (Dateien, Links, Freigaben …); ein bloßes
+        // Users.Remove scheiterte an Fremdschlüsseln, sobald der User Daten hatte.
+        await HttpContext.RequestServices.GetRequiredService<IUserDeletionService>().DeleteAsync(u.Id, ct);
         return NoContent();
     }
 }

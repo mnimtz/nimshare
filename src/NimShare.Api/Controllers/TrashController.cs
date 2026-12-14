@@ -66,6 +66,8 @@ public class TrashController : Controller
         var file = await _db.Files.FindAsync(new object[] { id }, ct);
         if (file is null) return NotFound();
         if (me.Role != UserRole.Admin && file.OwnerId != me.Id) return Forbid();
+        // v1.12.28 (Codecheck 2): endgültig löschen nur aus dem Papierkorb.
+        if (file.Status != StorageFileStatus.Deleted) return BadRequest();
         // v1.12.25 (Z8): gemeinsamer Lösch-Dienst (Abhängige, Links, Versionen, Thumbs).
         await HttpContext.RequestServices.GetRequiredService<IFilePurgeService>().PurgeAsync(new[] { file.Id }, ct);
         TempData["Notice"] = _l["notice.purged_one"].Value;
@@ -133,6 +135,8 @@ public class TrashController : Controller
         var file = await _db.Files.FindAsync(new object[] { id }, ct);
         if (file is null) return NotFound();
         if (me.Role != UserRole.Admin && file.OwnerId != me.Id) return Forbid();
+        // v1.12.28 (Codecheck 2): endgültig löschen nur aus dem Papierkorb (vorher auch aktive Dateien).
+        if (file.Status != StorageFileStatus.Deleted) return Problem(statusCode: 409, title: "Datei liegt nicht im Papierkorb.");
         // v1.12.25 (Z8): gemeinsamer Lösch-Dienst — vorher ohne abhängige Zeilen
         // (FK-Fehler bei freigegebenen/favorisierten Dateien) und ohne Links/Versionen.
         await HttpContext.RequestServices.GetRequiredService<IFilePurgeService>().PurgeAsync(new[] { file.Id }, ct);

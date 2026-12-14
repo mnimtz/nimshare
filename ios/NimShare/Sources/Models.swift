@@ -244,10 +244,15 @@ struct CertDto: Codable, Identifiable, Hashable {
     let createdAt: Date
     let isExpired: Bool
     // v2.0.9 (Server v1.11.80): Admins bekommen ALLE Zertifikate geliefert —
-    // isMine/ownerName steuern Vorauswahl + Beschriftung fremder Einträge.
+    // isOwn/ownerName steuern Vorauswahl + Beschriftung fremder Einträge.
     // Optional, damit ältere Server-Antworten weiter dekodieren.
+    // v2.1.0 (Codecheck): Server liefert `isOwn` (CertificatesController.CertDto),
+    // nicht `isMine` — das alte Feld war immer nil, fremde Zertifikate galten
+    // als eigene.
     let ownerName: String?
-    let isMine: Bool?
+    let isOwn: Bool?
+    /// Fehlt das Feld (ältere Server), liefert der Server nur eigene.
+    var isMine: Bool { isOwn ?? true }
 }
 
 // MARK: - AI Search & Chat (mirror of server SearchHit)
@@ -422,6 +427,10 @@ struct ActivityDto: Codable, Identifiable, Hashable {
 // MARK: - API Error
 enum ApiError: LocalizedError {
     case notAuthorized
+    /// v2.1.0 (Codecheck): 401 auf einem Request OHNE Token (Login, 2FA) —
+    /// das ist keine abgelaufene Sitzung, sondern eine falsche Eingabe.
+    /// Optional mit Server-Meldung, sonst „E-Mail oder Passwort falsch."
+    case invalidCredentials(String?)
     case notFound
     case http(Int, String?)
     case decoding(String)
@@ -430,6 +439,7 @@ enum ApiError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .notAuthorized: return NSLocalizedString("Not signed in.", comment: "")
+        case .invalidCredentials(let msg): return msg ?? String(localized: "E-Mail oder Passwort falsch.")
         case .notFound: return NSLocalizedString("Not found.", comment: "")
         case .http(let code, let body): return Self.humanizeHttp(code: code, body: body)
         case .decoding(let msg): return String(localized: "Antwort des Servers konnte nicht gelesen werden: \(msg)")

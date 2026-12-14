@@ -62,7 +62,24 @@ public class SignatureFinalizerService : ISignatureFinalizerService
         _pdfSign = pdfSign; _dp = dp; _email = email;
     }
 
+    // v1.12.28 (Codecheck 2): Zwei Läufe für denselben Vorgang (zwei Unterschriften fast
+    // gleichzeitig, Start-Rescue + Submit, "Abschluss erzwingen") renderten parallel und
+    // erzeugten zwei Ergebnisdateien und zwei Mails. Eine Sperre pro Vorgang verhindert das
+    // (NimShare läuft als eine Instanz).
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<Guid, byte> Running = new();
+
     public async Task<FinalizeOutcome> TryFinalizeAsync(Guid requestId, CancellationToken ct = default)
+    {
+        if (!Running.TryAdd(requestId, 0))
+        {
+            _log.LogInformation("Finalizer-Skip {Id}: läuft bereits", requestId);
+            return new FinalizeOutcome(FinalizeOutcomeKind.Skipped, "already running");
+        }
+        try { return await TryFinalizeCoreAsync(requestId, ct); }
+        finally { Running.TryRemove(requestId, out _); }
+    }
+
+    private async Task<FinalizeOutcome> TryFinalizeCoreAsync(Guid requestId, CancellationToken ct)
     {
         // v1.10.75: EXTENSIVES Logging jedes early-return-Pfads. Marcus's
         // Report v1.10.74: "1/1 signiert, bleibt trotzdem auf Läuft" —
@@ -102,19 +119,11 @@ public class SignatureFinalizerService : ISignatureFinalizerService
             return new FinalizeOutcome(FinalizeOutcomeKind.SourceMissing);
         }
 
-        var allDone = req.Participants.All(x =>
-            (x.Role == SignatureParticipantRole.Signer && x.Status == SignatureParticipantStatus.Signed)
-            || (x.Role == SignatureParticipantRole.Viewer
-                && (x.Status == SignatureParticipantStatus.Viewed
-                    || x.Status == SignatureParticipantStatus.Signed)));
+        var allDone = req.Participants.All(SignatureCompletion.IsDone);
         if (!allDone)
         {
             var openList = string.Join(", ", req.Participants
-                .Where(x => !(
-                    (x.Role == SignatureParticipantRole.Signer && x.Status == SignatureParticipantStatus.Signed)
-                    || (x.Role == SignatureParticipantRole.Viewer
-                        && (x.Status == SignatureParticipantStatus.Viewed
-                            || x.Status == SignatureParticipantStatus.Signed))))
+                .Where(x => !SignatureCompletion.IsDone(x))
                 .Select(x => $"{x.Name}({x.Role}={x.Status})"));
             _log.LogInformation("Finalizer-Skip {Id}: offene Beteiligte: {Open}", requestId, openList);
             return new FinalizeOutcome(FinalizeOutcomeKind.WaitingParticipants, openList);
@@ -245,6 +254,14 @@ public class SignatureFinalizerService : ISignatureFinalizerService
                 Status = StorageFileStatus.Ready,
                 ReadyAt = DateTimeOffset.UtcNow,
             };
+            // v1.12.28: Wurde der Vorgang während des Renderns abgebrochen, nicht überschreiben.
+            var currentStatus = await _db.SignatureRequests.AsNoTracking()
+                .Where(r => r.Id == req.Id).Select(r => r.Status).SingleAsync(ct);
+            if (currentStatus != SignatureRequestStatus.Sent)
+            {
+                _log.LogInformation("Finalizer-Skip {Id}: Status während des Renderns auf {Status}", req.Id, currentStatus);
+                return new FinalizeOutcome(FinalizeOutcomeKind.Skipped, $"now {currentStatus}");
+            }
             _db.Files.Add(final);
             req.FinalFileId = final.Id;
             req.Status = SignatureRequestStatus.Completed;
@@ -254,6 +271,8 @@ public class SignatureFinalizerService : ISignatureFinalizerService
                 RequestId = req.Id, Kind = SignatureAuditKind.Finalized,
                 Note = cryptoSigInfo,
             });
+            // v1.12.28: erst speichern, dann benachrichtigen (vorher ging die Mail vor dem Speichern raus).
+            await _db.SaveChangesAsync(ct);
 
             var prev = CultureInfo.CurrentUICulture;
             try

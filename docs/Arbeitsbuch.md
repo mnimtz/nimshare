@@ -6,11 +6,12 @@
 |---|---|
 | Server live (nimshare.com) | **v1.12.25** auf .NET 10 (Notfall: Image `1.12.22`, Branch `notfall/v1.12.22`) |
 | Server auf `main` | **v1.12.26** getaggt (pdf.js lokal, CVE-2024-4367); live nach Neustart der Azure Web App |
-| Server auf Branch `pflege/v1.12.27` | **v1.12.27**: BCrypt 4.2.0, MailKit 5.1.0, GitHub Actions aktuell; wartet auf PR und Freigabe |
+| Server auf Branch `pflege/v1.12.27` | **v1.12.27**: BCrypt 4.2.0, MailKit 5.1.0, GitHub Actions aktuell; PR #8, wartet auf Freigabe |
+| Server + iOS auf Branch `fix/codecheck-2` | **v1.12.28**: Fixes aus Codecheck 2 (baut auf v1.12.27 auf); iOS 2.1.0 (Build 72) mit Fixes, weiter nicht hochgeladen |
 | iOS im App Store | **2.0.8 (Build 71)**, live seit 14.08.2026 |
 | iOS auf `main` | **2.1.0 (Build 72)**, Simulator-Build grün, noch nicht hochgeladen |
 | Nächste iOS-Build-Nummer | **72** (bis zum Upload von 2.1.0) |
-| Tests | 37 automatische Tests (`tests/NimShare.Tests`), alle grün; Build ohne Warnungen |
+| Tests | 44 automatische Tests (ab v1.12.28; vorher 37) (`tests/NimShare.Tests`), alle grün; Build ohne Warnungen |
 
 ## Wer arbeitet woran
 
@@ -19,6 +20,7 @@
 | Übernahme, Codecheck, .NET 10 | `main` (PR #6) | 72 (reserviert für iOS 2.1.0) | Live als v1.12.25. |
 | pdf.js lokal und aktuell | `main` (PR #7) | – | v1.12.26 gemergt und getaggt. |
 | Pflege: BCrypt, MailKit 5, GitHub Actions | `pflege/v1.12.27` | – | Tests grün, lokal geprüft; wartet auf Merge und Tag. |
+| Codecheck 2: Fixes Server und iOS | `fix/codecheck-2` | 72 (unverändert) | 44 Tests grün, iOS-Build grün; wartet nach PR #8 auf Merge und Tag. |
 
 ## Entscheidungen
 
@@ -37,6 +39,8 @@
 - **14.12.2026:** pdf.js kam von cdnjs in **4.0.379** (CVE-2024-4367: Code-Ausführung über präparierte PDFs, betrifft die öffentliche Unterschreiben-Seite) und ohne Prüfsumme. Jetzt **4.10.38 lokal** unter `wwwroot/lib/pdfjs` (aus npm `pdfjs-dist`, Integrität geprüft), `isEvalSupported: false`. Test `StaticAssetTests` verbietet Skripte von fremden Servern in den Views. Bei .NET 10 LTS bleiben (.NET 11 ist kürzer unterstützt).
 - **14.12.2026:** **PDFsharp bleibt auf 6.2.4.** Ab 6.5.0 steht PDFsharp unter **AGPL-3.0** statt MIT und prüft zur Laufzeit eine Lizenz (`PdfSharpLicenseException`, im Test aufgefallen). Nicht ohne Lizenzklärung anheben.
 - **14.12.2026:** **MailKit 5.1.0** (ohne BouncyCastle-Abhängigkeit): nur `using MailKit;` nötig. Versand mit STARTTLS und Anmeldung gegen einen lokalen Testserver geprüft. Adressen ohne Domain werden jetzt abgelehnt (landet wie bisher im Fehler-Log des Versands).
+- **14.12.2026:** Codecheck 2: [Codecheck-2026-12-14-2.md](Codecheck-2026-12-14-2.md). Wichtigste Funde: Kontolöschung scheiterte (auch Admin-Löschen), fremde Links auf öffentliche Ziele sichtbar, Album-Uploads in Ordner ohne Schreibrecht, gespeichertes XSS im KI-Chat, Signaturvorgänge nach Weiterleitung nie abgeschlossen. Behoben in v1.12.28. Offen und bewusst verschoben: kurze Upload-SAS (S2), Hash der Signatur-Quelle (S6), Entra-Mandant prüfen (S9), Link-Passwort-Zähler (S11), Versions-Aufbewahrung (B9).
+- **14.12.2026:** Während eine Signaturanfrage läuft oder abgeschlossen ist, nimmt die Quelldatei **keine neuen Versionen** an (409). Finalisierung läuft je Vorgang nur einmal gleichzeitig (Sperre im Speicher, eine Instanz).
 - **14.12.2026:** iOS 2.1.0 (Build 72): Swift 6, Lokalisierung vollständig, zentrale Abmeldung bei abgelaufenem Token, Sperrbildschirm in eigenem Fenster, ungefährer Standort im Datenschutz-Manifest.
 
 ## Vor dem Deploy (Aufgaben für Marcus)

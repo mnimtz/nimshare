@@ -62,6 +62,11 @@ public class FileVersionsController : ControllerBase
         // Whoever can delete may also replace bytes (owners, admins, group
         // managers, write-grant recipients).
         if (!await _access.CanDeleteAsync(me, file, ct)) return Forbid();
+        // v1.12.28 (Codecheck 2): Solange eine Signaturanfrage auf dieser Datei läuft, keine
+        // neue Version — sonst setzt der Abschluss die Unterschriften auf einen anderen Inhalt.
+        if (await _db.SignatureRequests.AnyAsync(r => (r.SourceFileId == fileId || r.FinalFileId == fileId)
+                && (r.Status == SignatureRequestStatus.Sent || r.Status == SignatureRequestStatus.Completed), ct))
+            return Problem(statusCode: 409, title: "File is part of a signature request and cannot be replaced.");
 
         // Quota gilt nur für Personal-Scope (v1.10.24). Versions einer
         // Public/Group-Datei liegen im gemeinsamen Speicher → keine Prüfung.

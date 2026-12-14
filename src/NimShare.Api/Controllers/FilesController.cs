@@ -113,6 +113,8 @@ public class FilesController : ControllerBase
         var user = await _users.GetOrProvisionAsync(User, ct);
         var file = await _db.Files.SingleOrDefaultAsync(f => f.Id == id && f.OwnerId == user.Id, ct);
         if (file is null) return NotFound();
+        // v1.12.28 (Codecheck 2): complete holte Dateien aus dem Papierkorb ohne Wiederherstellen zurück.
+        if (file.Status == StorageFileStatus.Deleted) return Problem(statusCode: 409, title: "File is in the trash.");
 
         var probe = await _blobs.ProbeAsync(file.BlobPath, ct);
         if (!probe.Exists) return Problem(statusCode: 409, title: "Blob not found", detail: "Upload the file bytes before calling complete.");
@@ -318,6 +320,9 @@ public class FilesController : ControllerBase
         catch (Exception ex)
         {
             log.LogError(ex, "FolderZip 500 für Ordner {FolderId}", id);
+            // v1.12.28 (Codecheck 2): Hat das Streaming schon begonnen, lässt sich keine
+            // Fehlerantwort mehr senden — Verbindung abbrechen statt Folge-Ausnahme.
+            if (Response.HasStarted) { HttpContext.Abort(); return new EmptyResult(); }
             var isAdmin = User?.IsInRole("Admin") == true;
             return Problem(statusCode: 500, title: "Ordner-Download fehlgeschlagen",
                 detail: isAdmin ? $"{ex.GetType().Name}: {ex.Message}"

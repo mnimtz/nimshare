@@ -180,6 +180,12 @@ struct LoginView: View {
             }
             // Toggle-Zustand aus letzter Session übernehmen.
             rememberCredentials = auth.rememberCredentials
+            // v2.1.0 (Codecheck): Hinweis aus AuthStore (z. B. verbrauchte
+            // 2FA-Challenge) einmalig als Fehlerzeile zeigen.
+            if let notice = auth.loginNotice {
+                error = notice
+                auth.loginNotice = nil
+            }
         }
         .onChange(of: rememberCredentials) { _, newValue in
             // Persistieren damit beim nächsten App-Start der letzte

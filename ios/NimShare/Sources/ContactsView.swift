@@ -11,7 +11,8 @@ struct ContactsView: View {
     enum Mode: String, CaseIterable, Identifiable {
         case mine, directory
         var id: Self { self }
-        var label: String { self == .mine ? "Meine Kontakte" : "NimShare-User" }
+        // v2.1.0 (Codecheck): LocalizedStringKey statt String (war immer Deutsch).
+        var label: LocalizedStringKey { self == .mine ? "Meine Kontakte" : "NimShare-User" }
     }
 
     @State private var mode: Mode = .mine

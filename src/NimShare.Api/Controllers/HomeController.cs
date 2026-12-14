@@ -97,6 +97,8 @@ public class HomeController : Controller
                      || l.IsPublic)
             .OrderByDescending(l => l.CreatedAt)
             .ToListAsync(ct);
+        // v1.12.28: fremde Links nur, wenn das Ziel selbst lesbar ist.
+        all = await NimShare.Api.Services.LinkVisibility.FilterAsync(all, user, HttpContext.RequestServices, ct);
 
         bool IsPublicScope(ShareLink l)
             => (l.File != null && l.File.Scope == FileScope.Public)
@@ -137,6 +139,7 @@ public class HomeController : Controller
                          || l.IsPublic))
             .OrderByDescending(l => l.CreatedAt)
             .ToListAsync(ct);
+        subdomainLinks = await NimShare.Api.Services.LinkVisibility.FilterAsync(subdomainLinks, user, HttpContext.RequestServices, ct);
         // v1.11.31: Upload-Anfrage-Links mit Subdomain gehören auch hierher.
         // v1.12.21: gleiche Korrektur — Sichtbarkeit wie die Uploads-Sektion
         // (eigene + Admin), nicht mehr instanzweit.

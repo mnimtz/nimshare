@@ -291,6 +291,12 @@ public class SignController : Controller
                 Kind = SignatureAuditKind.Viewed, Note = pagesNote,
             });
             await _db.SaveChangesAsync(ct);
+            // v1.12.28 (Codecheck 2): auch nach einer Viewer-Bestätigung ist der Nächste dran.
+            if (req.DeliveryOrder == SignatureDeliveryOrder.Sequential)
+            {
+                await NotifyNextAsync(req, p, ct);
+                await _db.SaveChangesAsync(ct);
+            }
             var scopesV = HttpContext.RequestServices.GetRequiredService<IServiceScopeFactory>();
             var reqIdV = req.Id;
             _ = Task.Run(async () =>
@@ -745,12 +751,29 @@ public class SignController : Controller
 
     private async Task NotifyNextAsync(SignatureRequest req, SignatureParticipant justSigned, CancellationToken ct)
     {
-        var next = req.Participants.OrderBy(p => p.Order)
-            .FirstOrDefault(p => p.Order > justSigned.Order
-                && p.Status == SignatureParticipantStatus.Pending
-                && !string.IsNullOrEmpty(p.DeclinedReason)
-                && p.DeclinedReason.StartsWith("TOKEN:"));
-        if (next is null) return;
+        // v1.12.28 (Codecheck 2): Vorher nur "erster mit Order > justSigned.Order". Teilten
+        // sich zwei Beteiligte dieselbe Order, wurde der zweite nie eingeladen. Jetzt: die
+        // niedrigste Stufe, in der noch jemand offen ist; sind alle davor fertig, bekommen
+        // alle wartenden Beteiligten dieser Stufe ihre Einladung.
+        var open = req.Participants.Where(x => !SignatureCompletion.IsDone(x)
+                                               && x.Status != SignatureParticipantStatus.Declined).ToList();
+        if (open.Count == 0) return;
+        var level = open.Min(x => x.Order);
+        var candidates = open.Where(x => x.Order == level
+                     && x.Status == SignatureParticipantStatus.Pending
+                     && !string.IsNullOrEmpty(x.DeclinedReason)
+                     && x.DeclinedReason.StartsWith("TOKEN:")).ToList();
+        var ids = candidates.Select(x => x.Id).ToList();
+        var invited = await _db.SignatureAudits
+            .Where(a => a.RequestId == req.Id && a.ParticipantId != null && ids.Contains(a.ParticipantId.Value)
+                        && a.Kind == SignatureAuditKind.Invited)
+            .Select(a => a.ParticipantId!.Value).ToListAsync(ct);
+        foreach (var waiting in candidates.Where(x => !invited.Contains(x.Id)))
+            await InviteNextAsync(req, waiting, ct);
+    }
+
+    private async Task InviteNextAsync(SignatureRequest req, SignatureParticipant next, CancellationToken ct)
+    {
         var stash = HttpContext.RequestServices
             .GetRequiredService<Microsoft.AspNetCore.DataProtection.IDataProtectionProvider>()
             .CreateProtector("NimShare.Signature.Chain.v1");
@@ -808,9 +831,7 @@ public class SignController : Controller
     private async Task MaybeFinalizeAsync(SignatureRequest req, CancellationToken ct)
     {
         var all = await _db.SignatureParticipants.Where(p => p.RequestId == req.Id).ToListAsync(ct);
-        var allDone = all.All(x =>
-            (x.Role == SignatureParticipantRole.Signer && x.Status == SignatureParticipantStatus.Signed)
-            || (x.Role == SignatureParticipantRole.Viewer && (x.Status == SignatureParticipantStatus.Viewed || x.Status == SignatureParticipantStatus.Signed)));
+        var allDone = all.All(SignatureCompletion.IsDone);
         if (!allDone) return;
         // Merge signatures + audit page into a new PDF, store as a StorageFile
         // owned by the initiator, hang it off req.FinalFileId.

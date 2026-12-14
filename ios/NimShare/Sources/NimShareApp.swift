@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 @main
 struct NimShareApp: App {
@@ -48,6 +49,12 @@ struct RootView: View {
     // löst selbst .inactive aus, darum bleibt das Re-Lock weiter an .background).
     @State private var privacyShield = false
     @StateObject private var lockWindow = LockWindowController()
+    // v2.1.0 (Codecheck): Sichtschutz als eigenes Fenster — ein Overlay der
+    // Wurzel-View liegt UNTER Sheets/Alerts, deren Inhalte blieben im
+    // App-Umschalter sichtbar.
+    @StateObject private var shieldWindow = PrivacyShieldWindowController()
+
+    private var shouldShield: Bool { privacyShield && auth.state == .signedIn && !auth.isLocked }
 
     private var shouldLock: Bool { auth.state == .signedIn && auth.isLocked }
 
@@ -91,7 +98,8 @@ struct RootView: View {
             }
         }
         .overlay {
-            if privacyShield && auth.state == .signedIn && !auth.isLocked {
+            // Fallback, falls kein Sichtschutz-Fenster angelegt werden konnte.
+            if shouldShield && shieldWindow.presentationFailed {
                 PrivacyShieldView()
             }
         }
@@ -110,6 +118,9 @@ struct RootView: View {
         .onChange(of: shouldLock, initial: true) { _, locked in
             lockWindow.sync(locked: locked, auth: auth)
         }
+        .onChange(of: shouldShield, initial: true) { _, shield in
+            shieldWindow.sync(visible: shield)
+        }
     }
 }
 
@@ -126,5 +137,56 @@ struct PrivacyShieldView: View {
         }
         .ignoresSafeArea()
         .transition(.opacity)
+    }
+}
+
+/// v2.1.0 (Codecheck): zeigt den Sichtschutz in einem eigenen Fenster über
+/// ALLEM (auch Sheets, Alerts, Share-Sheet), solange die Szene nicht aktiv
+/// ist — analog LockWindowController. Das Fenster wird nur sichtbar gemacht,
+/// nicht zum Key-Window: Tastatur und Fokus bleiben im App-Fenster.
+@MainActor
+final class PrivacyShieldWindowController: ObservableObject {
+    /// true nur, wenn keine Fenster-Szene gefunden wurde → RootView zeigt den
+    /// Sichtschutz als Overlay.
+    @Published private(set) var presentationFailed = false
+    private var window: UIWindow?
+
+    func sync(visible: Bool) {
+        if visible { show() } else { hide() }
+    }
+
+    private func show() {
+        guard window == nil else { return }
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        guard let scene = scenes.first(where: { $0.activationState == .foregroundActive })
+                ?? scenes.first(where: { $0.activationState == .foregroundInactive })
+                ?? scenes.first(where: { $0.activationState == .background })
+                ?? scenes.first else { presentationFailed = true; return }
+        let host = UIHostingController(rootView: PrivacyShieldWindowRoot())
+        host.view.backgroundColor = .clear
+        let w = UIWindow(windowScene: scene)
+        // Über dem Sperr-Fenster (.alert + 1) — beide zugleich schaden nicht.
+        w.windowLevel = .alert + 2
+        w.rootViewController = host
+        w.isUserInteractionEnabled = false
+        w.isHidden = false
+        window = w
+        presentationFailed = false
+    }
+
+    private func hide() {
+        presentationFailed = false
+        guard let w = window else { return }
+        w.isHidden = true
+        w.rootViewController = nil
+        window = nil
+    }
+}
+
+private struct PrivacyShieldWindowRoot: View {
+    @AppStorage("appearance.mode") private var appearanceRaw: String = AppearanceMode.system.rawValue
+    var body: some View {
+        PrivacyShieldView()
+            .preferredColorScheme((AppearanceMode(rawValue: appearanceRaw) ?? .system).colorScheme)
     }
 }

@@ -60,7 +60,7 @@ public class LinkReportController : Controller
                 // v1.12.24 (SECURITY): "jeder Subdomain-Link für alle" entfernt,
                 // gleiche Regel wie HomeController.Links seit v1.12.21.
             ), ct);
-        if (link is null) return NotFound();
+        if (link is null || !await NimShare.Api.Services.LinkVisibility.CanSeeAsync(link, me, HttpContext.RequestServices, ct)) return NotFound();
 
         // v1.10.158: ALLE Events des Links laden für die Aggregate. Die Event-
         // Log-Tabelle in der View bleibt bei den letzten 500 (Reihenfolge:

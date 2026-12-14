@@ -73,7 +73,8 @@ public class LinkAccessService : ILinkAccessService
             // EmailSerial) — vorher fehlte das Include, `link.Folder` war für
             // jeden Aufrufer dieser Methode immer null.
             .Include(x => x.Folder)
-            .SingleOrDefaultAsync(x => x.Slug == slug, ct);
+            // v1.12.28 (Codecheck 2): Links deaktivierter Nutzer funktionieren nicht mehr.
+            .SingleOrDefaultAsync(x => x.Slug == slug && x.Owner.IsActive, ct);
 
     public Task LogAsync(ShareLink link, ShareLinkAccessKind kind, string ipHash, string? ua, string? referer, CancellationToken ct = default)
         => LogAsync(link, kind, ipHash, ipPlain: null, ua, referer, country: null, city: null, device: null, isp: null, timezone: null, ct);

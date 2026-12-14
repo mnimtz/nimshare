@@ -262,8 +262,8 @@ public class UsersController : Controller
                 TempData["Error"] = _l["err.last_admin"].Value;
                 return RedirectToAction(nameof(List));
             }
-            _db.Users.Remove(u);
-            await _db.SaveChangesAsync(ct);
+            // v1.12.28: über den Lösch-Dienst statt Users.Remove (scheiterte an Fremdschlüsseln).
+            await HttpContext.RequestServices.GetRequiredService<IUserDeletionService>().DeleteAsync(u.Id, ct);
             TempData["Notice"] = _l["notice.user_deleted"].Value;
         }
         return RedirectToAction(nameof(List));

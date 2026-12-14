@@ -78,18 +78,65 @@ enum TmpFile {
         return n.isEmpty ? "file" : n
     }
 
+    /// v2.1.0 (Codecheck): Download einer (SAS-)URL in eine geschützte Temp-Datei
+    /// MIT Statusprüfung. Vorher landete bei abgelaufener SAS-URL oder Server-
+    /// Fehler die XML-/HTML-Fehlerseite still als „Datei" im Share-Sheet bzw. in
+    /// QuickLook. Außerhalb 2xx wird die Temp-Datei verworfen und ein Fehler
+    /// geworfen.
+    static func download(from url: URL, filename: String) async throws -> URL {
+        let (tmp, resp) = try await URLSession.shared.download(from: url)
+        if let http = resp as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
+            try? FileManager.default.removeItem(at: tmp)
+            throw downloadError(status: http.statusCode)
+        }
+        let dest = destinationURL(for: filename)
+        try? FileManager.default.removeItem(at: dest)
+        try FileManager.default.moveItem(at: tmp, to: dest)
+        applyProtection(at: dest) // Move behält sonst die Quell-Schutzklasse
+        return dest
+    }
+
+    private static func downloadError(status: Int) -> ApiError {
+        switch status {
+        case 401, 403:
+            return .network(NSLocalizedString("Zugriff verweigert.", comment: ""))
+        case 404:
+            return .notFound
+        case 500...599:
+            return .network(String(format: NSLocalizedString("Server-Fehler (%@). Bitte erneut versuchen.", comment: ""), String(status)))
+        default:
+            return .network(String(localized: "Download fehlgeschlagen (HTTP \(String(status)))."))
+        }
+    }
+
+    // MARK: - Share-Sheet
+
+    /// v2.1.0 (Codecheck): Share-Sheet, das während der Face-ID-Sperre angefordert
+    /// wurde (Download lief im Hintergrund fertig). Wird nach dem Entsperren
+    /// gezeigt bzw. beim Abmelden verworfen.
+    @MainActor private static var pendingShareItems: [Any]?
+
     /// iPad-safe Share-Sheet. Auf iPhone verhält es sich wie üblich modal,
     /// auf iPad wird der Popover an die Mitte des KeyWindow gehängt.
     /// MUSS auf dem MainActor aufgerufen werden.
+    /// v2.1.0 (Codecheck): Solange das Sperr-Fenster steht, wird NICHT
+    /// präsentiert (sonst läge das Share-Sheet mit Dateinamen/Vorschau über der
+    /// Face-ID-Sperre) — die Anfrage wird bis zum Entsperren zurückgestellt.
+    /// Präsentiert wird immer im normalen App-Fenster, nie im Sperr- oder
+    /// Sichtschutz-Fenster (höheres windowLevel).
     @MainActor
     static func presentShareSheet(for items: [Any]) {
-        let av = UIActivityViewController(activityItems: items, applicationActivities: nil)
+        if LockWindowController.isLockActive {
+            pendingShareItems = items
+            return
+        }
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-        // Bevorzugt das aktive foreground-Window, fällt zurück auf erstes.
-        let window = scenes.first(where: { $0.activationState == .foregroundActive })?.keyWindow
-            ?? scenes.first?.keyWindow
-            ?? scenes.first?.windows.first
+        let scene = scenes.first(where: { $0.activationState == .foregroundActive }) ?? scenes.first
+        // Nur Fenster der normalen Ebene — Sperr-/Sichtschutz-Fenster überspringen.
+        let appWindows = (scene?.windows ?? []).filter { $0.windowLevel == .normal && !$0.isHidden }
+        let window = appWindows.first(where: { $0.isKeyWindow }) ?? appWindows.first
         guard let root = window?.rootViewController else { return }
+        let av = UIActivityViewController(activityItems: items, applicationActivities: nil)
         // Wenn schon was presentiert wird, hänge das Share-Sheet an das
         // oberste — sonst schluckt SwiftUI es kommentarlos.
         var top = root
@@ -100,5 +147,19 @@ enum TmpFile {
             pop.permittedArrowDirections = []
         }
         top.present(av, animated: true)
+    }
+
+    /// Nach dem Entsperren: zurückgestelltes Share-Sheet zeigen.
+    @MainActor
+    static func presentPendingShareSheet() {
+        guard let items = pendingShareItems else { return }
+        pendingShareItems = nil
+        presentShareSheet(for: items)
+    }
+
+    /// Beim Abmelden: zurückgestelltes Share-Sheet verwerfen.
+    @MainActor
+    static func discardPendingShareSheet() {
+        pendingShareItems = nil
     }
 }
