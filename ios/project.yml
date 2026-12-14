@@ -47,6 +47,11 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         ITSAppUsesNonExemptEncryption: false
+        # v2.0.9: erlaubt Verbindungen nur zu lokalen Adressen (localhost) ohne
+        # TLS, für Tests gegen einen lokalen Server. Öffentliche Server bleiben
+        # durch ATS und ServerConfigView.isAllowedServer auf HTTPS beschränkt.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
         # v2.0.7 (Audit): Photo-Library-/Camera-Purpose-Strings entfernt — es gibt
         # keinerlei PhotosPicker/Camera-Code (Uploads laufen über .fileImporter);
         # ungenutzte Berechtigungstexte sind für App Review nur Angriffsfläche.

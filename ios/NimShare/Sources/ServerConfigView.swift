@@ -133,12 +133,24 @@ struct ServerConfigView: View {
         // v1.11.82 (Security-Review): nur HTTPS. Cleartext-HTTP würde das Bearer-Token
         // im Klartext übertragen; ATS blockt es ohnehin zur Laufzeit, hier lehnen wir es
         // schon in der Eingabe ab (klare Fehlermeldung statt stiller Verbindungsfehler).
-        return s.lowercased() == "https" && u.host != nil
+        return Self.isAllowedServer(u, scheme: s)
+    }
+
+    /// HTTPS only. Debug builds also accept plain http to this machine
+    /// (localhost / 127.0.0.1) so the app can be tested against a local
+    /// server; Store builds never allow cleartext.
+    static func isAllowedServer(_ u: URL, scheme s: String) -> Bool {
+        guard let host = u.host?.lowercased() else { return false }
+        if s.lowercased() == "https" { return true }
+        #if DEBUG
+        if s.lowercased() == "http" && (host == "localhost" || host == "127.0.0.1") { return true }
+        #endif
+        return false
     }
 
     private func save() {
         let trimmed = input.trimmingCharacters(in: .whitespaces)
-        guard let u = URL(string: trimmed), u.scheme?.lowercased() == "https", u.host != nil else {
+        guard let u = URL(string: trimmed), let s = u.scheme, Self.isAllowedServer(u, scheme: s) else {
             error = "Bitte eine gültige HTTPS-URL angeben (http:// wird aus Sicherheitsgründen nicht unterstützt)."
             return
         }

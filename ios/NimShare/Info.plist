@@ -31,6 +31,11 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
 	<key>NSFaceIDUsageDescription</key>
 	<string>NimShare nutzt Face ID, um deine Sitzung beim Öffnen der App zu entsperren.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
