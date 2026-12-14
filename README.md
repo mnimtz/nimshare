@@ -2,13 +2,13 @@
 
 **Self-hosted, brand-styled file sharing on Azure — with signatures, license-key delivery, AI, and a native iOS app.** Upload once, share via personalised links with expiry, password, download limits, subdomains, custom domains, QR codes and file-request (upload) links. Multi-user with fine-grained permissions, native iOS app, EFIGS+NL localised, and AI features that actually help (chat with your files, smart tags, semantic search, humorous greetings).
 
-Built on **ASP.NET Core 8 + Azure App Service + Azure Blob Storage**. Deploy in one click.
+Built on **ASP.NET Core 10 + Azure App Service + Azure Blob Storage**. Deploy in one click.
 
 [![Deploy to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fmnimtz%2Fnimshare%2Fmain%2Finfra%2Fazuredeploy.json)
 [![Visualize](https://raw.githubusercontent.com/Azure/azure-quickstart-templates/master/1-CONTRIBUTION-GUIDE/images/visualizebutton.svg)](http://armviz.io/#/?load=https%3A%2F%2Fraw.githubusercontent.com%2Fmnimtz%2Fnimshare%2Fmain%2Finfra%2Fazuredeploy.json)
 
 ![Tungsten Automation](https://img.shields.io/badge/brand-Tungsten%20Automation-002854?style=flat)
-![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4?style=flat)
+![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?style=flat)
 ![iOS 17+](https://img.shields.io/badge/iOS-17%2B-000000?style=flat&logo=apple)
 ![License: MIT](https://img.shields.io/badge/license-MIT-brightgreen?style=flat)
 ![i18n: EFIGS + NL](https://img.shields.io/badge/i18n-EFIGS%20%2B%20NL-00A0FB?style=flat)
@@ -119,7 +119,7 @@ Bring your own key for **Gemini, OpenAI or Anthropic**, or leave the AI Gateway 
 
 ### Admin tools
 - **User management** — invite via email, disable/enable, change role, delete, per-user quota, "last login" column.
-- **Backup & Restore** — full DB export (JSON, all 35 entity types, topological FK ordering, IDENTITY-safe on SQL Server), one-click download, upload+restore with typed "RESTORE" confirmation. Self-lockout protection: aborts before wipe if the acting admin isn't in the incoming backup.
+- **Backup & Restore** — full DB export (streamed JSON, all entity types, topological FK ordering, IDENTITY-safe on SQL Server), one-click download, upload+restore with typed "RESTORE" confirmation. Self-lockout protection: aborts before wipe if the acting admin isn't in the incoming backup.
 - **Email gateway** — SMTP or Resend.
 - **AI gateway** — provider, model, temperature, status-page URL + product filter.
 - **Office gateway** — OnlyOffice URL.
@@ -156,7 +156,7 @@ Follows the [Tungsten Automation Brand Book](https://tungstenautomation.com/): p
 ```
                         ┌──────────────────────────┐
     Web · iOS · Public  │       NimShare API       │
-    link visitors       │  ASP.NET Core 8          │
+    link visitors       │  ASP.NET Core 10         │
    ────────────────────►│  MVC + Web API + Razor   │
                         └────────────┬─────────────┘
                                      │  1) Auth (cookie or JWT)
@@ -274,8 +274,9 @@ First deploy: make the container package public at <https://github.com/users/mni
 ```bash
 git clone https://github.com/mnimtz/nimshare.git
 cd nimshare
-~/.dotnet/dotnet restore   # SDK 8.0.423 required; check `dotnet --list-sdks`
-~/.dotnet/dotnet run --project src/NimShare.Api
+dotnet restore   # .NET 10 SDK required; check `dotnet --list-sdks`
+dotnet test tests/NimShare.Tests
+dotnet run --project src/NimShare.Api
 ```
 
 Open <http://localhost:5099>. Uploads use an Azurite local Blob emulator:

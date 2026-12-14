@@ -5,15 +5,17 @@
 | Bereich | Stand |
 |---|---|
 | Server live (nimshare.com) | **v1.12.22** |
-| Server auf Branch `merge/redesign-ios-v2` | **v1.12.24** (Sicherheits-Hotfix, noch nicht auf `main`, noch nicht live) |
+| Server auf Branch `merge/redesign-ios-v2` | **v1.12.25** auf .NET 10 (Sicherheits-Fixes, Codecheck abgearbeitet; nicht auf `main`, nicht live) |
 | iOS im App Store | **2.0.8 (Build 71)**, live seit 14.08.2026 |
-| Nächste iOS-Build-Nummer | **72** |
+| iOS auf Branch `merge/redesign-ios-v2` | **2.1.0 (Build 72)**, Simulator-Build grün, noch nicht hochgeladen |
+| Nächste iOS-Build-Nummer | **72** (bis zum Upload von 2.1.0) |
+| Tests | 34 automatische Tests (`tests/NimShare.Tests`), alle grün; Build ohne Warnungen |
 
 ## Wer arbeitet woran
 
 | Aufgabe | Branch | Build-Nummern | Stand |
 |---|---|---|---|
-| Übernahme als Produkt 3, Redesign-Branch zusammenführen, Codecheck | `merge/redesign-ios-v2` | keine | Merge fertig, Codecheck und lokaler Test durch (siehe [Codecheck-2026-12-14.md](Codecheck-2026-12-14.md)), v1.12.24 wartet auf Freigabe zum Deploy |
+| Übernahme als Produkt 3, Redesign-Branch zusammenführen, Codecheck, Modernisierung | `merge/redesign-ios-v2` | 72 (reserviert für iOS 2.1.0) | Codecheck abgearbeitet (Status je Punkt in [Codecheck-2026-12-14.md](Codecheck-2026-12-14.md)). Wartet auf Freigabe: Pull Request → `main` = Deploy. |
 
 ## Entscheidungen
 
@@ -22,15 +24,33 @@
 
 - **14.12.2026:** Codecheck: [Codecheck-2026-12-14.md](Codecheck-2026-12-14.md). Sicherheitslücke „fremde Subdomain-Links über API/iOS“ (Regression zu v1.12.21) gefunden und in v1.12.24 behoben. Neuinstallationen starteten nie (Migrationen in zwei Projekten) → Bootstrap für leere DB.
 
+- **14.12.2026:** Umstieg auf **.NET 10 LTS**, alle Pakete aktuell, keine bekannten Paket-Lücken mehr. PdfSharpCore durch PDFsharp 6 ersetzt (zog das verwundbare ImageSharp 1.0 mit).
+- **14.12.2026:** Migrationen zu **einer Basis-Migration `V212_Baseline`** in `NimShare.Core` gebündelt. Bestehende Datenbanken werden beim Start geprüft (Tabellen/Spalten gegen das Modell) und nur gestempelt, nicht neu angelegt. Der alte Reparaturcode in `Program.cs` bleibt, bis Produktion einmal mit der Basis-Migration gelaufen ist; danach in einem eigenen Schritt entfernen.
+- **14.12.2026:** Sitzungen werden widerrufen, wenn Passwort, Rolle oder Aktiv-Status sich ändern (Stempel im Cookie/JWT, 30 s Cache).
+- **14.12.2026:** Kontosperre nach **10 Fehlversuchen in 15 Minuten** (im Speicher, pro Instanz); Rate-Limit 20 Anmeldeversuche pro Minute und IP; Web-2FA nach 5 falschen Codes zurück zur Anmeldung.
+- **14.12.2026:** Key-Store-Schlüssel werden nur noch nach **bestätigter E-Mail** des Besuchers herausgegeben (Link mit E-Mail-Prüfung). Ohne Bestätigung antwortet der Server mit 428 und die Seite erklärt das.
+- **14.12.2026:** SQLite bleibt im **WAL-Modus** (nur `Cache=Shared` entfernt). Risiko: zwei Container gleichzeitig auf derselben DB in Azure Files während eines Deploys.
+- **14.12.2026:** Papierkorb wird nach **30 Tagen** automatisch geleert (`Trash__RetentionDays`, 0 = aus), abgebrochene Uploads nach 24 Stunden. Signatur-Dokumente werden nie endgültig gelöscht.
+- **14.12.2026:** iOS 2.1.0 (Build 72): Swift 6, Lokalisierung vollständig, zentrale Abmeldung bei abgelaufenem Token, Sperrbildschirm in eigenem Fenster, ungefährer Standort im Datenschutz-Manifest.
+
+## Vor dem Deploy (Aufgaben für Marcus)
+
+- **Azure App Settings:** `App__PublicBaseUrl=https://nimshare.com` setzen (sonst folgen Links in E-Mails dem Host-Header; der Server warnt beim Start).
+- **Deploy-Überlappung:** In der App Service prüfen, dass beim Image-Wechsel nicht zwei Container gleichzeitig auf die SQLite-DB schreiben (WAL auf Azure Files).
+- **Nach dem Deploy:** Log auf „V212_Baseline gestempelt“ und `/health` prüfen; meldet der Start fehlende Spalten, Startzustand im Admin-Bereich ansehen.
+- **App Store Connect vor iOS 2.1.0:** App-Datenschutz anpassen: „Ungefährer Standort“ (App-Funktion, nicht verknüpft, kein Tracking) hinzufügen, „Absturzdaten“ entfernen.
+
 ## Lokal testen
 
 - Azurite: `npx azurite --location <ordner>` (Docker ist auf diesem Mac nicht installiert).
-- Server: `ASPNETCORE_ENVIRONMENT=Development ConnectionStrings__Default="Data Source=<pfad>/nimshare.db" DataProtection__KeysPath=<pfad>/dp-keys ~/.dotnet/dotnet run --project src/NimShare.Api -c Release --no-launch-profile` (Port über `ASPNETCORE_URLS`). Leere DB → `/setup` legt den ersten Admin an.
+- Tests: `dotnet test tests/NimShare.Tests -c Release`.
+- Server: `ASPNETCORE_ENVIRONMENT=Development ConnectionStrings__Default="Data Source=<pfad>/nimshare.db" DataProtection__KeysPath=<pfad>/dp-keys dotnet run --project src/NimShare.Api -c Release --no-launch-profile` (Port über `ASPNETCORE_URLS`). Leere DB → `/setup` legt den ersten Admin an.
 - iOS-Simulator: Debug-Build akzeptiert `http://127.0.0.1:<port>` als Server. Texte lassen sich im Simulator nicht einfügen; Serveradresse notfalls direkt in `Library/Preferences/email.nimtz.nimshare.plist` des App-Containers setzen (`nimshare.serverURL`).
 
 ## Übergabe-Notizen
 
 - Seit dem Abzweig des Redesign-Branchs (05.08.2026) kamen auf `main` nur Server-Änderungen (v1.11.82 bis v1.12.22), `ios/` blieb dort unverändert.
-- [docs/ROADMAP.md](ROADMAP.md) steht noch auf v1.9.0 und muss nachgezogen werden.
+- [docs/ROADMAP.md](ROADMAP.md): Meilensteine stammen aus v1.9.0 und sind noch nicht neu bewertet (Hinweis oben in der Datei).
+- Docker ist lokal nicht installiert; das Image wird erst in CI gebaut (Job `docker` beim Pull Request, `container.yml` nach Tests).
 - Im alten Ordner `FileShare` liegt der lokale Branch `claude/apple-health-azure-concept-9c751a` (38 Commits, nie gepusht), wahrscheinlich ein anderes Projekt. Vor einem Aufräumen von `FileShare` klären.
 - Weitere Branches auf GitHub: `feat/ai-link-branding`, `feat/embedding-stats`, `fix/ki-reindex-crash`, `fix/reembed-stale-model`, `claude/*`; Status noch nicht geprüft.

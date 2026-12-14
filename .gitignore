@@ -64,3 +64,8 @@ ios/**/*.xcuserdatad/
 **/*\[conflicted\]*.cshtml
 **/*\[conflicted 2\]*.cshtml
 build/
+
+# Generierte Xcode-Projekte (XcodeGen) und iCloud-Kopien wie "Datei 2.ext"
+ios/*.xcodeproj/
+* 2.*
+* 2/

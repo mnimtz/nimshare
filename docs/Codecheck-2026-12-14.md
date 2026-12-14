@@ -4,6 +4,31 @@ Stand: Branch `merge/redesign-ios-v2` (Server v1.12.24, iOS 2.0.8 Build 71). Dre
 
 **Gesamturteil:** Die Grundsubstanz ist gut: Builds sauber, Zugriffsprüfungen an den meisten Stellen vorhanden, App ohne Store-Blocker, API kompatibel zur Live-App. Ernst sind: eine **in Produktion aktive Sicherheitslücke** (behoben in v1.12.24, noch nicht live), **.NET 8 ohne Support** samt 10 Paketen mit bekannten Lücken, ein Migrationsaufbau, der Neuinstallationen verhinderte, und **keine automatischen Tests**.
 
+## Stand der Abarbeitung (14.12.2026, Server v1.12.25, iOS 2.1.0 Build 72)
+
+Alles auf Branch `merge/redesign-ios-v2`, nicht gepusht. 34 automatische Tests grün, Build ohne Warnungen, keine Pakete mit bekannten Lücken, Server lokal gegen eine Kopie der Test-DB geprüft, iOS-Simulator-Build grün.
+
+| # | Status |
+|---|---|
+| S1 | Behoben: unsichere Link-Schemata werden entfernt, CSP-Header |
+| S2 | Behoben: Schlüssel nur nach bestätigter E-Mail (sonst 428) |
+| S3 | Behoben: Sitzungs-Stempel in Cookie und JWT |
+| S4 | Behoben: Kontosperre, Rate-Limit, 2FA-Versuchszähler |
+| S5–S9 | Behoben |
+| S10 | Behoben (Rate-Limit KI, Sperrstatus nur mit Leserecht, sichere ZIP-Namen, Feedback-Prüfung, Startwarnung ohne `PublicBaseUrl`, 403 statt 302) |
+| Z1 | Behoben: .NET 10, Pakete aktuell, `NoWarn` entfernt |
+| Z2 | Behoben: Basis-Migration `V212_Baseline`, Brücke für bestehende DBs. Alter Reparaturcode bleibt bis nach dem ersten Produktivlauf |
+| Z3 | Behoben: ImageMagick-Grenzen global, Vorschaubilder über 80 MB übersprungen |
+| Z4 | Behoben: Testprojekt, CI muss grün sein, Image-Build wartet auf Tests |
+| Z5 | Teilweise: `Cache=Shared` entfernt; Deploy-Überlappung in Azure prüfen (Arbeitsbuch) |
+| Z6, Z7 | Behoben: Backup und ZIP werden gestreamt |
+| Z8 | Behoben: gemeinsamer Lösch-Dienst (auch Versionen, Links), Papierkorb-Frist 30 Tage |
+| Z9 | Behoben: offene KI-Aufträge der letzten 7 Tage werden nach Neustart nachgeholt |
+| Z10 | Behoben bis auf `Program.cs`-Größe (wird mit dem Reparaturcode kleiner). Dabei gefunden: Passwort-ändern-Seite war ohne Anmeldung erreichbar |
+| A1–A5, A7, A8 | Behoben in iOS 2.1.0 |
+| A6 | Teilweise: Datumsformate statisch; Dekodierung nicht verlagert |
+| A9 | Teilweise: Manifest, Temp-Dateien, Region, README erledigt; kein Test-Target, `NimShareAPI.swift` weiter groß |
+
 ## Lokaler Test
 
 | Ablauf | Ergebnis |

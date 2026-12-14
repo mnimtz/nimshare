@@ -1,6 +1,6 @@
 # NimShare · Regeln für jede Claude-Sitzung
 
-NimShare ist **Produkt Nr. 3** (nach Nashira und Foliolux): selbst gehostetes Filesharing auf Azure (ASP.NET Core 8) plus native iOS-App im App Store. Gespräche, Doku und Commits auf Deutsch.
+NimShare ist **Produkt Nr. 3** (nach Nashira und Foliolux): selbst gehostetes Filesharing auf Azure (ASP.NET Core 10) plus native iOS-App im App Store. Gespräche, Doku und Commits auf Deutsch.
 
 1. **Zuerst lesen:** [docs/Arbeitsbuch.md](docs/Arbeitsbuch.md) (aktueller Stand, Store-Versionen, Build-Nummern, Entscheidungen). Kennungen für Apple, Azure, GitHub und Domains: [docs/Zugaenge.md](docs/Zugaenge.md). Keine Geheimnisse (Passwörter, Tokens, `.p8`, Schlüssel, Connection-Strings) ins Projekt schreiben.
 2. **Nach jedem Schritt nachtragen:** Stand und Entscheidungen (mit Datum) im Arbeitsbuch aktualisieren, im selben Commit wie die Änderung.
@@ -26,7 +26,9 @@ NimShare ist **Produkt Nr. 3** (nach Nashira und Foliolux): selbst gehostetes Fi
 
 ## Arbeitsweise
 
-- **Server bauen:** `~/.dotnet/dotnet build NimShare.sln -c Release` (das systemweite `dotnet` ist .NET 10; `global.json` verlangt 8.0.x, das liegt unter `~/.dotnet`).
+- **Server bauen:** `dotnet build NimShare.sln -c Release` (systemweites .NET 10 SDK, `global.json` verlangt 10.0.x). Der Build muss ohne Warnungen bleiben.
+- **Tests:** `dotnet test tests/NimShare.Tests -c Release` (xUnit, je Test eine frische SQLite-DB, Blob-Speicher im Arbeitsspeicher). Läuft in CI vor jedem Image-Build; ein roter Test stoppt den Deploy. Sicherheitsrelevante Änderungen bekommen einen Test.
+- **Migrationen:** nur in `src/NimShare.Core/Migrations` (Basis `V212_Baseline`). Neue Migration: `dotnet ef migrations add V2xx_Name --project src/NimShare.Core --startup-project src/NimShare.Api`.
 - **Server lokal starten:** Launch-Konfiguration `nimshare-local` in `.claude/launch.json` (Port 5133), Details in [docs/DEV_SETUP.md](docs/DEV_SETUP.md).
 - **iOS:** XcodeGen. Nach Änderungen an Dateien oder `ios/project.yml`: `cd ios && xcodegen generate`; `NimShare.xcodeproj` ist generiert und nicht im Git, nie von Hand bearbeiten. Team `KQGPPH4S33` ist in `project.yml` fest eingetragen.
 - Der Projektordner liegt in iCloud Drive (Dokumente): Kopien wie `Info 2.plist` nie committen und vor `xcodegen generate` entfernen.

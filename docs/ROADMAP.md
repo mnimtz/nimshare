@@ -1,6 +1,8 @@
 # NimShare Roadmap
 
-Stand: v1.9.0 · Signaturen (inkl. Reassign + Zertifikate) + Azure-SQL-Wizard + Ordner-Baum/-Icons + Live-AI-Modelle.
+> **Stand 14.12.2026:** Server v1.12.25 (.NET 10), iOS 2.1.0. Aktueller Stand und offene Punkte stehen im [Arbeitsbuch](Arbeitsbuch.md) und im [Codecheck](Codecheck-2026-12-14.md). Die Meilensteine unten stammen aus v1.9.0 und sind noch nicht neu bewertet; einiges davon (z. B. iOS-Parität bei Versionen, Sperren, Bulk-ZIP) ist inzwischen umgesetzt.
+
+Ursprünglicher Stand: v1.9.0 · Signaturen (inkl. Reassign + Zertifikate) + Azure-SQL-Wizard + Ordner-Baum/-Icons + Live-AI-Modelle.
 
 ## Erledigt seit v1.6.0
 

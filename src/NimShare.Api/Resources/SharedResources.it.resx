@@ -1459,7 +1459,7 @@ Grazie per usare NimShare.</value></data>
   <data name="privacy.ai.body" xml:space="preserve"><value>Alcune funzionalità IA — ricerca semantica, chat con i tuoi file, riepiloghi automatici, tag intelligenti, rilevamento del rischio dei contenuti e messaggi generati dall'IA — inviano parti del contenuto dei tuoi file, o in alcuni casi l'indirizzo email di un destinatario, a un provider IA esterno configurato dal tuo amministratore (OpenAI, Anthropic, Google Gemini o Azure OpenAI). Questo avviene solo per la richiesta specifica che effettui e non viene mai utilizzato per addestrare i modelli del provider.</value></data>
   <data name="privacy.ai.consent" xml:space="preserve"><value>Queste funzionalità sono rigorosamente opt-in: non viene inviato nulla a un provider IA finché non fornisci il tuo consenso esplicito nell'app o nella dashboard web. Puoi revocare il tuo consenso in qualsiasi momento nelle impostazioni del tuo account, disattivando immediatamente tutte le funzionalità IA per il tuo account.</value></data>
   <data name="privacy.retention.title" xml:space="preserve"><value>Conservazione</value></data>
-  <data name="privacy.retention.body" xml:space="preserve"><value>I file restano fino a quando non li elimini manualmente o elimini il tuo account. Gli audit delle firme vengono conservati per 10 anni per motivi probatori. I log di accesso ai link pubblici vengono anonimizzati dopo 12 mesi.</value></data>
+  <data name="privacy.retention.body" xml:space="preserve"><value>I file restano fino a quando non li elimini manualmente o elimini il tuo account. Gli audit delle firme vengono conservati per 10 anni per motivi probatori. I log di accesso ai link pubblici vengono anonimizzati dopo 12 mesi. I file eliminati restano nel cestino per 30 giorni e vengono poi rimossi definitivamente, comprese le versioni precedenti. I caricamenti avviati ma mai completati vengono rimossi dopo 24 ore.</value></data>
   <data name="privacy.rights.title" xml:space="preserve"><value>I tuoi diritti</value></data>
   <data name="privacy.rights.body" xml:space="preserve"><value>Hai i seguenti diritti:</value></data>
   <data name="privacy.rights.access" xml:space="preserve"><value>Accesso ai dati trattati (art. 15)</value></data>
@@ -1850,4 +1850,8 @@ Grazie per usare NimShare.</value></data>
   <data name="share.card.folder" xml:space="preserve"><value>Opzioni cartella</value></data>
   <data name="share.restrict.patch_failed" xml:space="preserve"><value>La restrizione dei destinatari non è stata applicata — il link è stato creato SENZA restrizioni.</value></data>
   <data name="share.branding.error" xml:space="preserve"><value>Impossibile creare un'anteprima per questo dominio.</value></data>
+  <data name="privacy.data.location" xml:space="preserve"><value>Posizione (app, facoltativa)</value></data>
+  <data name="privacy.data.location_desc" xml:space="preserve"><value>Per il meteo nel saluto, l'app iOS invia la tua posizione approssimativa (precisione di circa un chilometro) con la richiesta, se lo consenti. Senza autorizzazione viene ricavata una posizione approssimativa dall'indirizzo IP. La posizione non viene memorizzata.</value></data>
+  <data name="privacy.thirdparty.weather" xml:space="preserve"><value>Servizio meteo</value></data>
+  <data name="privacy.thirdparty.weather_desc" xml:space="preserve"><value>Per il meteo del saluto, il server invia solo le coordinate (nessun nome, email o indirizzo IP) a Open-Meteo (open-meteo.com).</value></data>
 </root>
