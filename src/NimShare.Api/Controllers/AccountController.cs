@@ -172,15 +172,17 @@ public class AccountController : Controller
 
     // ── Change password (self) ─────────────────────────────────────────────
 
-    [Authorize(Policy = "WebUser")]
+    // v1.12.25: Das [AllowAnonymous] der Klasse hob das [Authorize] hier auf
+    // (ASP0026) — die Seiten waren ohne Anmeldung erreichbar. Jetzt explizit.
     [HttpGet("/account/password")]
-    public IActionResult ChangePassword() => View(new ChangePasswordViewModel());
+    public IActionResult ChangePassword()
+        => User.Identity?.IsAuthenticated == true ? View(new ChangePasswordViewModel()) : Challenge();
 
-    [Authorize(Policy = "WebUser")]
     [HttpPost("/account/password")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ChangePassword(ChangePasswordViewModel vm, [FromServices] NimShare.Core.Data.NimShareDbContext db, [FromServices] IPasswordHasher hasher, [FromServices] ICurrentUserService currentUser, CancellationToken ct)
     {
+        if (User.Identity?.IsAuthenticated != true) return Challenge();
         if (!ModelState.IsValid) return View(vm);
         if (vm.NewPassword != vm.NewPasswordConfirm)
         {

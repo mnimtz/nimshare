@@ -187,15 +187,14 @@ MagickLimits.Apply();
 if (!builder.Environment.IsDevelopment() && string.IsNullOrWhiteSpace(builder.Configuration[PublicUrlExtensions.ConfigKey]))
     Console.WriteLine("[STARTUP][WARN] App:PublicBaseUrl ist nicht gesetzt — Links in E-Mails folgen dem Host-Header. Bitte App__PublicBaseUrl setzen.");
 {
-    // A separate helper to build the scheme without pulling the whole service
-    // provider up here — the JwtTokenService is a singleton so it's safe to
-    // resolve once.
-    using var sp = builder.Services.BuildServiceProvider();
-    var jwt = sp.GetRequiredService<IJwtTokenService>();
+    // v1.12.25: Validierungsparameter über das Options-System aus dem
+    // registrierten Singleton holen. Vorher baute ein zweiter
+    // BuildServiceProvider() eine Kopie ALLER Singletons (ASP0000).
+    builder.Services.AddOptions<Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerOptions>(JwtTokenService.SchemeName)
+        .Configure<IJwtTokenService>((o, jwt) => o.TokenValidationParameters = jwt.ValidationParameters);
     builder.Services.AddAuthentication()
         .AddJwtBearer(JwtTokenService.SchemeName, o =>
         {
-            o.TokenValidationParameters = jwt.ValidationParameters;
             o.SaveToken = true;
             // v1.12.25 (SECURITY): deaktivierte Benutzer / geänderte Passwörter
             // und Rollen machen bestehende App-Tokens ungültig.
@@ -263,7 +262,7 @@ builder.Services.AddAntiforgery(o => o.HeaderName = "X-XSRF-TOKEN");
             "..", "..", "data", "dp-keys");
     }
     // Normalize
-    keysPath = Path.GetFullPath(keysPath);
+    keysPath = Path.GetFullPath(keysPath!);
     bool persistent = false;
     try
     {
@@ -478,6 +477,8 @@ builder.Services.AddHostedService<ExpiredLinkCleanupService>();
 builder.Services.AddScoped<IFilePurgeService, FilePurgeService>();
 builder.Services.AddSingleton<TrashRetentionService>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<TrashRetentionService>());
+// v1.12.25 (Z9): offene KI-Aufträge nach Neustart nachholen.
+builder.Services.AddHostedService<AiCatchUpService>();
 
 // Session cookie backs the 2FA setup + login-challenge stashes.
 builder.Services.AddDistributedMemoryCache();
@@ -895,7 +896,7 @@ var fwd = new ForwardedHeadersOptions
     // spoofed X-Forwarded-For entries.
     ForwardLimit = 1,
 };
-fwd.KnownNetworks.Clear();
+fwd.KnownIPNetworks.Clear();
 fwd.KnownProxies.Clear();
 // v1.11.81: Ohne bekannte Proxys akzeptiert ASP.NET X-Forwarded-* von JEDEM Aufrufer — damit
 // lässt sich die Client-IP fälschen. Das untergräbt sowohl die IP-basierte Rate-Limit-Partition
@@ -911,9 +912,9 @@ foreach (var n in (builder.Configuration["ForwardedHeaders:KnownNetworks"] ?? ""
 {
     var parts = n.Split('/', 2);
     if (parts.Length == 2 && System.Net.IPAddress.TryParse(parts[0], out var netIp) && int.TryParse(parts[1], out var prefix))
-        fwd.KnownNetworks.Add(new Microsoft.AspNetCore.HttpOverrides.IPNetwork(netIp, prefix));
+        fwd.KnownIPNetworks.Add(new System.Net.IPNetwork(netIp, prefix));
 }
-if (!app.Environment.IsDevelopment() && fwd.KnownProxies.Count == 0 && fwd.KnownNetworks.Count == 0)
+if (!app.Environment.IsDevelopment() && fwd.KnownProxies.Count == 0 && fwd.KnownIPNetworks.Count == 0)
     app.Logger.LogWarning("[STARTUP] ForwardedHeaders: no KnownProxies/KnownNetworks configured — X-Forwarded-For is trusted from any client and the source IP can be spoofed (affects rate-limit partitioning and forensic audit IPs). Set ForwardedHeaders__KnownProxies / ForwardedHeaders__KnownNetworks to the front-door ranges.");
 app.UseForwardedHeaders(fwd);
 

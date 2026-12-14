@@ -51,7 +51,6 @@
     <!-- Azure SDKs -->
     <PackageReference Include="Azure.Storage.Blobs" Version="12.30.2" />
     <PackageReference Include="Azure.Identity" Version="1.21.0" />
-    <PackageReference Include="Microsoft.AspNetCore.DataProtection.Extensions" Version="10.0.16" />
 
     <!-- Auth -->
     <PackageReference Include="Microsoft.Identity.Web" Version="4.19.0" />

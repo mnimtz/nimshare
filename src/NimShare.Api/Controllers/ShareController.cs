@@ -258,7 +258,7 @@ public class ShareController : Controller
                 var relPath = link.IncludeSubfolders && f.FolderId is Guid ffid
                     ? (subtree.GetValueOrDefault(ffid, "") is { Length: > 0 } rp ? rp : null)
                     : null;
-                landingFiles.Add(new FolderLandingFile(f.Id, f.Name, f.SizeBytes, f.ContentType, t400, t1600, thumbFailed, relPath));
+                landingFiles.Add(new FolderLandingFile(f.Id, f.Name, f.SizeBytes, f.ContentType ?? "application/octet-stream", t400, t1600, thumbFailed, relPath));
             }
             _ = zipCache.WarmupAsync(link.Id, CancellationToken.None);
             var isProtectedFolder = link.PasswordHash is not null;
@@ -628,7 +628,7 @@ public class ShareController : Controller
             // leer bleibt bis der Worker fertig ist.
             if (ct2 is "image/heic" or "image/heif") return NotFound();
         }
-        var sas = _blobs.CreateInlineSas(link.File.BlobPath, link.File.ContentType);
+        var sas = _blobs.CreateInlineSas(link.File.BlobPath, link.File.ContentType ?? "application/octet-stream");
         return Redirect(sas.ToString());
     }
 

@@ -78,11 +78,6 @@
             $"</svg>";
         return new Microsoft.AspNetCore.Html.HtmlString(svg);
     }
-    string SegPath(int upTo)
-    {
-        var parts = ancestry.Skip(1).Take(upTo).Select(a => Uri.EscapeDataString(a.Name));
-        return string.Join('/', parts);
-    }
     // Folder-URLs go through /browse/folder/{id} so names with trailing dots
     // ("Business - Production.") or unusual chars don't trip IIS's
     // request-filtering (which blocks trailing "." segments before ASP.NET

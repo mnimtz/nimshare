@@ -144,7 +144,7 @@ public class EmailGatewayService : IEmailGatewayService
             msg.Body = builder.ToMessageBody();
         }
         using var smtp = new SmtpClient();
-        await smtp.ConnectAsync(s.SmtpHost, s.SmtpPort,
+        await smtp.ConnectAsync(s.SmtpHost ?? throw new InvalidOperationException("SMTP host not configured."), s.SmtpPort,
             s.SmtpUseStartTls ? MailKit.Security.SecureSocketOptions.StartTls : MailKit.Security.SecureSocketOptions.SslOnConnect, ct);
         if (!string.IsNullOrEmpty(s.SmtpUsername) && !string.IsNullOrEmpty(s.SmtpPasswordEncrypted))
             await smtp.AuthenticateAsync(s.SmtpUsername, _protector.Unprotect(s.SmtpPasswordEncrypted), ct);

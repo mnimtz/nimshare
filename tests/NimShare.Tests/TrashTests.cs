@@ -59,3 +59,24 @@ public class TrashTests
         Assert.True(f.Blobs.Blobs.ContainsKey(fresh.BlobPath));
     }
 }
+
+public class AbandonedUploadTests
+{
+    [Fact]
+    public async Task Abgebrochene_Uploads_werden_nach_einem_Tag_entfernt()
+    {
+        using var f = new NimShareFactory();
+        var u = await f.CreateUserAsync("pending@nimshare.test");
+        var old = await f.CreateFileAsync(u.Id, "alt.bin");
+        var fresh = await f.CreateFileAsync(u.Id, "neu.bin");
+        await f.WithDbAsync(async db =>
+        {
+            foreach (var row in await db.Files.ToListAsync()) row.Status = StorageFileStatus.Pending;
+            (await db.Files.SingleAsync(x => x.Id == old.Id)).CreatedAt = DateTimeOffset.UtcNow.AddDays(-2);
+            return await db.SaveChangesAsync();
+        });
+        var n = await f.Services.GetRequiredService<TrashRetentionService>().PurgeAbandonedUploadsAsync(CancellationToken.None);
+        Assert.Equal(1, n);
+        Assert.Equal(new[] { fresh.Id }, await f.WithDbAsync(db => db.Files.Select(x => x.Id).ToListAsync()));
+    }
+}

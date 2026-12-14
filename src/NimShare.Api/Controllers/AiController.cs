@@ -348,7 +348,7 @@ public class AiController : ControllerBase
 
         // Only serve summaries for files behind a currently-valid share link.
         var link = await _db.ShareLinks
-            .Include(l => l.File).ThenInclude(f => f.Owner)
+            .Include(l => l.File).ThenInclude(f => f!.Owner)
             .SingleOrDefaultAsync(l => l.Slug == req.Slug && l.FileId != null, ct);
         if (link is null || link.File is null) return NotFound();
         // v1.10.148: dieselben Access-Gates wie im Download-Pfad
@@ -455,7 +455,7 @@ public class AiController : ControllerBase
         }
         else
         {
-            var text = await _ai.ExtractTextAsync(file.BlobPath, file.ContentType, _blobs, ct);
+            var text = await _ai.ExtractTextAsync(file.BlobPath, file.ContentType ?? "application/octet-stream", _blobs, ct);
             if (string.IsNullOrWhiteSpace(text))
                 return Problem(statusCode: 415, title: "Cannot summarise this file type",
                     detail: "Text extraction is currently available for text and PDF files.");

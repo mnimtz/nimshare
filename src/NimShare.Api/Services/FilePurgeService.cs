@@ -105,11 +105,34 @@ public sealed class TrashRetentionService : BackgroundService
         try { await Task.Delay(TimeSpan.FromMinutes(10), stoppingToken); } catch { return; }
         while (!stoppingToken.IsCancellationRequested)
         {
-            try { await RunOnceAsync(stoppingToken); }
+            try { await RunOnceAsync(stoppingToken); await PurgeAbandonedUploadsAsync(stoppingToken); }
             catch (OperationCanceledException) { return; }
             catch (Exception ex) { _log.LogWarning(ex, "Papierkorb-Aufräumen fehlgeschlagen"); }
             try { await Task.Delay(TimeSpan.FromHours(6), stoppingToken); } catch { return; }
         }
+    }
+
+    /// <summary>
+    /// v1.12.25 (Z10): abgebrochene Uploads (Init ohne Complete) blieben für
+    /// immer als "Pending"-Einträge stehen und zählten teils in die Quota.
+    /// Nach 24 Stunden werden sie samt eventuell hochgeladener Bytes entfernt.
+    /// </summary>
+    public async Task<int> PurgeAbandonedUploadsAsync(CancellationToken ct)
+    {
+        using var scope = _scopes.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<NimShareDbContext>();
+        var cutoff = DateTimeOffset.UtcNow.AddHours(-24);
+        var pending = await db.Files
+            .Where(f => f.Status == StorageFileStatus.Pending)
+            .Select(f => new { f.Id, f.CreatedAt })
+            .ToListAsync(ct);
+        var due = pending.Where(p => p.CreatedAt < cutoff).Select(p => p.Id).ToList();
+        if (due.Count == 0) return 0;
+        var purged = 0;
+        foreach (var batch in due.Chunk(100))
+            purged += await scope.ServiceProvider.GetRequiredService<IFilePurgeService>().PurgeAsync(batch, ct);
+        _log.LogInformation("Abgebrochene Uploads: {Count} Eintrag/Einträge entfernt", purged);
+        return purged;
     }
 
     public async Task<int> RunOnceAsync(CancellationToken ct)
