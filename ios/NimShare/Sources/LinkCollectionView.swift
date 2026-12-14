@@ -176,11 +176,11 @@ struct LinkCollectionEditSheet: View {
                     }
                 }
                 Section("Name") {
-                    TextField("Tungsten Software Center", text: $title)
+                    TextField("Intranet", text: $title)
                         .textInputAutocapitalization(.words)
                 }
                 Section("Link (URL)") {
-                    TextField("https://delivery.tungstenautomation.com/", text: $url)
+                    TextField("https://intranet.example.com/", text: $url)
                         .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
                 }
                 Section("Beschreibung (optional)") {

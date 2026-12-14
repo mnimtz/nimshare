@@ -11,7 +11,7 @@ namespace NimShare.Api.Services;
 /// This is a single-tenant setting for now — a per-user TZ preference would
 /// require plumbing IUserContext into every timestamp render, which we can
 /// do later if Marcus needs multi-region users. Today the app is used from
-/// one company (Tungsten Automation), one timezone (Europe/Berlin).
+/// one team, one timezone (Europe/Berlin).
 /// </summary>
 public interface ITimeService
 {

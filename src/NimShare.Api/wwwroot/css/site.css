@@ -164,7 +164,7 @@ h4 { font-size: 1rem;    font-weight: 500; }
     border-top: 1px solid rgba(255,255,255,.06);
 }
 
-/* Diagonal accent bar bottom-right of sidebar (Tungsten graphic element) */
+/* Diagonal accent bar bottom-right of sidebar (altes Grafikelement, ausgeblendet) */
 .sidebar::after {
     content: '';
     position: absolute;
@@ -294,7 +294,7 @@ input:focus, select:focus, textarea:focus {
     overflow: hidden;
 }
 .landing-card::before {
-    /* diagonal accent bar top-right, Tungsten graphic element */
+    /* diagonal accent bar top-right, altes Grafikelement */
     content: ''; position: absolute; right: -40px; top: -40px;
     width: 200px; height: 200px;
     background: linear-gradient(135deg, var(--tw-sky) 0%, var(--tw-accent) 100%);
@@ -2440,7 +2440,7 @@ body.nav-open { position: relative; }
 
 /* ────────────────────────────────────────────────────────────────────
    Richtung B · Kettenglied — Ergänzungen (14.12.2026)
-   Ersetzt die Tungsten-Grafikelemente (schräge Balken, Grün-Verläufe)
+   Ersetzt die alten Grafikelemente (schräge Balken, Grün-Verläufe)
    durch ruhige Flächen in Nacht, Akzent und Eis.
    ──────────────────────────────────────────────────────────────────── */
 h1, h2 { letter-spacing: -0.02em; }

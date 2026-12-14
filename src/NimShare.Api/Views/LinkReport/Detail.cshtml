@@ -23,7 +23,7 @@
     var isActive = !Model.IsRevoked && (Model.ExpiresAt is null || Model.ExpiresAt > DateTimeOffset.UtcNow);
     // v1.11.41 — Marcus's Report: Zugriffszeiten in der Tabelle standen 2h
     // "falsch" da — e.At ist UTC (ShareLinkAccess.At), wurde aber ohne
-    // Zeitzonen-Konversion direkt gerendert. Instanz ist auf Tungsten/DE
+    // Zeitzonen-Konversion direkt gerendert. Instanz ist auf DE
     // ausgerichtet (Datumsformat "dd.MM." ist bereits deutsch), also fix auf
     // Europe/Berlin statt Browser-/Viewer-Zeitzone — konsistent einfacher
     // als ein Server-Side-Rendering-Problem client-seitig zu lösen.

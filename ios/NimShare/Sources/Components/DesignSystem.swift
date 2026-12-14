@@ -3,7 +3,7 @@ import SwiftUI
 // MARK: - Redesign Design System (v2, pilot: Home only)
 //
 // Additive to the existing `Theme` enum (Theme.swift) — nothing already in
-// use elsewhere (Theme.tungstenBlue, .tungstenDark, .cardBackground,
+// use elsewhere (Theme.brandBlue, .brandNavy, .cardBackground,
 // .warnRed, .aiBlueTintBg, Color.hashTint) is touched, so every other
 // screen keeps its exact current look. These new tokens are what the
 // redesigned screens (starting with Home) build on. Reuses the existing

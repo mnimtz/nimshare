@@ -334,7 +334,6 @@
   <data name="landing.download.button"><value>Download</value></data>
   <data name="landing.powered_by"><value>Powered by</value></data>
   <data name="landing.ios_app" xml:space="preserve"><value>Also available on iOS</value></data>
-  <data name="landing.brand_note"><value>Brand-styled with Tungsten Automation guidelines.</value></data>
 
   <data name="share.password.error"><value>Wrong password. Try again.</value></data>
   <data name="share.expired.title"><value>This link has expired</value></data>

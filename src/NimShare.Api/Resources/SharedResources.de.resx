@@ -334,7 +334,6 @@
   <data name="landing.download.button"><value>Herunterladen</value></data>
   <data name="landing.powered_by"><value>Bereitgestellt mit</value></data>
   <data name="landing.ios_app" xml:space="preserve"><value>Auch für iOS erhältlich</value></data>
-  <data name="landing.brand_note"><value>Im Design der Tungsten Automation Brand Guidelines.</value></data>
 
   <data name="share.password.error"><value>Falsches Passwort. Bitte erneut versuchen.</value></data>
   <data name="share.expired.title"><value>Dieser Link ist abgelaufen</value></data>

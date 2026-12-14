@@ -32,7 +32,7 @@ public class AiGatewaySettings
 
     /// <summary>
     /// v1.10.117 — optionale URL einer öffentlichen Status-Seite (z. B.
-    /// https://status.tungstencloud.com/europe). Ist sie gesetzt, holt die
+    /// https://status.example.com). Ist sie gesetzt, holt die
     /// KI-Startseiten-Begrüssung den aktuellen Cloud-Status und baut ihn
     /// locker mit ein („übrigens, alle Dienste laufen rund"). Nur http/https.
     /// </summary>
@@ -40,7 +40,7 @@ public class AiGatewaySettings
 
     /// <summary>
     /// v1.10.118 — kommagetrennte Liste der Produkte/Dienste, die aus der
-    /// Status-Seite in die Begrüssung einfliessen sollen (z. B. „Printix,
+    /// Status-Seite in die Begrüssung einfliessen sollen (z. B. „Produkt A,
     /// PowerPDF Cloud Editor"). Leer = alle. Die KI matcht die Namen locker
     /// gegen den Seitentext, exakte Schreibweise ist nicht nötig.
     /// </summary>

@@ -233,7 +233,6 @@
   <data name="landing.download.button"><value>Downloaden</value></data>
   <data name="landing.powered_by"><value>Mogelijk gemaakt door</value></data>
   <data name="landing.ios_app" xml:space="preserve"><value>Ook beschikbaar voor iOS</value></data>
-  <data name="landing.brand_note"><value>Gestyled volgens de Tungsten Automation-richtlijnen.</value></data>
 
   <data name="share.password.error"><value>Onjuist wachtwoord. Probeer opnieuw.</value></data>
   <data name="share.expired.title"><value>Deze link is verlopen</value></data>

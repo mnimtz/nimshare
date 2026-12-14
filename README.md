@@ -7,7 +7,6 @@ Built on **ASP.NET Core 10 + Azure App Service + Azure Blob Storage**. Deploy in
 [![Deploy to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fmnimtz%2Fnimshare%2Fmain%2Finfra%2Fazuredeploy.json)
 [![Visualize](https://raw.githubusercontent.com/Azure/azure-quickstart-templates/master/1-CONTRIBUTION-GUIDE/images/visualizebutton.svg)](http://armviz.io/#/?load=https%3A%2F%2Fraw.githubusercontent.com%2Fmnimtz%2Fnimshare%2Fmain%2Finfra%2Fazuredeploy.json)
 
-![Tungsten Automation](https://img.shields.io/badge/brand-Tungsten%20Automation-002854?style=flat)
 ![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?style=flat)
 ![iOS 17+](https://img.shields.io/badge/iOS-17%2B-000000?style=flat&logo=apple)
 ![License: MIT](https://img.shields.io/badge/license-MIT-brightgreen?style=flat)
@@ -146,8 +145,8 @@ Bring your own key for **Gemini, OpenAI or Anthropic**, or leave the AI Gateway 
 ### Localisation — **EFIGS + NL** by default
 Every user-facing string ships in **English, French, Italian, German, Spanish, and Dutch** from day one. Public share landings respect the visitor's `Accept-Language`; the app's own UI has a language switcher that persists per user. AI-generated content (summaries, chat responses, greetings) is produced in the caller's language via ISO code.
 
-### Tungsten-branded UI
-Follows the [Tungsten Automation Brand Book](https://tungstenautomation.com/): primary navy `#002854`, accent blue `#00A0FB`, yellow CTAs `#FFC600`, Red Hat Display, blue-domain gradient sidebar. Consistent look-and-feel with sibling internal projects like [printix-tonerwatch](https://github.com/mnimtz/printix-tonerwatch).
+### Own design: “Kettenglied”
+NimShare has its own visual identity: two interlocking chain links as logo, accent blue `#1f5fd6`, night navy `#0b2552`, ice `#7fc0ff`, paper `#f5f7fb`, system fonts (no external font requests), line icons instead of emoji. Design files live in [`docs/design/richtung-b/`](docs/design/richtung-b/).
 
 ---
 
@@ -313,7 +312,7 @@ src/
   NimShare.Api/                 # ASP.NET Core app (MVC + Web API + Razor)
     Controllers/                # /api/v1/*, /settings/*, share/upload landings
     Services/                   # AiProvider, BlobStorage, FileAccess, Backup, …
-    Views/                      # Razor MVC UI (Tungsten-branded)
+    Views/                      # Razor MVC UI
     Resources/                  # 6 .resx files (en/de/fr/it/es/nl)
     wwwroot/                    # site.css, JS, static assets
 ios/
@@ -330,4 +329,3 @@ VERSION                         # single source of truth for the app footer
 
 MIT — see [`LICENSE`](LICENSE).
 
-**Trademark note:** *Tungsten Automation*, the Tungsten logo, and product names referenced in the design system are property of Tungsten Automation Corporation. This project uses their brand tokens for internal look-and-feel consistency only.

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// v1.10.59: Neu-Design nach Marcus's Vorgabe. Statt "weißer Kasten mit
-/// einer Zeile" jetzt eine gestaltete Willkommens-Seite mit Tungsten-Logo,
+/// einer Zeile" jetzt eine gestaltete Willkommens-Seite mit Logo,
 /// klarem Titel, gestylten Eingabefeldern, Keychain-AutoFill für E-Mail +
 /// Passwort und "Server ändern" als kleiner Link ganz unten.
 struct LoginView: View {
@@ -18,9 +18,9 @@ struct LoginView: View {
     enum Field { case email, password }
 
     var body: some View {
-        // v1.10.69: kräftiger Tungsten-Branded Header. Marcus's Feedback:
+        // v1.10.69: kräftiger Marken-Header. Marcus's Feedback:
         // "startseite eher immer noch weiß". Jetzt: oberes Drittel in
-        // Tungsten-Blau als Gradient (dunkel→hell), Logo+Titel weiß auf
+        // Markenblau als Gradient (dunkel→hell), Logo+Titel weiß auf
         // blau (Cloud-Icon fällt vor blauem Hintergrund weg — daher
         // System-Icon in weißem Kreis als Fallback + Text drüber), weißer
         // Content-Bereich mit Login-Card darunter fließt in einer
@@ -124,7 +124,7 @@ struct LoginView: View {
                             .foregroundStyle(Theme.cyan)
                             .frame(maxWidth: .infinity, alignment: .center)
 
-                        // Login-Button — Tungsten-Blau, prominent
+                        // Login-Button — Markenblau, prominent
                         Button {
                             Task { await doLogin() }
                         } label: {
@@ -217,7 +217,7 @@ struct LoginView: View {
     }
 
     /// Reusable field-container — Icon links, TextField oder SecureField rechts,
-    /// abgerundeter Rahmen, Fokus-Highlight in Tungsten-Blau.
+    /// abgerundeter Rahmen, Fokus-Highlight in Markenblau.
     @ViewBuilder
     private func fieldBox<Content: View>(icon: String, @ViewBuilder content: () -> Content) -> some View {
         HStack(spacing: 12) {
