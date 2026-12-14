@@ -31,7 +31,7 @@
 }
 <div class="page-header">
     <div>
-        <h1>📊 @T["reporting.title"]</h1>
+        <h1>@T["reporting.title"]</h1>
         <p class="lede">@T["reporting.lede"]</p>
     </div>
 </div>
@@ -145,7 +145,7 @@
 
 <!-- ─────────── Top-Links ─────────── -->
 <div class="card" style="margin-bottom:16px">
-    <h2 class="card-title">🏆 @T["reporting.card.top_links"]</h2>
+    <h2 class="card-title">@T["reporting.card.top_links"]</h2>
     @if (!Model.TopLinks.Any())
     {
         <p class="muted">@T["reporting.empty.top_links"]</p>
@@ -185,7 +185,7 @@
 <!-- ─────────── Geo-Verteilung ─────────── -->
 <div class="row" style="gap:16px;align-items:flex-start;flex-wrap:wrap">
     <div class="card" style="flex:1;min-width:260px">
-        <h2 class="card-title">🌍 @T["report.card.countries"]</h2>
+        <h2 class="card-title">@T["report.card.countries"]</h2>
         @if (!Model.Countries.Any())
         {
             <p class="muted">@T["report.empty.countries"]</p>
@@ -210,7 +210,7 @@
         }
     </div>
     <div class="card" style="flex:1;min-width:260px">
-        <h2 class="card-title">🏙 @T["report.card.cities"]</h2>
+        <h2 class="card-title">@T["report.card.cities"]</h2>
         @if (!Model.Cities.Any())
         {
             <p class="muted">@T["report.empty.cities"]</p>

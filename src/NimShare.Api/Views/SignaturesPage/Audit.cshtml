@@ -74,7 +74,7 @@
 
 <div class="audit-header">
     <div>
-        <h1 class="h4">🔐 @T["sig.audit.title"]</h1>
+        <h1 class="h4">@T["sig.audit.title"]</h1>
         <div class="muted" style="font-size:.9rem">
             <strong>@Model.Title</strong>
             @if (Model.SourceFile is not null) { <span> · @Model.SourceFile.Name</span> }
@@ -112,7 +112,7 @@
 </div>
 
 <div class="card" style="margin-bottom:20px">
-    <h2 class="card-title" style="margin-top:0">📋 @T["sig.audit.metadata"]</h2>
+    <h2 class="card-title" style="margin-top:0">@T["sig.audit.metadata"]</h2>
     <table class="table table-audit" style="margin-bottom:0">
         <tr><th style="width:180px">@T["sig.audit.meta.id"]</th><td><code>@Model.Id</code></td></tr>
         <tr><th>@T["sig.audit.meta.title"]</th><td>@Model.Title</td></tr>
@@ -139,7 +139,7 @@
 </div>
 
 <div class="card" style="margin-bottom:20px">
-    <h2 class="card-title" style="margin-top:0">👥 @T["sig.audit.participants"]</h2>
+    <h2 class="card-title" style="margin-top:0">@T["sig.audit.participants"]</h2>
     <table class="table table-audit" style="width:100%;margin-bottom:0">
         <thead>
             <tr>
@@ -186,7 +186,7 @@
 </div>
 
 <div class="card" style="margin-bottom:20px">
-    <h2 class="card-title" style="margin-top:0">📝 @T["sig.audit.fields"] (@fields.Count)</h2>
+    <h2 class="card-title" style="margin-top:0">@T["sig.audit.fields"] (@fields.Count)</h2>
     @if (!fields.Any())
     {
         <p class="empty">@T["sig.audit.no_fields"]</p>
@@ -239,7 +239,7 @@
 </div>
 
 <div class="card">
-    <h2 class="card-title" style="margin-top:0">🕐 @T["sig.audit.timeline"] (@audits.Count)</h2>
+    <h2 class="card-title" style="margin-top:0">@T["sig.audit.timeline"] (@audits.Count)</h2>
     @if (!audits.Any())
     {
         <p class="empty">@T["sig.audit.no_events"]</p>

@@ -116,7 +116,7 @@
                    (CSS media-query), auf Mobile öffnet er den fmTree als
                    Bottom-Sheet-Overlay. *@
                 <button class="fm-btn fm-tree-toggle" type="button" title="@T["browse.tree.mobile_toggle"]" onclick="openMobileTree()" aria-label="@T["browse.tree.mobile_toggle"]">
-                    <span>📁</span>
+                    <span><svg class="fm-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.2h7.5A2.5 2.5 0 0 1 21 9.7v7.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg></span>
                 </button>
                 @* v1.10.194: Ansichts-Umschalter — Liste / Kacheln / Vorschau.
                    Persistiert in localStorage (nim.browse.viewMode), gilt für
@@ -124,27 +124,27 @@
                    client-seitig aus den Tabellen-Zeilen gebaut (eine Daten-
                    quelle, kein doppeltes Razor-Markup). *@
                 <div class="fm-viewswitch" role="group" aria-label="@T["browse.view.label"]">
-                    <button class="fm-btn" id="vmList" title="@T["browse.view.list"]" onclick="setViewMode('list')">☰</button>
-                    <button class="fm-btn" id="vmGrid" title="@T["browse.view.grid"]" onclick="setViewMode('grid')">▦</button>
-                    <button class="fm-btn" id="vmPreview" title="@T["browse.view.preview"]" onclick="setViewMode('preview')">🖼</button>
+                    <button class="fm-btn" id="vmList" title="@T["browse.view.list"]" onclick="setViewMode('list')"><svg class="fm-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
+                    <button class="fm-btn" id="vmGrid" title="@T["browse.view.grid"]" onclick="setViewMode('grid')"><svg class="fm-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></button>
+                    <button class="fm-btn" id="vmPreview" title="@T["browse.view.preview"]" onclick="setViewMode('preview')"><svg class="fm-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg></button>
                 </div>
                 @if (canWrite)
                 {
                     <button class="fm-btn" title="@T["browse.new_folder"]" onclick="openNewFolderModal()">
-                        <span>📁+</span>
+                        <span><svg class="fm-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.2h7.5A2.5 2.5 0 0 1 21 9.7v7.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path d="M12 11v5M9.5 13.5h5"/></svg></span>
                     </button>
                     <button class="fm-btn fm-btn-primary" title="@T["browse.upload"]" onclick="document.getElementById('quickPick').click()">
-                        <span>↑ @T["browse.upload"]</span>
+                        <svg class="fm-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V6M6.5 11.5L12 6l5.5 5.5"/></svg><span>@T["browse.upload"]</span>
                     </button>
                     <input type="file" id="quickPick" multiple style="display:none"/>
                 }
-                <button class="fm-btn" title="@T["browse.share_this"]" onclick="openShareFolderModal('@current.Id')">🔗</button>
-                <button class="fm-btn" title="@T["browse.request_upload"]" onclick="openUploadRequestModal('@current.Id')">📥</button>
+                <button class="fm-btn" title="@T["browse.share_this"]" onclick="openShareFolderModal('@current.Id')"><svg class="fm-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="rotate(-45 12 12)"><rect x="2.5" y="8.5" width="11" height="7" rx="3.5"/><rect x="10.5" y="8.5" width="11" height="7" rx="3.5"/></g></svg></button>
+                <button class="fm-btn" title="@T["browse.request_upload"]" onclick="openUploadRequestModal('@current.Id')"><svg class="fm-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v10M8 9.5l4 4 4-4"/><path d="M3.5 14v4a2.5 2.5 0 0 0 2.5 2.5h12a2.5 2.5 0 0 0 2.5-2.5v-4"/></svg></button>
             </div>
         </header>
 
         <div class="fm-searchbar">
-            <span class="fm-search-icon">🔍</span>
+            <span class="fm-search-icon"><svg class="fm-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span>
             <input type="text" id="searchQ" placeholder="@T["browse.search.placeholder"]" onkeydown="if(event.key==='Enter')doSearch()"/>
         </div>
         <div class="fm-search-results" id="searchResults" style="display:none"></div>
@@ -199,11 +199,11 @@
                                     else if (sub.Kind == NimShare.Core.Entities.FolderKind.Gallery)
                                     {
                                         @* v1.10.167: Album-Ordner-Icon — visueller Hinweis dass die Landing im Gallery-Modus rendert. *@
-                                        <span class="fm-icon fm-icon-folder" style="@(string.IsNullOrEmpty(sub.Color) ? "" : $"background:#{sub.Color}")">🖼</span>
+                                        <span class="fm-icon fm-icon-folder" style="@(string.IsNullOrEmpty(sub.Color) ? "" : $"background:#{sub.Color}")"><svg class="fm-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg></span>
                                     }
                                     else
                                     {
-                                        <span class="fm-icon fm-icon-folder" style="@(string.IsNullOrEmpty(sub.Color) ? "" : $"background:#{sub.Color}")">📁</span>
+                                        <span class="fm-icon fm-icon-folder" style="@(string.IsNullOrEmpty(sub.Color) ? "" : $"background:#{sub.Color}")"><svg class="fm-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.2h7.5A2.5 2.5 0 0 1 21 9.7v7.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg></span>
                                     }
                                     <span class="fm-name-text">@sub.Name</span>
                                     @if (sub.IsPrivate)
@@ -403,7 +403,7 @@
 <!-- Folder-icon modal — swaps emoji + colour via /api/v1/folders/{id}/icon -->
 <div class="modal-backdrop" id="modalFolderIcon" onclick="if(event.target===this)closeModal('modalFolderIcon')">
     <div class="modal-panel" style="max-width:520px">
-        <h2>🎨 @T["folder_icon.title"] — <span id="fiTargetName" class="muted"></span></h2>
+        <h2>@T["folder_icon.title"] — <span id="fiTargetName" class="muted"></span></h2>
         <p class="muted" style="margin-top:0">@T["folder_icon.hint"]</p>
         <div class="field">
             <label>@T["folder_icon.emoji"]</label>
@@ -426,7 +426,7 @@
 <!-- Direct-share modal (share to specific users / groups) -->
 <div class="modal-backdrop" id="modalDirectShare" onclick="if(event.target===this)closeModal('modalDirectShare')">
     <div class="modal-panel" style="max-width:640px">
-        <h2>🤝 @T["share.direct"] — <span id="dsTargetName" class="muted"></span></h2>
+        <h2>@T["share.direct"] — <span id="dsTargetName" class="muted"></span></h2>
         <div class="field">
             <label>@T["share.target.user"] / @T["share.target.group"]</label>
             <div class="row" style="gap:6px">
@@ -457,7 +457,7 @@
    passieren serverseitig. *@
 <div class="modal-backdrop" id="modalPermissions" onclick="if(event.target===this)closeModal('modalPermissions')">
     <div class="modal-panel" style="max-width:640px">
-        <h2>🔒 @T["permissions.title"] — <span id="pmFolderName" class="muted"></span></h2>
+        <h2>@T["permissions.title"] — <span id="pmFolderName" class="muted"></span></h2>
         <p class="muted" style="margin-top:-6px">@T["permissions.explain"]</p>
         <div class="field" style="margin-top:12px">
             <label style="display:flex;align-items:center;gap:10px;cursor:pointer">
@@ -538,6 +538,10 @@
     </div>
 </div>
 
+<script>
+const NS_IC_FOLDER = '<svg class="fm-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.2h7.5A2.5 2.5 0 0 1 21 9.7v7.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg>';
+const NS_IC_IMG = '<svg class="fm-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg>';
+</script>
 <script>
 const FOLDER_ID = @Json.Serialize(current.Id);
 const RETURN_URL = @Json.Serialize(currentUrl);
@@ -1206,7 +1210,7 @@ const FolderPicker = {
         kids.forEach(n => {
             const row = document.createElement('div');
             row.className = 'fp-row';
-            const ico = document.createElement('span'); ico.className = 'fp-icon'; ico.textContent = '📁';
+            const ico = document.createElement('span'); ico.className = 'fp-icon'; ico.innerHTML = NS_IC_FOLDER;
             const lbl = document.createElement('span'); lbl.className = 'fp-label'; lbl.textContent = n.name || '(unbenannt)';
             const chev = document.createElement('span'); chev.className = 'fp-chevron'; chev.textContent = '›';
             row.appendChild(ico); row.appendChild(lbl); row.appendChild(chev);
@@ -1398,7 +1402,7 @@ function buildGrid(mode) {
         media.className = 'fm-tile-media';
         const ct = (d.contentType || '').toLowerCase();
         if (d.kind === 'folder') {
-            media.textContent = d.emoji || (d.folderKind === 'Gallery' ? '🖼' : '📁');
+            if (d.emoji) media.textContent = d.emoji; else media.innerHTML = d.folderKind === 'Gallery' ? NS_IC_IMG : NS_IC_FOLDER;
             if (d.color) media.style.background = '#' + d.color + '22';
             tile.onclick = () => { const a = tr.querySelector('a.fm-name'); if (a) location.href = a.getAttribute('href'); };
             if (d.isPrivate === '1') {
@@ -2233,7 +2237,7 @@ function renderTree(panel, roots, currentId) {
         row.appendChild(tog);
         const ico = document.createElement('span');
         ico.className = 'ft-icon';
-        ico.textContent = node.emoji || '📁';
+        if (node.emoji) ico.textContent = node.emoji; else ico.innerHTML = NS_IC_FOLDER;
         if (!node.emoji && node.color) ico.style.color = '#' + node.color;
         row.appendChild(ico);
         const lbl = document.createElement('a');

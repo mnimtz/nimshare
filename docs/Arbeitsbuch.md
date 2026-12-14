@@ -4,12 +4,12 @@
 
 | Bereich | Stand |
 |---|---|
-| Server live (nimshare.com) | **v1.12.28** auf .NET 10 (Notfall: Image `1.12.22`, Branch `notfall/v1.12.22`) |
-| Server auf `main` | **v1.12.28** getaggt (v1.12.26 pdf.js lokal, v1.12.27 Pflege, v1.12.28 Codecheck 2) |
+| Server live (nimshare.com) | **v1.12.29** auf .NET 10 (Notfall: Image `1.12.22`, Branch `notfall/v1.12.22`) |
+| Server auf `main` | **v1.12.29** getaggt (v1.12.26 pdf.js lokal, v1.12.27 Pflege, v1.12.28 Codecheck 2, v1.12.29 Design Richtung B) |
 | iOS im App Store | **2.0.8 (Build 71)**, live seit 14.08.2026 |
 | iOS auf `main` | **2.1.0 (Build 72)**, Simulator-Build grün, noch nicht hochgeladen |
 | Nächste iOS-Build-Nummer | **72** (bis zum Upload von 2.1.0) |
-| Server + iOS auf Branch `design/richtung-b` | **v1.12.29**: Design Richtung B „Kettenglied“ in Web (App, Startseite, öffentliche Seiten, Mails) und iOS 2.1.0 (Build 72, Farben, Systemschrift, App-Icon, iPad-Seitenleiste); wartet auf PR und Freigabe |
+| Server auf Branch `design/redesign-app` | **v1.12.30**: Arbeitsoberfläche neu (helle Seitenleiste mit Linien-Icons, Kennzahl-Karten, ruhige Tabellen, tonale Zweitknöpfe, Dateiablage ohne Emojis); wartet auf PR und Freigabe |
 | Tests | 44 automatische Tests (`tests/NimShare.Tests`), alle grün; Build ohne Warnungen |
 
 ## Wer arbeitet woran
@@ -20,7 +20,7 @@
 | pdf.js lokal und aktuell | `main` (PR #7) | – | v1.12.26 gemergt und getaggt. |
 | Pflege: BCrypt, MailKit 5, GitHub Actions | `main` (PR #8) | – | v1.12.27 gemergt und getaggt. |
 | Codecheck 2: Fixes Server und iOS | `main` (PR #9) | 72 (unverändert) | v1.12.28 gemergt, getaggt, live. |
-| Neues Design (Richtung B) | `design/richtung-b` | 72 (unverändert) | Entwürfe fertig und an die nimtz.app-Sitzung übergeben; Umsetzung Web + iOS als v1.12.29 gebaut, 44 Tests grün, iOS-Build ohne Warnungen; wartet auf PR, Merge und Tag. |
+| Neues Design (Richtung B) | `main` (PR #10) / `design/redesign-app` | 72 (unverändert) | v1.12.29 gemergt, getaggt, live. v1.12.30 (Arbeitsoberfläche) gebaut, 44 Tests grün; wartet auf PR, Merge und Tag. |
 
 ## Entscheidungen
 
@@ -43,6 +43,7 @@
 - **14.12.2026:** Während eine Signaturanfrage läuft oder abgeschlossen ist, nimmt die Quelldatei **keine neuen Versionen** an (409). Finalisierung läuft je Vorgang nur einmal gleichzeitig (Sperre im Speicher, eine Instanz).
 - **14.12.2026:** Neues Design: **Richtung B „Kettenglied“** (Blau, zwei Glieder ohne Wolke). Akzent `#1f5fd6`, Nacht `#0b2552`, Eis `#7fc0ff`, Papier `#f5f7fb`, Systemschrift statt Red Hat Display. Gewählt aus drei Richtungen (A Jade, B Blau, C Siegel), Entwürfe: https://claude.ai/artifact/HNVpnitHjm7tgWajVCawws. Dateien in `docs/design/richtung-b/`. Mac-Ansicht braucht Mac Catalyst (heute aus), eigener Schritt.
 - **14.12.2026:** Umsetzung Richtung B (v1.12.29): `site.css` behält die Variablennamen `--tw-*`, nur die Werte sind neu (Views und JS lesen sie). Hauptknopf jetzt Akzent statt Tungsten-Gelb; schräge Tungsten-Balken entfernt. **Externe Schrift (fonts.bunny.net) entfällt**, Systemschrift im Web und in der App (Red Hat Display/Mono aus dem App-Bundle entfernt). Standardfarbe der Freigabeseiten ohne eigenes Branding: Akzent `#1f5fd6`. iPad: Tabs werden ab iOS 18 zur Seitenleiste (`.sidebarAdaptable`). Gelb bleibt nur als Signal (Signaturfelder, Warnungen, Favoriten).
+- **14.12.2026:** Arbeitsoberfläche nach Rückmeldung („sieht immer noch sehr gleich aus“) wirklich umgebaut (v1.12.30): Seitenleiste hell (`#eef2f9`) mit eigenen Linien-Icons (`_AppShell.cshtml`, `Ic()`), aktiver Eintrag als weiße Karte; Kennzahlen mit Icon-Kachel; Tabellenköpfe ohne Grau und Großbuchstaben; `.btn-secondary` tonal blau statt Nachtblau; Emojis aus Überschriften (63 Stellen) und aus der Dateiablage (Werkzeugleiste, Ordner, Baum) entfernt. Mobile Kopfzeile hell.
 - **14.12.2026:** iOS 2.1.0 (Build 72): Swift 6, Lokalisierung vollständig, zentrale Abmeldung bei abgelaufenem Token, Sperrbildschirm in eigenem Fenster, ungefährer Standort im Datenschutz-Manifest.
 
 ## Vor dem Deploy (Aufgaben für Marcus)

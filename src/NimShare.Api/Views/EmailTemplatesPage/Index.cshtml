@@ -13,13 +13,13 @@
         @if (isKeyStore)
         {
             <a href="/keystore" class="muted" style="text-decoration:none">← @T["keystore.title"]</a>
-            <h1 style="margin-top:6px">✉ @T["keystore.templates.title"]</h1>
+            <h1 style="margin-top:6px">@T["keystore.templates.title"]</h1>
             <p class="lede">@T["keystore.templates.lede"]</p>
         }
         else
         {
             <a href="/signatures" class="muted" style="text-decoration:none">← @T["nav.signatures"]</a>
-            <h1 style="margin-top:6px">✉ @T["email_tpl.title"]</h1>
+            <h1 style="margin-top:6px">@T["email_tpl.title"]</h1>
             <p class="lede">@T["email_tpl.lede"]</p>
         }
     </div>
@@ -135,7 +135,7 @@
 <div class="modal-backdrop" id="ai-dlg">
   <div class="modal-panel" style="max-width:520px">
     <form onsubmit="return runAiDraft(event)">
-        <h3 style="margin-top:0">✨ @T["email_tpl.ai_draft"]</h3>
+        <h3 style="margin-top:0">@T["email_tpl.ai_draft"]</h3>
         <p class="muted">@T["email_tpl.ai_hint"]</p>
         <div class="field">
             <label>@T["email_tpl.ai_prompt"]</label>

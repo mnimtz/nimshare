@@ -62,7 +62,7 @@
 <div class="page-header">
     <div>
         <a href="/links" class="muted" style="text-decoration:none">@T["report.back_to_links"]</a>
-        <h1 style="margin-top:6px">📊 @Model.Slug</h1>
+        <h1 style="margin-top:6px">@Model.Slug</h1>
         <p class="lede">
             @target ·
             @if (Model.MaxDownloads is int m)
@@ -151,7 +151,7 @@
 <div class="row" style="gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:16px">
     <!-- Länder -->
     <div class="card" style="flex:1;min-width:260px">
-        <h2 class="card-title">🌍 @T["report.card.countries"]</h2>
+        <h2 class="card-title">@T["report.card.countries"]</h2>
         @if (!countries.Any())
         {
             <p class="muted">@T["report.empty.countries"]</p>
@@ -177,7 +177,7 @@
     </div>
     <!-- Städte -->
     <div class="card" style="flex:1;min-width:260px">
-        <h2 class="card-title">🏙 @T["report.card.cities"]</h2>
+        <h2 class="card-title">@T["report.card.cities"]</h2>
         @if (!cities.Any())
         {
             <p class="muted">@T["report.empty.cities"]</p>
@@ -205,7 +205,7 @@
 <div class="row" style="gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:16px">
     <!-- Geräte -->
     <div class="card" style="flex:1;min-width:260px">
-        <h2 class="card-title">📱 @T["report.card.devices"]</h2>
+        <h2 class="card-title">@T["report.card.devices"]</h2>
         @if (!devices.Any())
         {
             <p class="muted">@T["report.empty.devices"]</p>
@@ -231,7 +231,7 @@
     </div>
     <!-- Zeitzonen -->
     <div class="card" style="flex:1;min-width:260px">
-        <h2 class="card-title">🕒 @T["report.card.timezones"]</h2>
+        <h2 class="card-title">@T["report.card.timezones"]</h2>
         @if (!timezones.Any())
         {
             <p class="muted">@T["report.empty.timezones"]</p>
@@ -258,7 +258,7 @@
 
 <!-- ─────────── Peak-Hour-Heatmap ─────────── -->
 <div class="card" style="margin-bottom:16px">
-    <h2 class="card-title">🔥 @T["report.card.peak_hours"]</h2>
+    <h2 class="card-title">@T["report.card.peak_hours"]</h2>
     @{
         var heatMax = Math.Max(1, heatCells.Max(c => c.Count));
         var dayLabels = new[] {

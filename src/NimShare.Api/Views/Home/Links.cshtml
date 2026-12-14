@@ -171,7 +171,7 @@ function filterByOwner(ownerId) {
 
 @* v1.10.61: Umbenannt von "Meine Links" → "🔒 Privat" — semantisch klarer
    nach der Aufteilung. Enthält jetzt NUR Links auf Personal-Scope-Dateien. *@
-<h2 style="margin-top:8px">🔒 @T["links.private.section"]</h2>
+<h2 style="margin-top:8px">@T["links.private.section"]</h2>
 
 @if (!Model.Any())
 {
@@ -206,7 +206,7 @@ else
                 <td data-th="@T["file.name"]" class="ellipsis">
                     @if (l.File is not null)
                     {
-                        <span class="muted">📄</span> <strong class="ellipsis-inner" title="@l.File.Name">@l.File.Name</strong>
+                        <strong class="ellipsis-inner" title="@l.File.Name">@l.File.Name</strong>
                     }
                     else if (l.Folder is not null)
                     {
@@ -234,8 +234,8 @@ else
                        sein: Öffnen, Auswertung, ...Sektionsspezifisches,
                        Widerrufen, Löschen. Nebenaktionen (Kopieren/E-Mail/
                        Notfall/Öffentlich-Toggle) im "⋯"-Menü — v1.11.50. *@
-                    <a class="btn btn-secondary btn-sm" href="/s/@l.Slug" target="_blank">↗ @T["links.action.open"]</a>
-                    <a class="btn btn-secondary btn-sm" href="/links/@l.Id">📊 @T["links.action.report"]</a>
+                    <a class="btn btn-secondary btn-sm" href="/s/@l.Slug" target="_blank">@T["links.action.open"] ↗</a>
+                    <a class="btn btn-secondary btn-sm" href="/links/@l.Id">@T["links.action.report"]</a>
                     <details class="action-menu">
                         <summary>⋯</summary>
                         <div class="action-menu-list">
@@ -277,7 +277,7 @@ else
    Eigene Sektion, gleiche Sichtbarkeit wie "Privat" (eigene + Admin alles). *@
 @if (uploadLinks.Any())
 {
-    <h2 style="margin-top:32px">📤 @T["links.uploads.section"]</h2>
+    <h2 style="margin-top:32px">@T["links.uploads.section"]</h2>
     <p class="muted" style="margin-bottom:8px">@T["links.uploads.lede"]</p>
     <div class="links-toolbar">
         <input type="search" placeholder="@T["links.search.placeholder"]" oninput="filterLinksTable(this, 'tblUploads')"/>
@@ -321,7 +321,7 @@ else
                 </td>
                 <td data-th="@T["links.state"]"><span class="chip @uState.Item1">@uState.Item2</span></td>
                 <td>
-                    <a class="btn btn-secondary btn-sm" href="/u/@l.Slug" target="_blank">↗ @T["links.action.open"]</a>
+                    <a class="btn btn-secondary btn-sm" href="/u/@l.Slug" target="_blank">@T["links.action.open"] ↗</a>
                     <button class="btn btn-ghost btn-sm" data-copy="/u/@l.Slug">@T["links.action.copy"]</button>
                     @if (canManageUpload)
                     {
@@ -339,7 +339,7 @@ else
    eine wichtig.nimshare.com-Adresse haben. *@
 @if (subdomainBase is not null && (subdomainLinks.Any() || uploadSubdomainLinks.Any()))
 {
-    <h2 style="margin-top:32px">🌐 @T["links.subdomain.section"]</h2>
+    <h2 style="margin-top:32px">@T["links.subdomain.section"]</h2>
     <p class="muted" style="margin-bottom:8px">@T["links.subdomain.lede"]</p>
     <div class="links-toolbar">
         <input type="search" placeholder="@T["links.search.placeholder"]" oninput="filterLinksTable(this, 'tblSubdomains')"/>
@@ -376,7 +376,7 @@ else
                 <td data-th="@T["file.name"]" class="ellipsis">
                     @if (l.File is not null)
                     {
-                        <span class="muted">📄</span> <strong class="ellipsis-inner" title="@l.File.Name">@l.File.Name</strong>
+                        <strong class="ellipsis-inner" title="@l.File.Name">@l.File.Name</strong>
                     }
                     else if (l.Folder is not null)
                     {
@@ -396,12 +396,12 @@ else
                 </td>
                 <td data-th="@T["links.state"]"><span class="chip @sdState.Item1">@sdState.Item2</span></td>
                 <td>
-                    <a class="btn btn-secondary btn-sm" href="@sdUrl" target="_blank">↗ @T["links.action.open"]</a>
+                    <a class="btn btn-secondary btn-sm" href="@sdUrl" target="_blank">@T["links.action.open"] ↗</a>
                     @* v1.11.35 — Marcus's Wunsch: Auswertung sehen dürfen alle, die den
                        Link auch sehen können — Subdomain-Links sind seit v1.11.27 für
                        alle sichtbar, also auch der Report-Button hier ungated. Revoke/
                        Delete bleiben bewusst bei canManage (keine neue Löschberechtigung). *@
-                    <a class="btn btn-secondary btn-sm" href="/links/@l.Id">📊 @T["links.action.report"]</a>
+                    <a class="btn btn-secondary btn-sm" href="/links/@l.Id">@T["links.action.report"]</a>
                     <details class="action-menu">
                         <summary>⋯</summary>
                         <div class="action-menu-list">
@@ -452,7 +452,7 @@ else
                 </td>
                 <td data-th="@T["links.state"]"><span class="chip @sdStateU.Item1">@sdStateU.Item2</span></td>
                 <td>
-                    <a class="btn btn-secondary btn-sm" href="@sdUrlU" target="_blank">↗ @T["links.action.open"]</a>
+                    <a class="btn btn-secondary btn-sm" href="@sdUrlU" target="_blank">@T["links.action.open"] ↗</a>
                     <button class="btn btn-ghost btn-sm" data-copy-abs="@sdUrlU">@T["links.action.copy"]</button>
                     @if (canManageU)
                     {
@@ -471,7 +471,7 @@ else
    Group-Scope-Links erstellt hat, wird die Sektion nicht angezeigt. *@
 @if (groupLinks.Any())
 {
-    <h2 style="margin-top:32px">👥 @T["links.group.section"]</h2>
+    <h2 style="margin-top:32px">@T["links.group.section"]</h2>
     <p class="muted" style="margin-bottom:8px">@T["links.group.lede"]</p>
     <div class="links-toolbar">
         <input type="search" placeholder="@T["links.search.placeholder"]" oninput="filterLinksTable(this, 'tblGroup')"/>
@@ -500,7 +500,7 @@ else
                 <td data-th="@T["file.name"]" class="ellipsis">
                     @if (l.File is not null)
                     {
-                        <span class="muted">📄</span> <strong class="ellipsis-inner" title="@l.File.Name">@l.File.Name</strong>
+                        <strong class="ellipsis-inner" title="@l.File.Name">@l.File.Name</strong>
                     }
                     else if (l.Folder is not null)
                     {
@@ -519,8 +519,8 @@ else
                 </td>
                 <td data-th="@T["links.state"]"><span class="chip @gstate.Item1">@gstate.Item2</span></td>
                 <td>
-                    <a class="btn btn-secondary btn-sm" href="/s/@l.Slug" target="_blank">↗ @T["links.action.open"]</a>
-                    <a class="btn btn-secondary btn-sm" href="/links/@l.Id">📊 @T["links.action.report"]</a>
+                    <a class="btn btn-secondary btn-sm" href="/s/@l.Slug" target="_blank">@T["links.action.open"] ↗</a>
+                    <a class="btn btn-secondary btn-sm" href="/links/@l.Id">@T["links.action.report"]</a>
                     <details class="action-menu">
                         <summary>⋯</summary>
                         <div class="action-menu-list">
@@ -551,7 +551,7 @@ else
 
 @if (publicLinks.Any())
 {
-    <h2 style="margin-top:32px">🌐 @T["links.public.section"]</h2>
+    <h2 style="margin-top:32px">@T["links.public.section"]</h2>
     <p class="muted" style="margin-bottom:8px">@T["links.public.lede"]</p>
     <div class="links-toolbar">
         <input type="search" placeholder="@T["links.search.placeholder"]" oninput="filterLinksTable(this, 'tblPublic')"/>
@@ -587,7 +587,7 @@ else
                 <td data-th="@T["file.name"]" class="ellipsis">
                     @if (l.File is not null)
                     {
-                        <span class="muted">📄</span> <strong class="ellipsis-inner" title="@l.File.Name">@l.File.Name</strong>
+                        <strong class="ellipsis-inner" title="@l.File.Name">@l.File.Name</strong>
                     }
                     else if (l.Folder is not null)
                     {
@@ -607,11 +607,11 @@ else
                 </td>
                 <td data-th="@T["links.state"]"><span class="chip @pstate.Item1">@pstate.Item2</span></td>
                 <td>
-                    <a class="btn btn-secondary btn-sm" href="/s/@l.Slug" target="_blank">↗ @T["links.action.open"]</a>
+                    <a class="btn btn-secondary btn-sm" href="/s/@l.Slug" target="_blank">@T["links.action.open"] ↗</a>
                     @* v1.11.35 — Marcus's Wunsch: Auswertung sehen dürfen alle, die den
                        Link sehen können — öffentliche Links sind für alle sichtbar, also
                        auch der Report-Button hier ungated. *@
-                    <a class="btn btn-secondary btn-sm" href="/links/@l.Id">📊 @T["links.action.report"]</a>
+                    <a class="btn btn-secondary btn-sm" href="/links/@l.Id">@T["links.action.report"]</a>
                     <details class="action-menu">
                         <summary>⋯</summary>
                         <div class="action-menu-list">
@@ -977,7 +977,7 @@ async function sendEmail() {
        <details>, beim Öffnen vorbelegt wenn Allowlist/OTP gesetzt sind). *@
     <div class="modal-panel share-panel share-panel-md">
         <div class="share-head">
-            <h2>✏️ @T["links.edit.title"]</h2>
+            <h2>@T["links.edit.title"]</h2>
             <span class="share-chip" id="editLinkHint"></span>
         </div>
         <div class="share-grid">
