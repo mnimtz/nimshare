@@ -127,7 +127,7 @@ async function chatSend() {
             if (d.citations?.length) {
                 const cites = document.createElement('div');
                 cites.style.cssText = 'margin-top:6px;font-size:.75rem;color:var(--tw-muted-blue)';
-                cites.innerHTML = @Json.Serialize(T["chat.sources"].Value) + ' ' + d.citations.map((c,i)=>`[${i+1}] ${c.name}`).join(', ');
+                cites.textContent = @Json.Serialize(T["chat.sources"].Value) + ' ' + d.citations.map((c,i)=>`[${i+1}] ${c.name}`).join(', ');
                 log.appendChild(cites);
             }
         }

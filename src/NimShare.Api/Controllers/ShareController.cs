@@ -1012,6 +1012,12 @@ public class ShareController : Controller
         var file = await db.Files.SingleOrDefaultAsync(
             f => f.Id == fileId && f.FolderId != null && f.Status == StorageFileStatus.Ready, ct);
         if (file is null || !await FolderInShareAsync(db, folderSvc, link, file.FolderId!.Value, ct)) return NotFound();
+        // v1.12.28 (Codecheck 2): nur Bilder/Videos und nur im Album-Modus. Vorher lieferte der
+        // Endpunkt jede Datei eines Ordner-Links ohne Download-Zähler (Limit umgehbar).
+        var mediaType = (file.ContentType ?? "").ToLowerInvariant();
+        var folderRow = await db.Folders.FindAsync(new object[] { link.FolderId.Value }, ct);
+        var galleryMode = link.DisplayAsGallery || folderRow?.Kind == FolderKind.Gallery;
+        if (!galleryMode || !(mediaType.StartsWith("image/") || mediaType.StartsWith("video/"))) return NotFound();
         var sas = _blobs.CreateInlineSas(file.BlobPath, file.ContentType ?? "application/octet-stream");
         return Redirect(sas.ToString());
     }
@@ -1145,6 +1151,10 @@ public class ShareController : Controller
         if (folder is null) return NotFound();
         // Gallery-Modus muss AKTIV sein — entweder per-Link oder per-Ordner.
         if (!link.DisplayAsGallery && folder.Kind != FolderKind.Gallery) return NotFound();
+        // v1.12.28 (Codecheck 2): Der Link-Besitzer muss (noch) in den Ordner schreiben dürfen —
+        // sonst ließe sich über einen Album-Link in nur lesend freigegebene Ordner schreiben.
+        var linkOwner = await db.Users.FindAsync(new object[] { link.OwnerId }, ct);
+        if (linkOwner is null || !linkOwner.IsActive || !await folderSvc.CanWriteAsync(folder, linkOwner, ct)) return Forbid();
 
         var safeName = SanitiseUploadFilename(req.Name);
         var file = new StorageFile

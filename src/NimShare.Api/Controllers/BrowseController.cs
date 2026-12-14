@@ -638,8 +638,11 @@ public class BrowseController : Controller
         var newOwnerId = targetParent.Scope == FileScope.Personal ? (targetParent.OwnerUserId ?? me.Id) : me.Id;
         var files = await _db.Files
             .Where(f => f.FolderId == source.Id && f.Status == StorageFileStatus.Ready).ToListAsync(ct);
+        // v1.12.28 (Codecheck 2): nur kopieren, was der Nutzer selbst lesen darf.
+        var fileAccess = HttpContext.RequestServices.GetRequiredService<IFileAccessService>();
         foreach (var f in files)
         {
+            if (!await fileAccess.CanReadAsync(me, f, ct)) continue;
             var newFileId = Guid.NewGuid();
             var safeName = f.Name.Replace('/', '_').Replace('\\', '_');
             var newBlobPath = $"users/{newOwnerId:N}/{newFileId:N}/{safeName}";
@@ -667,8 +670,13 @@ public class BrowseController : Controller
         }
 
         var subs = await _db.Folders.Where(f => f.ParentFolderId == source.Id).ToListAsync(ct);
+        // v1.12.28: private/verborgene Unterordner nicht mitkopieren.
+        subs = await _folders.FilterVisibleSubfoldersAsync(subs, me, ct);
         foreach (var sub in subs)
+        {
+            if (!await _folders.CanReadAsync(sub, me, ct)) continue;
             await CopyFolderRecursiveAsync(sub, newFolder, me, blobs, ct);
+        }
 
         return newFolder.Id;
     }

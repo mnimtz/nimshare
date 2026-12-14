@@ -52,6 +52,8 @@ public class TwoFactorController : Controller
     public async Task<IActionResult> Enable(string code, CancellationToken ct)
     {
         var me = await _users.GetOrProvisionAsync(User, ct);
+        // v1.12.28 (Codecheck 2): aktives 2FA nicht ohne aktuellen Code ersetzen.
+        if (me.TotpEnabled && !string.IsNullOrEmpty(me.TotpSecret)) return RedirectToAction(nameof(Index));
         var pending = HttpContext.Session.GetString("2fa.pending");
         if (string.IsNullOrEmpty(pending) || !_totp.Verify(pending, code ?? ""))
         {

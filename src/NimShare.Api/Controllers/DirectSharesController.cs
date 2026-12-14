@@ -172,6 +172,11 @@ public class DirectSharesController : ControllerBase
         DirectShare share;
         if (existing is not null)
         {
+            // v1.12.28 (Codecheck 2): Eine bestehende Freigabe eines Dritten darf nur ändern,
+            // wer sie angelegt hat, Admin ist oder selbst Schreibrecht hat — sonst könnte ein
+            // Leser fremde Schreib-Freigaben auf Lesen herabsetzen.
+            if (existing.SharedByUserId != me.Id && me.Role != UserRole.Admin && mine != DirectSharePermission.Write)
+                return Problem(statusCode: 403, title: "Only the person who created this share can change it.");
             existing.Permission = perm;
             share = existing;
         }

@@ -102,6 +102,7 @@ public class AccountRequestsController : Controller
     [AllowAnonymous]
     [HttpPost("/request-account")]
     [ValidateAntiForgeryToken]
+    [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("auth")] // v1.12.28: sonst beliebig viele Admin-Mails
     public async Task<IActionResult> RequestAccountPost(RequestAccountViewModel vm, CancellationToken ct)
     {
         // Honeypot: real visitors never fill this hidden field. Pretend success

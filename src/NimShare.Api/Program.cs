@@ -504,7 +504,9 @@ builder.Services.AddHttpClient("brandfetch", c =>
         // Verteidigungslinie für etwaige künftige gepufferte Aufrufe stehen.
         c.MaxResponseContentBufferSize = 8_000_000;
     })
-    .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
+    // v1.12.28 (Codecheck 2): gepinnter Handler wie bei Webhooks — prüft die tatsächlich
+    // angewählte IP (DNS-Rebinding zwischen Prüfung und Verbindung).
+    .ConfigurePrimaryHttpMessageHandler(() => SsrfGuard.CreatePinnedHandler());
 // v1.12.25 (SECURITY, S8): Webhooks folgen keinen Redirects mehr und
 // verbinden nur zu öffentlichen IPs (Prüfung beim Verbindungsaufbau).
 builder.Services.AddHttpClient("nimshare-webhook")
