@@ -28,10 +28,13 @@ jobs:
           fi
           echo "VERSION=$FILE, latest tag=$TAG — OK"
 
-      - name: Setup .NET 8
+      - name: Setup .NET 10
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: '10.0.x'
+
+      - name: Schriften für PDF-Tests
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-liberation
 
       - name: Restore
         run: dotnet restore NimShare.sln
@@ -41,3 +44,16 @@ jobs:
 
       - name: Test
         run: dotnet test NimShare.sln --configuration Release --no-build --verbosity normal
+
+  # v1.12.25: Image probehalber bauen (ohne Push), damit Fehler im Dockerfile
+  # oder im Basis-Image vor dem Merge auf main auffallen — nicht erst live.
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          cache-from: type=gha

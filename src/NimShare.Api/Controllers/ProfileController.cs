@@ -106,7 +106,7 @@ public class ProfileController : Controller
     [HttpPost("/settings/profile/avatar")]
     [ValidateAntiForgeryToken]
     [RequestSizeLimit(4 * 1024 * 1024)] // 4 MiB is more than enough for a 256px PNG
-    public async Task<IActionResult> UploadAvatar([FromForm] IFormFile file,
+    public async Task<IActionResult> UploadAvatar(IFormFile file,
         [FromServices] IBlobStorageService blobs, CancellationToken ct)
     {
         var me = await _users.GetOrProvisionAsync(User, ct);

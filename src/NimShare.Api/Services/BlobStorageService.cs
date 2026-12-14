@@ -227,7 +227,8 @@ public class BlobStorageService : IBlobStorageService
             // For simplicity here, we synchronously fetch one per SAS. In production, cache it for its TTL.
             var udk = _serviceClient.GetUserDelegationKey(
                 startsOn: DateTimeOffset.UtcNow.AddMinutes(-1),
-                expiresOn: sas.ExpiresOn.AddMinutes(1)).Value;
+                expiresOn: sas.ExpiresOn.AddMinutes(1),
+                cancellationToken: default).Value;
             sasQuery = sas.ToSasQueryParameters(udk, _serviceClient.AccountName).ToString();
         }
         return new UriBuilder(blob.Uri) { Query = sasQuery }.Uri;

@@ -24,7 +24,7 @@ public class TotpService : ITotpService
 
     public string BuildOtpAuthUri(string secretBase32, string accountName, string issuer)
     {
-        var e = Uri.EscapeDataString;
+        Func<string, string> e = Uri.EscapeDataString;
         return $"otpauth://totp/{e(issuer)}:{e(accountName)}?secret={secretBase32}&issuer={e(issuer)}&digits=6&period=30";
     }
 

@@ -15,7 +15,21 @@ env:
   IMAGE_NAME: ${{ github.repository }}
 
 jobs:
+  # v1.12.25: Kein Live-Image ohne grüne Tests (vorher baute und pushte jeder
+  # Push auf main sofort, unabhängig vom CI-Ergebnis).
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Schriften für PDF-Tests
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-liberation
+      - run: dotnet test NimShare.sln --configuration Release
+
   build-and-push:
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5

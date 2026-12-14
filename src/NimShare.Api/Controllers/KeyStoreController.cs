@@ -393,7 +393,7 @@ public class KeyStoreController : ControllerBase
     [HttpPost("documents/upload")]
     [RequestSizeLimit(25 * 1024 * 1024)]
     public async Task<IActionResult> UploadDocument([FromForm] string label, [FromForm] string keyTypes,
-        [FromForm] IFormFile file, CancellationToken ct)
+        IFormFile file, CancellationToken ct)
     {
         var me = await _users.GetOrProvisionAsync(User, ct);
         if (string.IsNullOrWhiteSpace(label))
@@ -460,7 +460,7 @@ public class KeyStoreController : ControllerBase
     /// nur BlobPath/FileName werden getauscht, der alte Blob wird gelöscht.</summary>
     [HttpPost("documents/{id:guid}/replace-file")]
     [RequestSizeLimit(25 * 1024 * 1024)]
-    public async Task<IActionResult> ReplaceDocumentFile(Guid id, [FromForm] IFormFile file, CancellationToken ct)
+    public async Task<IActionResult> ReplaceDocumentFile(Guid id, IFormFile file, CancellationToken ct)
     {
         var me = await _users.GetOrProvisionAsync(User, ct);
         var d = await FindDocAsync(id, me, ct);

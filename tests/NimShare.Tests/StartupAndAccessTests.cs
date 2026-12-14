@@ -18,6 +18,8 @@ public class StartupAndAccessTests
         Assert.Empty(pending);
         var users = await f.WithDbAsync(db => db.Users.CountAsync());
         Assert.Equal(0, users);
+        var errors = NimShare.Api.Controllers.StartupState.Errors.Where(e => e.Contains("Migration")).ToList();
+        Assert.True(errors.Count == 0, string.Join(" | ", errors));
     }
 
     [Fact]
@@ -220,5 +222,18 @@ public class SecurityHardeningTests2
         Assert.False(NimShare.Api.Services.SsrfGuard.IsPubliclyRoutableHttpUrl("http://169.254.169.254/latest"));
         Assert.False(NimShare.Api.Services.SsrfGuard.IsPubliclyRoutableHttpUrl("http://127.0.0.1:5133/"));
         Assert.False(NimShare.Api.Services.SsrfGuard.IsPubliclyRoutableHttpUrl("file:///etc/passwd"));
+    }
+}
+
+public class PlatformTests
+{
+    [Fact]
+    public async Task Swagger_Beschreibung_wird_erzeugt()
+    {
+        using var f = new NimShareFactory();
+        var res = await f.CreateClient().GetAsync("/swagger/v1/swagger.json");
+        var body = await res.Content.ReadAsStringAsync();
+        Assert.True(res.StatusCode == HttpStatusCode.OK, body.Length > 1500 ? body[..1500] : body);
+        Assert.Contains("/api/v1/auth/login", await res.Content.ReadAsStringAsync());
     }
 }

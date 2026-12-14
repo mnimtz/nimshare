@@ -56,8 +56,8 @@ public class ExifGpsReader : IExifGpsReader
             var gps = directories.OfType<GpsDirectory>().FirstOrDefault();
             if (gps is null) return null;
 
-            var loc = gps.GetGeoLocation();
-            if (loc is null || loc.IsZero) return null;
+            // MetadataExtractor 2.10: GeoLocation ist ein Werttyp (GeoLocation?).
+            if (gps.GetGeoLocation() is not { } loc || loc.IsZero) return null;
             var lat = loc.Latitude;
             var lon = loc.Longitude;
 

@@ -402,6 +402,9 @@ builder.Services.AddSwaggerGen(c =>
     c.DocInclusionPredicate((_, api) =>
         (api.RelativePath ?? "").StartsWith("api/", StringComparison.OrdinalIgnoreCase));
     c.SwaggerDoc("v1", new() { Title = "NimShare API", Version = "v1" });
+    // v1.12.25: viele Controller haben gleichnamige verschachtelte Request-Typen
+    // (CreateReq …) — ohne eindeutige Ids brach die Swagger-Erzeugung ab.
+    c.CustomSchemaIds(t => (t.FullName ?? t.Name).Replace("NimShare.Api.Controllers.", "").Replace('+', '.'));
 });
 
 // ── App services ───────────────────────────────────────────────────────────

@@ -323,8 +323,7 @@ public class ThumbnailWorker : BackgroundService
             ms.Position = 0;
             var dirs = MetadataExtractor.ImageMetadataReader.ReadMetadata(ms);
             var g = dirs.OfType<MetadataExtractor.Formats.Exif.GpsDirectory>().FirstOrDefault();
-            var loc = g?.GetGeoLocation();
-            if (loc is not null && !loc.IsZero
+            if (g?.GetGeoLocation() is { } loc && !loc.IsZero
                 && !double.IsNaN(loc.Latitude) && !double.IsNaN(loc.Longitude)
                 && loc.Latitude is >= -90 and <= 90 && loc.Longitude is >= -180 and <= 180)
                 return (loc.Latitude, loc.Longitude);

@@ -1,18 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>NimShare.Api</RootNamespace>
     <UserSecretsId>nimshare-dev-secrets</UserSecretsId>
-    <!-- v1.10.176: NuGetAudit-Warnings (NU1901-1904) nicht mehr als Fehler.
-         Magick.NET-Q16-AnyCPU 13.10.0 hat 100+ Advisories gegen native
-         ImageMagick-Deps (libpng/zlib CVEs). Für uns nicht relevant: der
-         Konvertierungs-Input ist Owner-Content aus vertrauenswürdigen
-         SAS-Blobs, kein untrusted Web-Input. Advisories stehen weiter im
-         Log als Warnings, brechen den Build aber nicht mehr. -->
-    <NoWarn>$(NoWarn);NU1901;NU1902;NU1903;NU1904</NoWarn>
+    <!-- v1.12.25: NuGet-Audit wieder aktiv (vorher per NoWarn stummgeschaltet).
+         Stand 14.12.2026: keine anfälligen Pakete, auch nicht transitiv. -->
   </PropertyGroup>
 
   <ItemGroup>
@@ -54,32 +49,35 @@
 
   <ItemGroup>
     <!-- Azure SDKs -->
-    <PackageReference Include="Azure.Storage.Blobs" Version="12.22.2" />
-    <PackageReference Include="Azure.Identity" Version="1.13.1" />
-    <PackageReference Include="Microsoft.AspNetCore.DataProtection.Extensions" Version="8.0.10" />
+    <PackageReference Include="Azure.Storage.Blobs" Version="12.30.2" />
+    <PackageReference Include="Azure.Identity" Version="1.21.0" />
+    <PackageReference Include="Microsoft.AspNetCore.DataProtection.Extensions" Version="10.0.16" />
 
     <!-- Auth -->
-    <PackageReference Include="Microsoft.Identity.Web" Version="3.7.1" />
-    <PackageReference Include="Microsoft.Identity.Web.UI" Version="3.7.1" />
+    <PackageReference Include="Microsoft.Identity.Web" Version="4.19.0" />
+    <PackageReference Include="Microsoft.Identity.Web.UI" Version="4.19.0" />
 
     <!-- Data -->
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.10" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.10">
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.16" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
 
     <!-- Utilities -->
     <PackageReference Include="BCrypt.Net-Next" Version="4.0.3" />
-    <PackageReference Include="Otp.NET" Version="1.4.0" />
-    <PackageReference Include="PdfSharpCore" Version="1.3.65" />
-    <PackageReference Include="QRCoder" Version="1.6.0" />
-    <PackageReference Include="Markdig" Version="0.38.0" />
-    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.8.1" />
-    <PackageReference Include="MailKit" Version="4.10.0" />
-    <PackageReference Include="PdfPig" Version="0.1.9" />
-    <PackageReference Include="BouncyCastle.Cryptography" Version="2.5.0" />
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.10" />
+    <PackageReference Include="Otp.NET" Version="1.4.1" />
+    <!-- v1.12.25: PDFsharp 6 (offizieller Nachfolger, ohne ImageSharp 1.x) statt PdfSharpCore. -->
+    <PackageReference Include="PDFsharp" Version="6.2.4" />
+    <!-- v1.12.25: transitive Lücke (GHSA-jhxf-6qff-p2jg) direkt angehoben. -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+    <PackageReference Include="QRCoder" Version="1.9.0" />
+    <PackageReference Include="Markdig" Version="1.6.0" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="10.3.1" />
+    <PackageReference Include="MailKit" Version="4.18.2" />
+    <PackageReference Include="PdfPig" Version="0.1.16" />
+    <PackageReference Include="BouncyCastle.Cryptography" Version="2.7.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.16" />
 
     <!-- v1.10.174: HEIC/JPEG-Thumbnail-Generierung (Server-side, damit
          Chrome/Firefox iPhone-Fotos anzeigen können). Magick.NET zieht
@@ -88,14 +86,14 @@
          v1.10.191: Q8 statt Q16 — 8 bit/Kanal reichen für JPEG-Thumbs
          locker, halbieren aber den Pixel-Buffer (12-MP-Foto: ~48 MB statt
          ~96 MB) und beschleunigen Decode+Resize auf dem 1-vCPU-B1 spürbar. -->
-    <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="13.10.0" />
+    <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="15.1.2" />
 
     <!-- v1.10.178: Pure-managed EXIF-Reader für die Album-Landing-Karte.
          Extrahiert GPS-Koordinaten aus JPEG/HEIC/HEIF ohne native Libs
          (Magick.NET-Native ist im Linux-Container aktuell gate-kickt,
          siehe ThumbnailService._disabled). MetadataExtractor.NET
          parst BMFF/HEIF-Boxes selbst — läuft überall, ~500 KB. -->
-    <PackageReference Include="MetadataExtractor" Version="2.8.1" />
+    <PackageReference Include="MetadataExtractor" Version="2.10.0" />
   </ItemGroup>
 
 </Project>
