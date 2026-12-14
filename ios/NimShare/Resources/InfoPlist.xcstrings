@@ -82,6 +82,47 @@
           }
         }
       }
+    },
+    "NSPhotoLibraryAddUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NimShare speichert Bilder und Videos nur dann in deiner Fotomediathek, wenn du im Teilen-Menü „Bild sichern“ oder „Video sichern“ wählst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NimShare only saves images and videos to your photo library when you choose “Save Image” or “Save Video” in the share menu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NimShare solo guarda imágenes y vídeos en tu fototeca cuando eliges «Guardar imagen» o «Guardar vídeo» en el menú Compartir."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NimShare n’enregistre des images et vidéos dans votre photothèque que lorsque vous choisissez « Enregistrer l’image » ou « Enregistrer la vidéo » dans le menu de partage."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NimShare salva immagini e video nella libreria foto solo quando scegli «Salva immagine» o «Salva video» nel menu di condivisione."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NimShare bewaart afbeeldingen en video’s alleen in je fotobibliotheek als je in het deelmenu „Bewaar afbeelding” of „Bewaar video” kiest."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

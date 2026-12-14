@@ -910,7 +910,7 @@ struct FileRowView<Menu: View>: View {
                 if !file.tags.isEmpty || file.aiRiskFlag != nil {
                     HStack(spacing: 6) {
                         if let risk = file.aiRiskFlag {
-                            Chip(verbatim: "⚠ " + risk, color: Theme.danger2, bg: Theme.danger2.opacity(0.12))
+                            Chip(verbatim: risk, color: Theme.danger2, bg: Theme.danger2.opacity(0.12))
                         }
                         ForEach(file.tags.prefix(3), id: \.self) { tag in
                             Chip(verbatim: tag, color: Theme.cyan, bg: Theme.cyan.opacity(0.12))

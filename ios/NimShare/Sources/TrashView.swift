@@ -6,6 +6,7 @@ struct TrashView: View {
     @State private var loading = true
     @State private var error: String?
     @State private var busy = false
+    @State private var pendingPurge: UUID?
 
     var body: some View {
         Group {
@@ -43,7 +44,7 @@ struct TrashView: View {
                                 Label("Wiederherstellen", systemImage: "arrow.uturn.backward")
                             }
                             .tint(Theme.cyan)
-                            Button(role: .destructive) { Task { await purge(item.id) } } label: {
+                            Button(role: .destructive) { pendingPurge = item.id } label: {
                                 Label("Endgültig", systemImage: "xmark.bin")
                             }
                         }
@@ -56,6 +57,15 @@ struct TrashView: View {
             }
         }
         .background(Theme.bgGradient.ignoresSafeArea())
+        // Codecheck 3, N9: endgültiges Löschen nur nach Rückfrage.
+        .confirmationDialog("Endgültig löschen?", isPresented: Binding(
+            get: { pendingPurge != nil }, set: { if !$0 { pendingPurge = nil } }), titleVisibility: .visible) {
+            Button("Endgültig löschen", role: .destructive) {
+                if let id = pendingPurge { Task { await purge(id) } }
+                pendingPurge = nil
+            }
+            Button("Abbrechen", role: .cancel) { pendingPurge = nil }
+        } message: { Text("Dies kann nicht rückgängig gemacht werden.") }
         .navigationTitle(String(localized: "Papierkorb"))
         .task { await load() }
         .refreshable { await load() }

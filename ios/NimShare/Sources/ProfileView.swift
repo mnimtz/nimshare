@@ -10,6 +10,7 @@ struct ProfileView: View {
     @State private var cultureBusy = false
     @State private var cultureError: String?
     @State private var showRestartHint = false
+    @State private var confirmChangeServer = false
     private let cultureOptions = [("de", "Deutsch"), ("en", "English"), ("fr", "Français"),
                                    ("it", "Italiano"), ("es", "Español"), ("nl", "Nederlands")]
 
@@ -70,32 +71,32 @@ struct ProfileView: View {
                 // v1.10.147: Upload-Anforderungen sichtbar/widerrufbar
                 // machen — vorher gab's nur Erstellen, keine Listen-Ansicht.
                 NavigationLink { UploadRequestsView() } label: {
-                    Label("Upload-Anforderungen", systemImage: "tray.and.arrow.down").foregroundStyle(Theme.navyFg)
+                    Label("Upload-Anforderungen", systemImage: "tray.and.arrow.down").labelStyle(.nsRow)
                 }
                 // v1.11.42: hierher getauscht — die Startseiten-Kachel zeigt
                 // jetzt stattdessen Key-Store/"Lizenzverwaltung" (Marcus's
                 // Wunsch, siehe BrowseRootView).
                 NavigationLink { SharedWithMeView() } label: {
-                    Label("Freigegeben für mich", systemImage: "person.crop.circle.badge.checkmark").foregroundStyle(Theme.navyFg)
+                    Label("Freigegeben für mich", systemImage: "person.crop.circle.badge.checkmark").labelStyle(.nsRow)
                 }
                 NavigationLink { TrashView() } label: {
-                    Label("Papierkorb", systemImage: "trash").foregroundStyle(Theme.danger2)
+                    Label { Text("Papierkorb").foregroundStyle(Theme.textPrimary) } icon: { Image(systemName: "trash").foregroundStyle(Theme.danger2).frame(width: 26) }
                 }
                 // v1.11.63: von der Startseite hierher verschoben — die
                 // Startseiten-Kachel zeigt jetzt stattdessen "Benutzerverwaltung"
                 // (admin-only, siehe BrowseRootView).
                 NavigationLink { ActivityView() } label: {
-                    Label("Aktivität", systemImage: "clock.fill").foregroundStyle(Theme.navyFg)
+                    Label("Aktivität", systemImage: "clock.fill").labelStyle(.nsRow)
                 }
             } header: { RSSectionHeader(title: "Dateien") }
                 .listRowBackground(Theme.surface2)
 
             Section {
                 NavigationLink { CertificatesView() } label: {
-                    Label("Meine Zertifikate", systemImage: "seal").foregroundStyle(Theme.navyFg)
+                    Label("Meine Zertifikate", systemImage: "seal").labelStyle(.nsRow)
                 }
                 NavigationLink { ContactsView() } label: {
-                    Label("Adressbuch", systemImage: "person.crop.circle.badge.checkmark").foregroundStyle(Theme.navyFg)
+                    Label("Adressbuch", systemImage: "person.crop.circle.badge.checkmark").labelStyle(.nsRow)
                 }
             } header: { RSSectionHeader(title: "Signaturen") }
                 .listRowBackground(Theme.surface2)
@@ -109,10 +110,10 @@ struct ProfileView: View {
             if auth.isAdmin {
                 Section {
                     NavigationLink { ApiTokensView() } label: {
-                        Label("API-Tokens", systemImage: "key").foregroundStyle(Theme.navyFg)
+                        Label("API-Tokens", systemImage: "key").labelStyle(.nsRow)
                     }
                     NavigationLink { WebhooksView() } label: {
-                        Label("Webhooks", systemImage: "bolt.horizontal").foregroundStyle(Theme.navyFg)
+                        Label("Webhooks", systemImage: "bolt.horizontal").labelStyle(.nsRow)
                     }
                 } header: { RSSectionHeader(title: "Wissen & Automatisierung") }
                     .listRowBackground(Theme.surface2)
@@ -145,11 +146,11 @@ struct ProfileView: View {
 
             Section {
                 NavigationLink { TwoFactorSetupView() } label: {
-                    Label("Zwei-Faktor-Anmeldung", systemImage: "lock.shield").foregroundStyle(Theme.navyFg)
+                    Label("Zwei-Faktor-Anmeldung", systemImage: "lock.shield").labelStyle(.nsRow)
                 }
                 // v1.10.82: App-Store-Blocker Apple 1.2 — Blockliste einsehbar.
                 NavigationLink { BlocksView() } label: {
-                    Label("Blockierte Nutzer", systemImage: "hand.raised").foregroundStyle(Theme.navyFg)
+                    Label("Blockierte Nutzer", systemImage: "hand.raised").labelStyle(.nsRow)
                 }
                 // v2.0.5: biometrisches App-Schloss (Face ID / Touch ID).
                 BiometricLockRow()
@@ -163,13 +164,21 @@ struct ProfileView: View {
 
             Section {
                 LabeledContent("URL", value: auth.serverURL?.absoluteString ?? "")
-                Button("Server ändern", action: auth.changeServer).tint(Theme.cyan)
+                Button("Server ändern") { confirmChangeServer = true }.tint(Theme.cyan)
+                    // Codecheck 3, N8: erst fragen — der Wechsel meldet ab und vergisst die URL.
+                    .confirmationDialog("Server wechseln?", isPresented: $confirmChangeServer, titleVisibility: .visible) {
+                        Button("Abmelden und Server wechseln", role: .destructive, action: auth.changeServer)
+                        Button("Abbrechen", role: .cancel) {}
+                    } message: {
+                        Text("Du wirst abgemeldet und kannst danach eine andere Server-Adresse eingeben.")
+                    }
             } header: { RSSectionHeader(title: "Server") }
                 .listRowBackground(Theme.surface2)
 
             Section {
                 Button(role: .destructive, action: auth.signOut) {
                     Label("Abmelden", systemImage: "rectangle.portrait.and.arrow.right")
+                        .foregroundStyle(Theme.danger2)
                 }
             }
             .listRowBackground(Theme.surface2)
@@ -194,13 +203,13 @@ struct ProfileView: View {
             Section {
                 if let base = auth.serverURL {
                     Link(destination: base.appendingPathComponent("privacy")) {
-                        Label("Datenschutz", systemImage: "lock.doc").foregroundStyle(Theme.navyFg)
+                        Label("Datenschutz", systemImage: "lock.doc").labelStyle(.nsRow)
                     }
                     Link(destination: base.appendingPathComponent("support")) {
-                        Label("Support & Hilfe", systemImage: "questionmark.circle").foregroundStyle(Theme.navyFg)
+                        Label("Support & Hilfe", systemImage: "questionmark.circle").labelStyle(.nsRow)
                     }
                     Link(destination: base.appendingPathComponent("imprint")) {
-                        Label("Impressum", systemImage: "info.circle").foregroundStyle(Theme.navyFg)
+                        Label("Impressum", systemImage: "info.circle").labelStyle(.nsRow)
                     }
                 }
             } header: { RSSectionHeader(title: "Rechtliches") }

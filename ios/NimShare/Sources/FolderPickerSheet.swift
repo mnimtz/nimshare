@@ -117,7 +117,7 @@ struct FolderPickerSheet: View {
                     } label: {
                         HStack {
                             Image(systemName: "folder.fill").foregroundStyle(Theme.navyFg)
-                            Text(n.name ?? "(unbenannt)").font(TFont.titleS).foregroundStyle(Theme.textPrimary)
+                            (n.name.map { Text(verbatim: $0) } ?? Text("(unbenannt)")).font(TFont.titleS).foregroundStyle(Theme.textPrimary)
                             Spacer()
                             Image(systemName: "chevron.right").font(.caption2).foregroundStyle(Theme.textTertiary)
                         }
@@ -149,7 +149,7 @@ struct FolderPickerSheet: View {
                         HStack(alignment: .top) {
                             Image(systemName: iconFor(n)).foregroundStyle(Theme.navyFg)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(n.name ?? "(unbenannt)").font(TFont.titleS).foregroundStyle(Theme.textPrimary)
+                                (n.name.map { Text(verbatim: $0) } ?? Text("(unbenannt)")).font(TFont.titleS).foregroundStyle(Theme.textPrimary)
                                 if let p = n.path, !p.isEmpty { Text(p).font(TFont.caption).foregroundStyle(Theme.textSecondary) }
                             }
                             Spacer()

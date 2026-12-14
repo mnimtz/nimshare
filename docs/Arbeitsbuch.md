@@ -4,12 +4,12 @@
 
 | Bereich | Stand |
 |---|---|
-| Server live (nimshare.com) | **v1.12.29** auf .NET 10 (Notfall: Image `1.12.22`, Branch `notfall/v1.12.22`) |
-| Server auf `main` | **v1.12.29** getaggt (v1.12.26 pdf.js lokal, v1.12.27 Pflege, v1.12.28 Codecheck 2, v1.12.29 Design Richtung B) |
+| Server live (nimshare.com) | **v1.12.29** auf .NET 10, v1.12.30 getaggt (wird nach Neustart der Azure Web App live) (Notfall: Image `1.12.22`, Branch `notfall/v1.12.22`) |
+| Server auf `main` | **v1.12.30** getaggt (v1.12.29 Design Richtung B, v1.12.30 Arbeitsoberfläche Business-Stil, Tungsten-Verweise entfernt) |
 | iOS im App Store | **2.0.8 (Build 71)**, live seit 14.08.2026 |
-| iOS auf `main` | **2.1.0 (Build 72)**, Simulator-Build grün, noch nicht hochgeladen |
-| Nächste iOS-Build-Nummer | **72** (bis zum Upload von 2.1.0) |
-| Server auf Branch `design/redesign-app` | **v1.12.30**: Arbeitsoberfläche neu (helle Seitenleiste mit Linien-Icons, Kennzahl-Karten, ruhige Tabellen, tonale Zweitknöpfe, Dateiablage ohne Emojis); wartet auf PR und Freigabe |
+| iOS auf `main` | **2.1.0 (Build 72)**, am 14.12.2026 zu App Store Connect hochgeladen (TestFlight), noch nicht eingereicht |
+| iOS auf `design/ios-app` | **2.1.0 (Build 73)**: Design Richtung B in der App, Codecheck 3; am 14.12.2026 zu App Store Connect hochgeladen (TestFlight, verarbeitet), noch nicht eingereicht |
+| Nächste iOS-Build-Nummer | **74** (73 vergeben an `design/ios-app`) |
 | Tests | 44 automatische Tests (`tests/NimShare.Tests`), alle grün; Build ohne Warnungen |
 
 ## Wer arbeitet woran
@@ -20,7 +20,8 @@
 | pdf.js lokal und aktuell | `main` (PR #7) | – | v1.12.26 gemergt und getaggt. |
 | Pflege: BCrypt, MailKit 5, GitHub Actions | `main` (PR #8) | – | v1.12.27 gemergt und getaggt. |
 | Codecheck 2: Fixes Server und iOS | `main` (PR #9) | 72 (unverändert) | v1.12.28 gemergt, getaggt, live. |
-| Neues Design (Richtung B) | `main` (PR #10) / `design/redesign-app` | 72 (unverändert) | v1.12.29 gemergt, getaggt, live. v1.12.30 (Arbeitsoberfläche) gebaut, 44 Tests grün; wartet auf PR, Merge und Tag. |
+| Neues Design (Richtung B) | `main` (PR #10, #11) | 72 hochgeladen | v1.12.29 live, v1.12.30 getaggt. iOS 2.1.0 (Build 72) in TestFlight. |
+| iOS-App im Design Richtung B, Codecheck 3 | `design/ios-app` (PR #12) | 73 hochgeladen | Fertig, Build ohne Warnungen, im Simulator (iPhone, iPad, hell/dunkel) gesichtet. |
 
 ## Entscheidungen
 
@@ -45,7 +46,10 @@
 - **14.12.2026:** Umsetzung Richtung B (v1.12.29): `site.css` behält die Variablennamen `--tw-*`, nur die Werte sind neu (Views und JS lesen sie). Hauptknopf jetzt Akzent statt des alten Gelbs; schräge Balken des alten Designs entfernt. **Externe Schrift (fonts.bunny.net) entfällt**, Systemschrift im Web und in der App (Red Hat Display/Mono aus dem App-Bundle entfernt). Standardfarbe der Freigabeseiten ohne eigenes Branding: Akzent `#1f5fd6`. iPad: Tabs werden ab iOS 18 zur Seitenleiste (`.sidebarAdaptable`). Gelb bleibt nur als Signal (Signaturfelder, Warnungen, Favoriten).
 - **14.12.2026:** Arbeitsoberfläche nach Rückmeldung („sieht immer noch sehr gleich aus“) wirklich umgebaut (v1.12.30): Seitenleiste hell (`#eef2f9`) mit eigenen Linien-Icons (`_AppShell.cshtml`, `Ic()`), aktiver Eintrag als weiße Karte; Kennzahlen mit Icon-Kachel; Tabellenköpfe ohne Grau und Großbuchstaben; `.btn-secondary` tonal blau statt Nachtblau; Emojis aus Überschriften (63 Stellen) und aus der Dateiablage (Werkzeugleiste, Ordner, Baum) entfernt. Mobile Kopfzeile hell. Zweiter Durchgang (gleiche Version): gemeinsame Icon-Sammlung `NimIcons.cs` (Razor `@NimIcons.Svg("trash")`, JS `NI.trash` aus `_Layout.cshtml`) – Emojis in Knöpfen, Leerzuständen, Ereignis-/Audit-Listen, Geräte-Icons und 20 Übersetzungstexten (alle sechs Sprachen) ersetzt; vom Nutzer gewählte Ordner-/Bookmark-Emojis bleiben. Zeitangaben lesbar (`UiFormat.When`: Europe/Berlin, kurzes Datum in Oberflächensprache) statt ISO. Dialoge, Tabellen und Hinweis-Kästen vereinheitlicht.
 - **14.12.2026:** Alle Verweise auf Tungsten/Printix aus Code, Doku, Platzhaltern und Übersetzungen entfernt (NimShare ist privat entstanden und hat ein eigenes Design). README-Abschnitt „Tungsten-branded UI“ und Markenhinweis ersetzt, `docs/CONCEPT.md` neu formuliert, ungenutzter Text `landing.brand_note` gelöscht, iOS `Theme.tungstenBlue/.tungstenDark` → `brandBlue/brandNavy`. GitHub-Thema `tungsten` entfernt. Die Git-Historie enthält die alten Stände weiterhin.
+- **14.12.2026:** iOS-Uploads laufen jetzt per App-Store-Connect-API-Schlüssel des Teams (derselbe wie bei Pulse, Schlüssel-ID `55YP9LH5AT`, Datei nur lokal unter `~/.appstoreconnect/private_keys/`): `ASC_KEY_ID=… ASC_ISSUER_ID=… tools/release/testflight.sh`. Erster Upload: 2.1.0 (Build 72). Die App-Datenschutzangaben in App Store Connect haben keine API, die gehen nur über die Webseite. Store-Eintrag hat nur die Sprachen en-US und de-DE, die App selbst sechs.
 - **14.12.2026:** iOS 2.1.0 (Build 72): Swift 6, Lokalisierung vollständig, zentrale Abmeldung bei abgelaufenem Token, Sperrbildschirm in eigenem Fenster, ungefährer Standort im Datenschutz-Manifest.
+- **14.12.2026:** iOS 2.1.0 (Build 73), Design Richtung B in der App: keine Emojis mehr in der Oberfläche (SF Symbols statt Emoji, Schlüssel in `Localizable.xcstrings` in allen sechs Sprachen umbenannt), Kacheln und Listen-Icons einheitlich im Akzentblau (`.labelStyle(.nsRow)`), Avatar-Farben nur noch Blautöne, „Gelb“ als gedecktes Bernstein, App-Icon mit dunkler und getönter Variante (iOS 18+). Begrüssung ohne 👋. Nur im Debug-Build: Server und Anmeldung per Startvariablen `NIMSHARE_DEBUG_*` für Sichtprüfungen im Simulator (im Release-Build nachweislich nicht enthalten).
+- **14.12.2026:** Codecheck 3 (iOS): behoben H1 Absturz bei „Bild/Video sichern“ im Teilen-Menü (`NSPhotoLibraryAddUsageDescription` in sechs Sprachen, betraf schon 2.0.8), M2 „+“ in Query-Parametern (Ordner „Q1+Q2“, E-Mails mit „+“), M3 API-Antworten landeten im HTTP-Plattencache (eigene `URLSession` ohne Cache), N5 Fehler beim Platzieren von Signaturfeldern werden angezeigt, N8 Rückfrage vor „Server ändern“, N9 Rückfrage vor endgültigem Löschen im Papierkorb, N10 Wochentage und „(unbenannt)“ lokalisiert. Offen (niedrig): N4 Uploads überleben Abmelden, N6 Speicherfehler der KI-Zustimmung still, N7 Profilbild ohne Token, restliche englische Technikmeldungen; serverseitig `Cache-Control: no-store` für `/api/v1/*` als Ergänzung zu M3.
 
 ## Vor dem Deploy (Aufgaben für Marcus)
 

@@ -149,6 +149,15 @@ final class AuthStore: ObservableObject {
         // v1.10.59: Wenn kein Server konfiguriert ist, den default nutzen
         // statt auf einen expliziten Setup-Screen zu warten. Marcus's
         // Wunsch: direkt auf Login-Screen landen mit Server bereits gesetzt.
+        #if DEBUG
+        // Nur Debug-Builds (Simulator-Prüfung, 14.12.2026): Server und Test-Zugang
+        // über Startvariablen (`SIMCTL_CHILD_NIMSHARE_DEBUG_*`), weil der Simulator
+        // hier keine Texteingabe annimmt. In Release-Builds nicht enthalten.
+        let env = ProcessInfo.processInfo.environment
+        if let s = env["NIMSHARE_DEBUG_SERVER"], URL(string: s) != nil {
+            defaults.set(s, forKey: serverURLKey)
+        }
+        #endif
         let raw = defaults.string(forKey: serverURLKey)
         let url = raw.flatMap(URL.init(string:)) ?? Self.defaultServerURL
         // Falls es der default ist und noch nicht persistiert, direkt
@@ -185,6 +194,11 @@ final class AuthStore: ObservableObject {
                 return
             }
         }
+        #if DEBUG
+        if let e = env["NIMSHARE_DEBUG_EMAIL"], let pw = env["NIMSHARE_DEBUG_PASSWORD"] {
+            if (try? await login(email: e, password: pw)) != nil, state == .signedIn { return }
+        }
+        #endif
         state = .needsLogin
     }
 

@@ -43,7 +43,9 @@ extension Theme {
     /// Richtung B: Akzent #1f5fd6; im dunklen Modus heller (#5b9bff), damit Text und Icons lesbar bleiben.
     static let cyan = Color.dynamic(light: Color(hex: 0x1F5FD6), dark: Color(hex: 0x5B9BFF))
     static let cyanBright = Color(hex: 0x7FC0FF)
-    static let yellow = Color(hex: 0xFFC600)
+    /// Richtung B: Gelb nur noch als Signal (Warnung, Favorit) — als gedämpftes Bernstein,
+    /// damit es auch als Text auf Weiß lesbar ist (vorher #FFC600, kaum lesbar).
+    static let yellow = Color.dynamic(light: Color(hex: 0xB7791F), dark: Color(hex: 0xF2C14E))
     static let yellowDeep = Color(hex: 0xF59E0B)
 
     // MARK: Colors — status
@@ -225,4 +227,24 @@ struct RSEmptyState: View {
         .padding(.horizontal, Theme.Space.xxl).padding(.top, 40).padding(.bottom, 60)
         .frame(maxWidth: .infinity)
     }
+}
+
+
+// MARK: - Listenzeile (Richtung B)
+
+/// Icon im Akzentblau, Text in Tinte — für Einstellungs- und Menüzeilen.
+struct NSRowLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 14) {
+            configuration.icon
+                .foregroundStyle(Theme.cyan)
+                .frame(width: 26)
+            configuration.title
+                .foregroundStyle(Theme.textPrimary)
+        }
+    }
+}
+
+extension LabelStyle where Self == NSRowLabelStyle {
+    static var nsRow: NSRowLabelStyle { NSRowLabelStyle() }
 }
