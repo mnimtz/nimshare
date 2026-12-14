@@ -8,7 +8,7 @@
 | Server auf `main` | **v1.12.30** getaggt (v1.12.29 Design Richtung B, v1.12.30 Arbeitsoberfläche Business-Stil, Tungsten-Verweise entfernt) |
 | iOS im App Store | **2.0.8 (Build 71)**, live seit 14.08.2026 |
 | iOS auf `main` | **2.1.0 (Build 72)**, am 14.12.2026 zu App Store Connect hochgeladen (TestFlight), noch nicht eingereicht |
-| iOS auf `design/ios-app` | **2.1.0 (Build 73)**: Design Richtung B in der App, Codecheck 3; noch nicht hochgeladen |
+| iOS auf `design/ios-app` | **2.1.0 (Build 73)**: Design Richtung B in der App, Codecheck 3; am 14.12.2026 zu App Store Connect hochgeladen (TestFlight, verarbeitet), noch nicht eingereicht |
 | Nächste iOS-Build-Nummer | **74** (73 vergeben an `design/ios-app`) |
 | Tests | 44 automatische Tests (`tests/NimShare.Tests`), alle grün; Build ohne Warnungen |
 
@@ -21,7 +21,7 @@
 | Pflege: BCrypt, MailKit 5, GitHub Actions | `main` (PR #8) | – | v1.12.27 gemergt und getaggt. |
 | Codecheck 2: Fixes Server und iOS | `main` (PR #9) | 72 (unverändert) | v1.12.28 gemergt, getaggt, live. |
 | Neues Design (Richtung B) | `main` (PR #10, #11) | 72 hochgeladen | v1.12.29 live, v1.12.30 getaggt. iOS 2.1.0 (Build 72) in TestFlight. |
-| iOS-App im Design Richtung B, Codecheck 3 | `design/ios-app` | 73 | Fertig, Build ohne Warnungen, im Simulator (iPhone, iPad, hell/dunkel) gesichtet. |
+| iOS-App im Design Richtung B, Codecheck 3 | `design/ios-app` (PR #12) | 73 hochgeladen | Fertig, Build ohne Warnungen, im Simulator (iPhone, iPad, hell/dunkel) gesichtet. |
 
 ## Entscheidungen
 
