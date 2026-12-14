@@ -63,7 +63,7 @@ struct GreetingBanner: View {
                         // unhöflich". Jetzt 2 Zeilen statt Abschneiden, plus
                         // layoutPriority damit die Begrüssung Vorrang vor dem
                         // Wetter-Chip bekommt, falls beides eng wird.
-                        Text("\(s) 👋")
+                        Text(s.trimmingCharacters(in: CharacterSet(charactersIn: " ,")))
                             .font(TFont.titleL)
                             .foregroundStyle(Theme.textPrimary)
                             .lineLimit(2)

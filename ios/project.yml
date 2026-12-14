@@ -23,7 +23,7 @@ settings:
     SWIFT_EMIT_LOC_STRINGS: YES
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
     MARKETING_VERSION: "2.1.0"
-    CURRENT_PROJECT_VERSION: "72"
+    CURRENT_PROJECT_VERSION: "73"
 targets:
   NimShare:
     type: application
@@ -60,8 +60,10 @@ targets:
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
         # v2.0.7 (Audit): Photo-Library-/Camera-Purpose-Strings entfernt — es gibt
-        # keinerlei PhotosPicker/Camera-Code (Uploads laufen über .fileImporter);
-        # ungenutzte Berechtigungstexte sind für App Review nur Angriffsfläche.
+        # keinerlei PhotosPicker/Camera-Code (Uploads laufen über .fileImporter).
+        # v2.1.0 (Codecheck 3, H1): „Bild/Video sichern“ im Teilen-Menü braucht
+        # trotzdem NSPhotoLibraryAddUsageDescription, sonst beendet iOS die App.
+        NSPhotoLibraryAddUsageDescription: "NimShare speichert Bilder und Videos nur dann in deiner Fotomediathek, wenn du im Teilen-Menü „Bild sichern“ oder „Video sichern“ wählst."
         # v1.10.114: optionaler Standort für die Wetter-Begrüssung auf der Startseite.
         NSLocationWhenInUseUsageDescription: "NimShare nutzt deinen ungefähren Standort nur für eine freundliche Wetter-Begrüssung auf der Startseite. Optional — die App funktioniert ohne."
         # v2.0.5: biometrisches App-Schloss (Face ID). Übersetzungen der

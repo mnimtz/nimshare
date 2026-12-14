@@ -16,7 +16,10 @@ extension Color {
     static func hashTint(_ s: String) -> Color {
         var h: UInt64 = 5381
         for b in s.utf8 { h = ((h << 5) &+ h) &+ UInt64(b) }
-        let hue = Double(h % 360) / 360.0
-        return Color(hue: hue, saturation: 0.45, brightness: 0.82)
+        // Richtung B: nur Blautöne (Business-Stil) statt Regenbogen — Hue 0,56–0,66,
+        // Helligkeit leicht gestreut, damit Avatare unterscheidbar bleiben.
+        let hue = 0.56 + Double(h % 11) / 100.0
+        let bright = 0.52 + Double((h / 11) % 5) * 0.06
+        return Color(hue: hue, saturation: 0.62, brightness: bright)
     }
 }

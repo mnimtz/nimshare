@@ -17,7 +17,8 @@ struct AiConsentSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     HStack(spacing: 12) {
-                        Text("✨").font(.system(size: 40))
+                        Image(systemName: "sparkles").font(.system(size: 26, weight: .semibold)).foregroundStyle(Theme.cyan)
+                            .frame(width: 52, height: 52).background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.cyan.opacity(0.1)))
                         VStack(alignment: .leading, spacing: 2) {
                             Text("KI-Verarbeitung aktivieren?")
                                 .font(.title3.weight(.semibold))
@@ -38,7 +39,7 @@ struct AiConsentSheet: View {
                             .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                         if let info = auth.aiProviderInfo {
                             HStack(spacing: 8) {
-                                Text("🛰")
+                                Image(systemName: "server.rack").foregroundStyle(Theme.cyan)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(providerDisplayName(info.provider))
                                         .font(.body.weight(.semibold))

@@ -27,17 +27,17 @@ struct SignaturesView: View {
                 let abandoned = items.filter { $0.status == "Declined" || $0.status == "Cancelled" }
                 List {
                     if !active.isEmpty {
-                        Section("🔄 In Bearbeitung") {
+                        Section("In Bearbeitung") {
                             ForEach(active) { r in rowLink(r) }
                         }
                     }
                     if !completed.isEmpty {
-                        Section("✅ Abgeschlossen") {
+                        Section("Abgeschlossen") {
                             ForEach(completed) { r in rowLink(r) }
                         }
                     }
                     if !abandoned.isEmpty {
-                        Section("✕ Abgelehnt / abgebrochen") {
+                        Section("Abgelehnt / abgebrochen") {
                             ForEach(abandoned) { r in rowLink(r) }
                         }
                     }
@@ -339,8 +339,8 @@ struct NewSignatureRequestSheet: View {
                 TextField("E-Mail", text: $newEmail).keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled()
                 TextField("Name", text: $newName)
                 Picker("Rolle", selection: $newRole) {
-                    Text("✍ Unterzeichner").tag("Signer")
-                    Text("👁 Nur lesen").tag("Viewer")
+                    Text("Unterzeichner").tag("Signer")
+                    Text("Nur lesen").tag("Viewer")
                 }
                 Button("+ Hinzufügen") { Task { await addParticipant() } }
                     .disabled(newEmail.isEmpty || newName.isEmpty)

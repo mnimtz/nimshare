@@ -94,7 +94,7 @@ struct BrowseRootView: View {
                 // Navy-Gradient bricht die Fläche auf.
                 Theme.heroGradient
                     .overlay(
-                        Circle().fill(Theme.yellow.opacity(0.35)).frame(width: 180)
+                        Circle().fill(Theme.cyanBright.opacity(0.28)).frame(width: 180)
                             .blur(radius: 30).offset(x: 110, y: -60)
                     )
                     .overlay(
@@ -178,7 +178,7 @@ struct BrowseRootView: View {
                 .font(.system(size: 20, weight: .bold))
                 .foregroundStyle(s.tint)
                 .frame(width: 40, height: 40)
-                .background(RoundedRectangle(cornerRadius: 12).fill(s.tint.opacity(0.14)))
+                .background(RoundedRectangle(cornerRadius: 12).fill(s.tint.opacity(0.10)))
             Text(s.title)
                 .font(TFont.titleS)
                 .foregroundStyle(Theme.textPrimary)
@@ -232,7 +232,7 @@ struct BrowseRootView: View {
             let localized: String = tile.scope.lowercased() == "personal" ? String(localized: "Persönlich")
                 : isPublic ? String(localized: "Öffentlich") : tile.scope.capitalized
             t.append(TileSpec(id: "lib-\(tile.id)", title: localized, subtitle: nil,
-                              icon: tile.systemImage, tint: isPublic ? Theme.cyan : Theme.navyFg,
+                              icon: tile.systemImage, tint: Theme.cyan,
                               dest: { AnyView(FolderBrowserView(scope: tile.scope, groupId: tile.groupId, path: "", title: localized)) }))
         }
         return t
@@ -247,23 +247,23 @@ struct BrowseRootView: View {
     private var overviewSpecs: [TileSpec] {
         var t: [TileSpec] = []
         // v2.1.0 (Codecheck): Titel über String(localized:), sonst immer Deutsch.
-        t.append(TileSpec(id: "fav", title: String(localized: "Favoriten"), subtitle: nil, icon: "star.fill", tint: Theme.yellow, dest: { AnyView(FavoritesView()) }))
+        t.append(TileSpec(id: "fav", title: String(localized: "Favoriten"), subtitle: nil, icon: "star.fill", tint: Theme.cyan, dest: { AnyView(FavoritesView()) }))
         // v1.11.42 — Marcus's Wunsch: Key-Store ("Lizenzverwaltung") war in
         // Profil versteckt, obwohl es ein Kernfeature ist — mit „Freigegeben"
         // getauscht (das zieht dafür nach Profil → Dateien um).
-        t.append(TileSpec(id: "keystore", title: String(localized: "Lizenzen"), subtitle: nil, icon: "key.fill", tint: Theme.navyFg, dest: { AnyView(KeyStoreView()) }))
+        t.append(TileSpec(id: "keystore", title: String(localized: "Lizenzen"), subtitle: nil, icon: "key.fill", tint: Theme.cyan, dest: { AnyView(KeyStoreView()) }))
         t.append(TileSpec(id: "links", title: String(localized: "Meine Links"), subtitle: nil, icon: "link", tint: Theme.cyan, dest: { AnyView(LinksView()) }))
-        t.append(TileSpec(id: "sign", title: String(localized: "Signaturen"), subtitle: nil, icon: "signature", tint: Theme.navyFg, dest: { AnyView(SignaturesView()) }))
+        t.append(TileSpec(id: "sign", title: String(localized: "Signaturen"), subtitle: nil, icon: "signature", tint: Theme.cyan, dest: { AnyView(SignaturesView()) }))
         // v1.11.63: "Aktivität" ist ins Profil/Einstellungen gewandert (dort
         // unter "Dateien"), hier steht dafür "Benutzerverwaltung" — admin-only,
         // 1:1-Parität mit /settings/users im Web (bislang nur Web-Feature).
         if auth.isAdmin {
-            t.append(TileSpec(id: "users", title: String(localized: "Benutzer"), subtitle: nil, icon: "person.2.fill", tint: Theme.navyFg, dest: { AnyView(UsersListView()) }))
+            t.append(TileSpec(id: "users", title: String(localized: "Benutzer"), subtitle: nil, icon: "person.2.fill", tint: Theme.cyan, dest: { AnyView(UsersListView()) }))
         }
         // v1.10.126: Papierkorb ist ins Profil gewandert, hier steht dafür die
         // v1.10.133: „Bookmarks" (vorher „Linksammlung" — kollidierte mit
         // „Meine Links"). Fixer Begriff in allen Sprachen.
-        t.append(TileSpec(id: "linkcol", title: String(localized: "Bookmarks"), subtitle: nil, icon: "bookmark.fill", tint: Theme.navyFg, dest: { AnyView(LinkCollectionView()) }))
+        t.append(TileSpec(id: "linkcol", title: String(localized: "Bookmarks"), subtitle: nil, icon: "bookmark.fill", tint: Theme.cyan, dest: { AnyView(LinkCollectionView()) }))
         return t
     }
 

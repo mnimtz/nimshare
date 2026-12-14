@@ -46,6 +46,16 @@ final class NimShareAPI: ObservableObject {
     /// AuthStore lädt darüber fehlende Benutzerdaten nach (Offline-Start).
     var onAuthorizedSuccess: (() -> Void)?
 
+    /// v2.1.0 (Codecheck 3, M3): eigene Session ohne HTTP-Cache. Mit
+    /// `URLSession.shared` landeten authentifizierte Antworten (Dateilisten,
+    /// Lizenzschlüssel, SAS-URLs) unverschlüsselt in Library/Caches/Cache.db.
+    static let session: URLSession = {
+        let c = URLSessionConfiguration.default
+        c.urlCache = nil
+        c.requestCachePolicy = .reloadIgnoringLocalCacheData
+        return URLSession(configuration: c)
+    }()
+
     // MARK: - Request builder
 
     private func request(_ method: String, _ path: String, query: [URLQueryItem] = [], body: Data? = nil, contentType: String? = nil, timeout: TimeInterval = 20) -> URLRequest {
@@ -53,7 +63,13 @@ final class NimShareAPI: ObservableObject {
         // URL fehl (praktisch unmöglich), ohne Query weitermachen statt abzustürzen.
         let base = baseURL.appendingPathComponent(path)
         var comp = URLComponents(url: base, resolvingAgainstBaseURL: false)
-        if !query.isEmpty { comp?.queryItems = query }
+        if !query.isEmpty {
+            comp?.queryItems = query
+            // v2.1.0 (Codecheck 3, M2): URLComponents lässt „+“ stehen, ASP.NET liest
+            // es als Leerzeichen (Ordner „Q1+Q2“, E-Mail „max+test@…“). Darum kodieren.
+            let q = comp?.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
+            comp?.percentEncodedQuery = q
+        }
         var req = URLRequest(url: comp?.url ?? base)
         req.httpMethod = method
         // v1.10.172: 20s Request-Timeout. Default ist 60s — bei unerreichbarem
@@ -79,7 +95,7 @@ final class NimShareAPI: ObservableObject {
 
     private func perform(_ req: URLRequest) async throws -> (Data, HTTPURLResponse) {
         do {
-            let (data, resp) = try await URLSession.shared.data(for: req)
+            let (data, resp) = try await Self.session.data(for: req)
             guard let http = resp as? HTTPURLResponse else {
                 throw ApiError.network("No HTTP response")
             }
@@ -126,7 +142,7 @@ final class NimShareAPI: ObservableObject {
     /// aufgeräumten nimshare-tmp-Ordner. Rückgabe: lokale Datei-URL.
     private func performDownload(_ req: URLRequest, fallbackName: String) async throws -> URL {
         do {
-            let (tmp, resp) = try await URLSession.shared.download(for: req)
+            let (tmp, resp) = try await Self.session.download(for: req)
             defer { try? FileManager.default.removeItem(at: tmp) }
             guard let http = resp as? HTTPURLResponse else {
                 throw ApiError.network("No HTTP response")
@@ -1382,7 +1398,7 @@ final class NimShareAPI: ObservableObject {
             // v2.0.7 (Audit): das frühere try? schluckte JEDEN Fehler vor den
             // Cancellation-Catches — die waren toter Code, ein Abbruch kam als
             // "No HTTP response" an. Jetzt propagieren Fehler in die Catches.
-            let (d, r) = try await URLSession.shared.data(for: req)
+            let (d, r) = try await Self.session.data(for: req)
             guard let http = r as? HTTPURLResponse else {
                 throw ApiError.network("No HTTP response")
             }

@@ -28,11 +28,11 @@ struct LinkReportView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: Theme.Space.lg) {
                         statTiles(r)
-                        aggregateCard(title: "🌍 Länder", rows: r.countries, keyPrefix: { Self.countryFlag($0) })
-                        aggregateCard(title: "🏙 Städte", rows: r.cities)
-                        aggregateCard(title: "📱 Geräte", rows: r.devices, keyPrefix: { deviceIcon($0) })
-                        aggregateCard(title: "🕒 Zeitzonen", rows: r.timezones, monospace: true)
-                        aggregateCard(title: "🔗 Herkunft", rows: r.referrers, monospace: true)
+                        aggregateCard(title: "Länder", rows: r.countries, keyPrefix: { Self.countryFlag($0) })
+                        aggregateCard(title: "Städte", rows: r.cities)
+                        aggregateCard(title: "Geräte", rows: r.devices, keySymbol: { deviceIcon($0) })
+                        aggregateCard(title: "Zeitzonen", rows: r.timezones, monospace: true)
+                        aggregateCard(title: "Herkunft", rows: r.referrers, monospace: true)
                         heatmapCard(r.hourHeatmap)
                         eventsCard(r)
                     }
@@ -41,7 +41,7 @@ struct LinkReportView: View {
                 .background(Theme.bgGradient.ignoresSafeArea())
             }
         }
-        .navigationTitle("📊 \(slug)")
+        .navigationTitle(slug)
         .navigationBarTitleDisplayMode(.inline)
         .task { await load() }
         .refreshable { await load() }
@@ -73,6 +73,7 @@ struct LinkReportView: View {
     private func aggregateCard(title: LocalizedStringKey,
                                rows: [NimShareAPI.LinkReportCountRow],
                                keyPrefix: ((String) -> String)? = nil,
+                               keySymbol: ((String) -> String)? = nil,
                                monospace: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title).font(TFont.titleS).foregroundStyle(Theme.textPrimary)
@@ -84,6 +85,7 @@ struct LinkReportView: View {
                     let pct = total == 0 ? 0 : Double(r.count) / Double(total)
                     HStack(spacing: 8) {
                         if let prefix = keyPrefix { Text(prefix(r.key)).font(.body) }
+                        if let sym = keySymbol { Image(systemName: sym(r.key)).font(.caption).foregroundStyle(Theme.textSecondary).frame(width: 18) }
                         Text(r.key)
                             .font(monospace ? .caption.monospaced() : TFont.caption)
                             .foregroundStyle(Theme.textPrimary)
@@ -107,10 +109,10 @@ struct LinkReportView: View {
 
     @ViewBuilder
     private func heatmapCard(_ cells: [NimShareAPI.LinkReportHeatCell]) -> some View {
-        let dayLabels = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"]
+        let dayLabels = Calendar.current.shortWeekdaySymbols  // So…Sa, lokalisiert
         let maxCount = max(1, cells.map(\.count).max() ?? 1)
         VStack(alignment: .leading, spacing: 6) {
-            Text("🔥 Peak-Zeiten · letzte 30 Tage (UTC)").font(TFont.titleS).foregroundStyle(Theme.textPrimary)
+            Text("Peak-Zeiten · letzte 30 Tage (UTC)").font(TFont.titleS).foregroundStyle(Theme.textPrimary)
             ScrollView(.horizontal, showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 3) {
@@ -156,7 +158,7 @@ struct LinkReportView: View {
             } else {
                 ForEach(Array(r.recentEvents.prefix(60).enumerated()), id: \.offset) { _, e in
                     HStack(spacing: 8) {
-                        Text(kindIcon(e.kind)).font(.body)
+                        Image(systemName: kindIcon(e.kind)).font(.callout).foregroundStyle(Theme.cyan).frame(width: 22)
                         VStack(alignment: .leading, spacing: 1) {
                             Text(e.at.formatted(date: .abbreviated, time: .shortened)).font(TFont.caption).foregroundStyle(Theme.textPrimary)
                             HStack(spacing: 6) {
@@ -164,7 +166,7 @@ struct LinkReportView: View {
                                     Text(loc).font(TFont.caption).foregroundStyle(Theme.textSecondary)
                                 }
                                 if let d = e.deviceType, d != "Unknown", !d.isEmpty {
-                                    Text(deviceIcon(d)).font(.caption2)
+                                    Image(systemName: deviceIcon(d)).font(.caption2).foregroundStyle(Theme.textSecondary)
                                 }
                                 if r.storeFullIp, let ip = e.ipAddress {
                                     Text(ip).font(.caption2.monospaced()).foregroundStyle(Theme.textTertiary)
@@ -197,19 +199,19 @@ struct LinkReportView: View {
 
     private func kindIcon(_ kind: String) -> String {
         switch kind {
-        case "Download": return "⬇️"
-        case "PasswordFail": return "🔒"
-        default: return "👁"
+        case "Download": return "arrow.down.circle"
+        case "PasswordFail": return "lock"
+        default: return "eye"
         }
     }
 
     private func deviceIcon(_ d: String) -> String {
         switch d {
-        case "Desktop": return "🖥"
-        case "Mobile": return "📱"
-        case "Tablet": return "📲"
-        case "Bot": return "🤖"
-        default: return "❔"
+        case "Desktop": return "desktopcomputer"
+        case "Mobile": return "iphone"
+        case "Tablet": return "ipad"
+        case "Bot": return "cpu"
+        default: return "questionmark.circle"
         }
     }
 

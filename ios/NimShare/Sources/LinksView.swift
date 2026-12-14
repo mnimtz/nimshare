@@ -75,17 +75,17 @@ struct LinksView: View {
                         ? visible.filter { $0.scope == "public" }
                         : visible.filter { $0.isPublic == true }
                     if !privateLinks.isEmpty {
-                        Section("👤 Privat") {
+                        Section("Privat") {
                             ForEach(privateLinks) { linkRow($0) }
                         }
                     }
                     if !groupLinks.isEmpty {
-                        Section("👥 Gruppen") {
+                        Section("Gruppen") {
                             ForEach(groupLinks) { linkRow($0) }
                         }
                     }
                     if !publicLinks.isEmpty {
-                        Section("🌍 Öffentlich") {
+                        Section("Öffentlich") {
                             ForEach(publicLinks) { linkRow($0) }
                         }
                     }
@@ -98,7 +98,7 @@ struct LinksView: View {
                     }
                     let subdomainUploadLinks = visibleUploads.filter { ($0.subdomainUrl?.isEmpty == false) }
                     if !subdomainShareLinks.isEmpty || !subdomainUploadLinks.isEmpty {
-                        Section("🌐 Subdomains") {
+                        Section("Subdomains") {
                             ForEach(subdomainShareLinks) { linkRow($0) }
                             ForEach(subdomainUploadLinks) { uploadRequestRow($0) }
                         }
@@ -214,7 +214,7 @@ struct LinksView: View {
         let primaryUrl = u.subdomainUrl ?? ""
         return VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
-                Text("📥 \(u.targetFolder ?? u.slug)").font(TFont.titleS).foregroundStyle(Theme.textPrimary)
+                Label(u.targetFolder ?? u.slug, systemImage: "tray.and.arrow.down").font(TFont.titleS).foregroundStyle(Theme.textPrimary)
                 if u.isRevoked { miniChip("widerrufen", Theme.danger2) }
             }
             Text(primaryUrl).font(TFont.caption).foregroundStyle(Theme.textSecondary).lineLimit(1)

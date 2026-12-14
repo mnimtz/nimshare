@@ -161,7 +161,7 @@ struct PermissionsSheet: View {
             }
             .scrollContentBackground(.hidden)
             .background(Theme.bgGradient.ignoresSafeArea())
-            .navigationTitle("🔒 Berechtigungen")
+            .navigationTitle("Berechtigungen")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

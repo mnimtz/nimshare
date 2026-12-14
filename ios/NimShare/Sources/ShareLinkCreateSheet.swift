@@ -119,7 +119,7 @@ struct ShareLinkCreateSheet: View {
                 if !isPermanent {
                     DatePicker("Läuft ab am", selection: $expiryDate, in: Date()..., displayedComponents: [.date, .hourAndMinute])
                 }
-                Toggle("♾️ Dauerhaft (nie ablaufen)", isOn: $isPermanent)
+                Toggle("Dauerhaft (nie ablaufen)", isOn: $isPermanent)
             }
             Section("Nachricht (optional)") {
                 TextField("Kurze Nachricht für den Empfänger", text: $message, axis: .vertical)
@@ -477,7 +477,7 @@ struct UploadRequestCreateSheet: View {
                 if !isPermanent {
                     DatePicker("Läuft ab am", selection: $expiryDate, in: Date()..., displayedComponents: [.date, .hourAndMinute])
                 }
-                Toggle("♾️ Dauerhaft (nie ablaufen)", isOn: $isPermanent)
+                Toggle("Dauerhaft (nie ablaufen)", isOn: $isPermanent)
             }
             Section("Nachricht an den Empfänger") {
                 TextField("Was soll hochgeladen werden?", text: $message, axis: .vertical)

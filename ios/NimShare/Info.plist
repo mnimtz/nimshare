@@ -40,6 +40,8 @@
 	<string>NimShare nutzt Face ID, um deine Sitzung beim Öffnen der App zu entsperren.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>NimShare nutzt deinen ungefähren Standort nur für eine freundliche Wetter-Begrüssung auf der Startseite. Optional — die App funktioniert ohne.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>NimShare speichert Bilder und Videos nur dann in deiner Fotomediathek, wenn du im Teilen-Menü „Bild sichern“ oder „Video sichern“ wählst.</string>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UISupportedInterfaceOrientations</key>

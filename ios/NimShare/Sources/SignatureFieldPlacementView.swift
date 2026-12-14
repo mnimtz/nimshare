@@ -24,6 +24,7 @@ struct SignatureFieldPlacementView: View {
     @State private var pdf: PDFDocument?
     @State private var loading = true
     @State private var error: String?
+    @State private var fieldError: String?
     @State private var currentPage = 0
 
     @State private var selectedParticipantId: UUID?
@@ -68,10 +69,10 @@ struct SignatureFieldPlacementView: View {
                     .tint(Theme.navy)
                     Spacer()
                     Menu {
-                        Button("✍ Unterschrift") { selectedType = "Signature" }
-                        Button("🔤 Text") { selectedType = "Text" }
-                        Button("📅 Datum") { selectedType = "Date" }
-                        Button("☑ Checkbox") { selectedType = "Checkbox" }
+                        Button("Unterschrift") { selectedType = "Signature" }
+                        Button("Text") { selectedType = "Text" }
+                        Button("Datum") { selectedType = "Date" }
+                        Button("Checkbox") { selectedType = "Checkbox" }
                     } label: {
                         Label(typeLabel(selectedType), systemImage: "square.dashed")
                     }
@@ -128,6 +129,9 @@ struct SignatureFieldPlacementView: View {
         }
         .background(Theme.bgGradient.ignoresSafeArea())
         .task { await load() }
+        .alert("Fehler", isPresented: Binding(get: { fieldError != nil }, set: { if !$0 { fieldError = nil } })) {
+            Button("OK", role: .cancel) { fieldError = nil }
+        } message: { Text(fieldError ?? "") }
         .onAppear {
             if selectedParticipantId == nil { selectedParticipantId = signers.first?.serverId }
         }
@@ -136,10 +140,10 @@ struct SignatureFieldPlacementView: View {
     // v2.1.0 (Codecheck): LocalizedStringKey statt String (war immer Deutsch).
     private func typeLabel(_ t: String) -> LocalizedStringKey {
         switch t {
-        case "Text": return "🔤 Text"
-        case "Date": return "📅 Datum"
-        case "Checkbox": return "☑ Checkbox"
-        default: return "✍ Unterschrift"
+        case "Text": return "Text"
+        case "Date": return "Datum"
+        case "Checkbox": return "Checkbox"
+        default: return "Unterschrift"
         }
     }
 
@@ -171,7 +175,8 @@ struct SignatureFieldPlacementView: View {
             fields.append(PlacedField(id: fieldId, participantId: pid, type: selectedType,
                                        page: pageIndex + 1, x: rect.minX, y: rect.minY,
                                        width: rect.width, height: rect.height))
-        } catch { /* Feld bleibt einfach ungesetzt, User kann erneut ziehen */ }
+        } catch is CancellationError {
+        } catch let ex { fieldError = ex.localizedDescription }  // Codecheck 3, N5: nicht mehr still
     }
 
     private func deleteField(_ field: PlacedField) async {
@@ -179,7 +184,8 @@ struct SignatureFieldPlacementView: View {
         do {
             try await api.removeSignatureField(requestId, fieldId: field.id)
             fields.removeAll { $0.id == field.id }
-        } catch { /* bleibt sichtbar, User kann erneut versuchen */ }
+        } catch is CancellationError {
+        } catch let ex { fieldError = ex.localizedDescription }
     }
 }
 
@@ -295,14 +301,14 @@ private struct PageCanvas: View {
             .strokeBorder(Theme.cyan, style: StrokeStyle(lineWidth: 2, dash: [5, 3]))
             .background(RoundedRectangle(cornerRadius: 4).fill(Theme.cyan.opacity(0.12)))
             .frame(width: max(r.width, 1), height: max(r.height, 1))
-            .overlay(Text(icon(for: kind)).font(.caption))
+            .overlay(Image(systemName: icon(for: kind)).font(.caption).foregroundStyle(Theme.cyan))
     }
     private func icon(for kind: String) -> String {
         switch kind {
-        case "Text": return "🔤"
-        case "Date": return "📅"
-        case "Checkbox": return "☑"
-        default: return "✍"
+        case "Text": return "textformat"
+        case "Date": return "calendar"
+        case "Checkbox": return "checkmark.square"
+        default: return "signature"
         }
     }
 
