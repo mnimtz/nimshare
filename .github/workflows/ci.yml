@@ -14,19 +14,28 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: VERSION file must match latest git tag
+      - name: VERSION passt zu den Git-Tags
         run: |
-          # When the newest tag reachable from HEAD is vX.Y.Z, the /VERSION
-          # file must read exactly X.Y.Z — otherwise the footer will lie about
-          # which build actually shipped.
-          if ! [ -f VERSION ]; then echo "VERSION file missing" && exit 1; fi
+          # Die Fußzeile zeigt /VERSION an, darum darf sie nicht lügen.
+          # v1.12.25: Vorher musste VERSION immer exakt dem letzten Tag
+          # entsprechen — das schlug bei jedem Pull Request fehl, weil der
+          # Tag erst nach dem Merge gesetzt wird. Jetzt:
+          #  - Commit trägt selbst einen Tag vX.Y.Z → VERSION muss X.Y.Z sein.
+          #  - sonst → VERSION darf nicht kleiner als der letzte Tag sein.
+          if ! [ -f VERSION ]; then echo "::error::VERSION fehlt" && exit 1; fi
           FILE=$(tr -d '[:space:]' < VERSION)
-          TAG=$(git describe --tags --abbrev=0 2>/dev/null | sed 's/^v//' || echo "")
-          if [ -n "$TAG" ] && [ "$FILE" != "$TAG" ]; then
-            echo "::error::VERSION file ($FILE) does not match latest git tag ($TAG). Bump /VERSION together with tagging."
+          HEAD_TAG=$(git tag --points-at HEAD --list 'v*.*.*' | sed 's/^v//' | sort -V | tail -1)
+          LAST_TAG=$(git describe --tags --abbrev=0 --match 'v*.*.*' 2>/dev/null | sed 's/^v//' || true)
+          if [ -n "$HEAD_TAG" ]; then
+            if [ "$FILE" != "$HEAD_TAG" ]; then
+              echo "::error::VERSION ($FILE) passt nicht zum Tag dieses Commits (v$HEAD_TAG)."
+              exit 1
+            fi
+          elif [ -n "$LAST_TAG" ] && [ "$(printf '%s\n%s\n' "$LAST_TAG" "$FILE" | sort -V | head -1)" != "$LAST_TAG" ]; then
+            echo "::error::VERSION ($FILE) ist kleiner als der letzte Tag (v$LAST_TAG)."
             exit 1
           fi
-          echo "VERSION=$FILE, latest tag=$TAG — OK"
+          echo "VERSION=$FILE, Tag am Commit=${HEAD_TAG:-keiner}, letzter Tag=${LAST_TAG:-keiner} — OK"
 
       - name: Setup .NET 10
         uses: actions/setup-dotnet@v4
