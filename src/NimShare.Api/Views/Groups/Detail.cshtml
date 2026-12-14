@@ -142,7 +142,7 @@
                 <tr>
                     <td>@f.Name</td>
                     <td>@Bytes(f.SizeBytes)</td>
-                    <td class="muted">@f.CreatedAt.ToString("u")</td>
+                    <td class="muted">@UiFormat.When(f.CreatedAt)</td>
                     <td class="muted">@f.Owner.DisplayName</td>
                 </tr>
             }

@@ -143,7 +143,7 @@
         {
             <div class="card" id="serialCard" style="margin-top:var(--sp-4);background:var(--tw-gray-100)">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);flex-wrap:wrap">
-                    <strong>🔑 @T["landing.serial.title"]</strong>
+                    <strong>@T["landing.serial.title"]</strong>
                     <div style="display:flex;gap:var(--sp-2)">
                         <button type="button" class="btn btn-ghost btn-sm" id="serialRevealBtn" onclick="serialReveal()">@T["landing.serial.reveal_button"]</button>
                         <button type="button" class="btn btn-ghost btn-sm" id="serialEmailToggleBtn" onclick="serialToggleEmail()">@T["landing.serial.email_button"]</button>
@@ -230,7 +230,7 @@
                wie File-Landing. v1.12.22: Passwort via Session-Gate, kein
                Body-Passwort mehr (siehe Seriennummer-Karte oben im File). *@
             <div class="card" id="keystoreCard" style="margin-top:var(--sp-4);background:var(--tw-gray-100)">
-                <strong>🔑 @T["landing.keystore.title"]</strong>
+                <strong>@T["landing.keystore.title"]</strong>
                 <p class="muted" style="margin:6px 0 0;font-size:.88rem">@T["landing.keystore.lede"]</p>
                 <div class="field" style="max-width:340px;margin-top:8px">
                     <label for="keystoreEmailInput">@T["landing.keystore.email_placeholder"]</label>
@@ -273,7 +273,7 @@
                     const a = document.createElement('a');
                     a.href = d.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
                     a.className = 'btn btn-ghost btn-sm';
-                    a.textContent = (d.isFile ? '📄 ' : '🔗 ') + d.label;
+                    a.textContent = (d.isFile ? '' : '') + d.label;
                     wrap.appendChild(a);
                 });
                 out.appendChild(wrap);
@@ -358,7 +358,7 @@
             </style>
             <div class="gal-map-card">
                 <div class="gal-map-head">
-                    <span><b>📍 @T["landing.gallery.map.title"]</b></span>
+                    <span><b>@T["landing.gallery.map.title"]</b></span>
                     <span class="muted">@string.Format(T["landing.gallery.map.count"].Value, Model.GeoPoints.Count, Model.Files.Count(f => IsImage(f.ContentType)))</span>
                 </div>
                 <div class="gal-map" id="galMap"></div>
@@ -562,7 +562,7 @@
             @if (Model.AllowUploads)
             {
                 <div class="gal-upload" id="galUploadDrop">
-                    <label for="galUploadPick" class="pick">📸 @T["landing.gallery.upload.button"]</label>
+                    <label for="galUploadPick" class="pick">@T["landing.gallery.upload.button"]</label>
                     <input type="file" id="galUploadPick" accept="image/*,video/*" multiple />
                     <div class="gal-hint">@T["landing.gallery.upload.hint"]</div>
                     <div class="gal-progress" id="galUploadProgress"></div>
@@ -618,7 +618,7 @@
                     lastRelPath = f.RelPath;
                     @if (!string.IsNullOrEmpty(f.RelPath))
                     {
-                        <div style="margin:12px 0 4px;font-weight:600;font-size:.85rem;color:var(--tw-muted-blue)">📁 @f.RelPath.Replace("/", " / ")</div>
+                        <div style="margin:12px 0 4px;font-weight:600;font-size:.85rem;color:var(--tw-muted-blue)">@f.RelPath.Replace("/", " / ")</div>
                     }
                 }
                 <div class="folder-file-row">
@@ -728,7 +728,7 @@
                     + '<div style="margin-top:14px">' + escapeHtml(name) + '</div>'
                     + '<small style="opacity:.75">' + escapeHtml(T_thumb_pending) + '</small></div>';
                 document.getElementById('galLBInfo').innerHTML =
-                    '<b>' + escapeHtml(name) + '</b> · <span style="opacity:.8">⏳ ' + escapeHtml(T_thumb_pending) + '</span>';
+                    '<b>' + escapeHtml(name) + '</b> · <span style="opacity:.8">' + escapeHtml(T_thumb_pending) + '</span>';
                 galEnsurePolling();
                 return;
             }

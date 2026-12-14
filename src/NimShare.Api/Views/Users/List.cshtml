@@ -178,11 +178,11 @@
                         {
                             <form method="post" action="/settings/users/invite/@i.Id/get-link" style="display:inline">
                                 @Html.AntiForgeryToken()
-                                <button type="submit" class="btn btn-ghost btn-sm" title="Neuen Link generieren und anzeigen">🔗 Link</button>
+                                <button type="submit" class="btn btn-ghost btn-sm" title="Neuen Link generieren und anzeigen">Link</button>
                             </form>
                             <form method="post" action="/settings/users/invite/@i.Id/resend" style="display:inline">
                                 @Html.AntiForgeryToken()
-                                <button type="submit" class="btn btn-ghost btn-sm" title="Email erneut senden (neuer Token)">📧 Neu senden</button>
+                                <button type="submit" class="btn btn-ghost btn-sm" title="Email erneut senden (neuer Token)">Neu senden</button>
                             </form>
                             <form method="post" action="/settings/users/invite/@i.Id/revoke" style="display:inline"
                                   data-confirm="@string.Format(T["users.invite.confirm_revoke"].Value, i.Email)">
@@ -330,7 +330,7 @@
                 <form method="post" action="/settings/users/@u.Id/delete" style="display:inline"
                       onsubmit='const f=this;event.preventDefault();(async()=>{if(await nimConfirm(@Json.Serialize(T["users.confirm.delete"].Value),{danger:true}))f.submit();})();return false;'>
     @Html.AntiForgeryToken()
-                    <button class="btn btn-ghost btn-sm" style="color:var(--status-critical)">🗑</button>
+                    <button class="btn btn-ghost btn-sm" style="color:var(--status-critical)">@NimIcons.Svg("trash", 16)</button>
                 </form>
             </td>
         </tr>

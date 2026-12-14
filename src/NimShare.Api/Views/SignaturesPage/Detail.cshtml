@@ -44,19 +44,19 @@
     <div class="row" style="gap:6px">
         @if (Model.Status == SignatureRequestStatus.Sent)
         {
-            <button class="btn btn-secondary" onclick="remindAll()">🔔 @T["sig.detail.remind_all"]</button>
+            <button class="btn btn-secondary" onclick="remindAll()">@T["sig.detail.remind_all"]</button>
             <button class="btn btn-ghost" style="color:var(--status-critical)" onclick="cancelReq()">✕ @T["sig.detail.cancel"]</button>
         }
         @if (Model.FinalFileId is Guid ff)
         {
-            <a class="btn btn-primary" href="/api/v1/signatures/@Model.Id/signed-pdf" target="_blank" rel="noopener">📥 @T["sig.signed_pdf"]</a>
+            <a class="btn btn-primary" href="/api/v1/signatures/@Model.Id/signed-pdf" target="_blank" rel="noopener">@T["sig.signed_pdf"]</a>
         }
         @* v1.10.85: Audit-Button — sichtbar ab Sent, weil ab da Events
            anfallen (Invited, Viewed…). Für Draft macht Audit noch keinen
            Sinn (die Timeline wäre leer). *@
         @if (Model.Status != SignatureRequestStatus.Draft)
         {
-            <a class="btn btn-secondary" href="/signatures/@Model.Id/audit">🔐 @T["sig.audit.button"]</a>
+            <a class="btn btn-secondary" href="/signatures/@Model.Id/audit">@T["sig.audit.button"]</a>
         }
     </div>
 </div>
@@ -92,14 +92,14 @@
                     <div style="font-weight:600">@p.Name</div>
                     <div class="muted" style="font-size:.8rem">@p.Email</div>
                     <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;font-size:.82rem">
-                        <span class="chip">🌍 @loc</span>
+                        <span class="chip">@loc</span>
                         @if (!string.IsNullOrEmpty(a.DeviceType) && a.DeviceType != "Unknown")
                         {
-                            <span class="chip">📱 @a.DeviceType</span>
+                            <span class="chip">@a.DeviceType</span>
                         }
                         @if (!string.IsNullOrEmpty(a.Timezone))
                         {
-                            <span class="chip">🕐 @a.Timezone</span>
+                            <span class="chip">@a.Timezone</span>
                         }
                     </div>
                     <div class="muted" style="font-size:.75rem;margin-top:6px">@a.At.ToString("yyyy-MM-dd HH:mm 'UTC'")</div>
@@ -147,18 +147,18 @@
                     {
                         if (inv.Note == "invited")
                         {
-                            emailBadge = "✉ " + @T["sig.detail.email_sent"].Value;
+                            emailBadge = "" + @T["sig.detail.email_sent"].Value;
                             emailBadgeCls = "chip-ok";
                         }
                         else if (inv.Note != null && inv.Note.StartsWith("email-failed:"))
                         {
                             emailError = inv.Note["email-failed:".Length..].Trim();
-                            emailBadge = "⚠ " + @T["sig.email_failed_short"].Value;
+                            emailBadge = "" + @T["sig.email_failed_short"].Value;
                             emailBadgeCls = "chip-critical";
                         }
                         else if (inv.Note != null && inv.Note.Contains("reminder"))
                         {
-                            emailBadge = "🔔 " + @T["sig.detail.reminder_sent"].Value;
+                            emailBadge = "" + @T["sig.detail.reminder_sent"].Value;
                             emailBadgeCls = "chip-warn";
                         }
                     }
@@ -170,11 +170,11 @@
                         <td>
                             @if (p.Role == SignatureParticipantRole.Signer)
                             {
-                                <span>✍ @T["sig.new.chip_signer"]</span>
+                                <span>@T["sig.new.chip_signer"]</span>
                             }
                             else
                             {
-                                <span>👁 @T["sig.new.chip_viewer"]</span>
+                                <span>@T["sig.new.chip_viewer"]</span>
                             }
                         </td>
                         <td><span class="chip @partChip.cls">@partChip.label</span></td>
@@ -184,7 +184,7 @@
                         <td>
                             @if (Model.Status == SignatureRequestStatus.Sent && p.Status != SignatureParticipantStatus.Signed && p.Status != SignatureParticipantStatus.Declined)
                             {
-                                <button class="btn btn-ghost btn-sm" onclick="remindOne('@p.Id')">🔔 @T["sig.detail.remind"]</button>
+                                <button class="btn btn-ghost btn-sm" onclick="remindOne('@p.Id')">@T["sig.detail.remind"]</button>
                             }
                         </td>
                     </tr>
@@ -225,7 +225,7 @@
                         var p = Model.Participants.FirstOrDefault(x => x.Id == f.ParticipantId);
                         var typeLabel = f.Type switch
                         {
-                            SignatureFieldType.Signature => "✍ " + @T["sig.new.type_signature"].Value.Replace("✍ ", ""),
+                            SignatureFieldType.Signature => "" + @T["sig.new.type_signature"].Value.Replace("", ""),
                             SignatureFieldType.Text => @T["sig.new.type_text"].Value,
                             SignatureFieldType.Date => @T["sig.new.type_date"].Value,
                             SignatureFieldType.Checkbox => @T["sig.new.type_checkbox"].Value,
@@ -303,7 +303,7 @@
                         @if (pieces.Count > 0)
                         {
                             <div class="muted" style="font-size:11px;margin-top:2px">
-                                <span title="Forensic info">🌐 @string.Join(" · ", pieces)</span>
+                                <span title="Forensic info">@string.Join(" · ", pieces)</span>
                             </div>
                         }
                     </div>
@@ -316,10 +316,10 @@
             <h2 class="card-title">@T["sig.detail.document"]</h2>
             <p class="muted">@Model.SourceFile?.Name (@((Model.SourceFile?.SizeBytes ?? 0) / 1024) KB)</p>
             <div class="actions">
-                <a class="btn btn-secondary" href="/api/v1/signatures/@Model.Id/source-pdf" target="_blank">📄 @T["sig.detail.view_source"]</a>
+                <a class="btn btn-secondary" href="/api/v1/signatures/@Model.Id/source-pdf" target="_blank">@T["sig.detail.view_source"]</a>
                 @if (Model.FinalFileId is Guid finalId)
                 {
-                    <a class="btn btn-primary" href="/api/v1/signatures/@Model.Id/signed-pdf" target="_blank" rel="noopener">📥 @T["sig.signed_pdf"]</a>
+                    <a class="btn btn-primary" href="/api/v1/signatures/@Model.Id/signed-pdf" target="_blank" rel="noopener">@T["sig.signed_pdf"]</a>
                 }
             </div>
         </div>

@@ -96,7 +96,7 @@
                     <div class="field" id="shareSubdomainWrap" style="display:none">
                         <label style="display:flex;align-items:center;gap:8px;font-weight:400;cursor:pointer">
                             <input type="checkbox" id="shareSubdomainOn" onchange="onSubdomainToggle('share')"/>
-                            <span>🌐 @T["share.subdomain.enable"]</span>
+                            <span>@T["share.subdomain.enable"]</span>
                         </label>
                         <div id="shareSubdomainFieldWrap" style="display:none;margin-top:8px">
                             <label for="shareSubdomainSlug" style="font-size:.85rem">@T["share.subdomain.field_label"]</label>
@@ -128,7 +128,7 @@
                         <div class="helper">@T["links.expiry_default_hint"]</div>
                         <label style="font-weight:400;display:flex;align-items:center;gap:8px;margin-top:6px;cursor:pointer">
                             <input type="checkbox" id="sharePermanent" onchange="onPermanentToggle('share')"/>
-                            <span>♾️ @T["links.permanent_label"]</span>
+                            <span>@T["links.permanent_label"]</span>
                         </label>
                     </div>
                 </div>
@@ -207,7 +207,7 @@
                     <label id="shareGpsMapRow" style="display:none;gap:8px;align-items:flex-start;font-weight:400;cursor:pointer;margin-top:10px;padding-left:12px;border-left:2px solid rgba(11,37,82,0.15)">
                         <input type="checkbox" id="shareShowGpsMap" checked style="margin-top:4px"/>
                         <span>
-                            <div style="font-weight:600">📍 @T["share.gallery.gps_map_label"]</div>
+                            <div style="font-weight:600">@T["share.gallery.gps_map_label"]</div>
                             <div class="muted" style="font-size:.88rem;margin-top:2px">@T["share.gallery.gps_map_hint"]</div>
                         </span>
                     </label>
@@ -287,14 +287,14 @@
         <div id="shareResult" style="display:none;margin-top:var(--sp-4)">
             <div class="modal-result">
                 <input id="shareUrl" readonly/>
-                <button class="btn btn-ghost" onclick="copyShareUrl()">📋</button>
+                <button class="btn btn-ghost" onclick="copyShareUrl()">@NimIcons.Svg("copy", 16)</button>
             </div>
             @* v1.11.0: Zusätzliche Subdomain-URL, wenn der Link eine hat. *@
             <div id="shareSubdomainResult" style="display:none;margin-top:8px">
-                <label style="font-size:.85rem">🌐 @T["share.subdomain.link_label"]</label>
+                <label style="font-size:.85rem">@T["share.subdomain.link_label"]</label>
                 <div class="modal-result">
                     <input id="shareSubdomainUrl" readonly/>
-                    <button class="btn btn-ghost" onclick="copySubdomainResultUrl('shareSubdomainUrl')">📋</button>
+                    <button class="btn btn-ghost" onclick="copySubdomainResultUrl('shareSubdomainUrl')">@NimIcons.Svg("copy", 16)</button>
                 </div>
             </div>
         </div>
@@ -334,7 +334,7 @@
                     <div class="field" id="urSubdomainWrap" style="display:none">
                         <label style="display:flex;align-items:center;gap:8px;font-weight:400;cursor:pointer">
                             <input type="checkbox" id="urSubdomainOn" onchange="onSubdomainToggle('ur')"/>
-                            <span>🌐 @T["share.subdomain.enable"]</span>
+                            <span>@T["share.subdomain.enable"]</span>
                         </label>
                         <div id="urSubdomainFieldWrap" style="display:none;margin-top:8px">
                             <label for="urSubdomainSlug" style="font-size:.85rem">@T["share.subdomain.field_label"]</label>
@@ -366,7 +366,7 @@
                         <div class="helper">@T["links.expiry_default_hint"]</div>
                         <label style="font-weight:400;display:flex;align-items:center;gap:8px;margin-top:6px;cursor:pointer">
                             <input type="checkbox" id="urPermanent" onchange="onPermanentToggle('ur')"/>
-                            <span>♾️ @T["links.permanent_label"]</span>
+                            <span>@T["links.permanent_label"]</span>
                         </label>
                     </div>
                 </div>
@@ -412,14 +412,14 @@
         <div id="urResult" style="display:none;margin-top:var(--sp-4)">
             <div class="modal-result">
                 <input id="urUrl" readonly/>
-                <button class="btn btn-ghost" onclick="copyUploadReqUrl()">📋</button>
+                <button class="btn btn-ghost" onclick="copyUploadReqUrl()">@NimIcons.Svg("copy", 16)</button>
             </div>
             @* v1.11.0: Zusätzliche Subdomain-URL, wenn die Anfrage eine hat. *@
             <div id="urSubdomainResult" style="display:none;margin-top:8px">
-                <label style="font-size:.85rem">🌐 @T["share.subdomain.link_label"]</label>
+                <label style="font-size:.85rem">@T["share.subdomain.link_label"]</label>
                 <div class="modal-result">
                     <input id="urSubdomainUrl" readonly/>
-                    <button class="btn btn-ghost" onclick="copySubdomainResultUrl('urSubdomainUrl')">📋</button>
+                    <button class="btn btn-ghost" onclick="copySubdomainResultUrl('urSubdomainUrl')">@NimIcons.Svg("copy", 16)</button>
                 </div>
             </div>
         </div>
@@ -463,7 +463,7 @@ function slugLiveCheck(inputId, statusId) {
                     // Server hätte den Wert bereinigt (z.B. "Foo Bar" → "foo-bar"),
                     // wir zeigen was tatsächlich gespeichert würde.
                     status.style.color = '#a68000';
-                    status.innerHTML = '⚠ ' +
+                    status.innerHTML = '' +
                         @Json.Serialize(T["slug.normalised_prefix"].Value) +
                         ' <code>' + escapeHtmlSlug(d.normalised) + '</code>';
                 } else {

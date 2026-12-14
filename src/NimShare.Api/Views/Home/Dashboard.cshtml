@@ -19,7 +19,7 @@
        KI-Instanz (Provider != Disabled) UND noch nicht consented. *@
     <div id="dashAiConsentBanner" class="card" style="display:none;margin-bottom:var(--sp-4);border-left:4px solid var(--tw-accent, #ffc600);background:linear-gradient(135deg, rgba(255,198,0,0.10), rgba(11,37,82,0.05));padding:var(--sp-4) var(--sp-5)">
         <div style="display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap">
-            <div style="font-size:2rem;line-height:1">✨</div>
+            <div class="ni-tile">@NimIcons.Svg("sparkles", 22)</div>
             <div style="flex:1;min-width:240px">
                 <div style="font-weight:700;font-size:1.05rem;color:var(--tw-primary)">@T["dashboard.ai_consent.title"]</div>
                 <div class="muted" id="dashAiConsentProvider" style="font-size:.85rem;margin-top:2px"></div>
@@ -164,7 +164,7 @@
                         <td>@f.Name</td>
                         <td>@Bytes(f.SizeBytes)</td>
                         <td class="muted">@f.ContentType</td>
-                        <td class="muted">@f.CreatedAt.ToString("u")</td>
+                        <td class="muted">@UiFormat.When(f.CreatedAt)</td>
                         <td>
                             <button type="button" class="btn btn-ghost btn-sm" data-id="@f.Id" data-name="@f.Name" onclick="quickShare(this.dataset.id, this.dataset.name)">@T["file.share"]</button>
                         </td>
@@ -194,7 +194,7 @@
                 <input type="text" id="qsUrl" readonly style="font-family:monospace;font-size:13px" onclick="this.select()"/>
             </div>
             <div class="actions" style="gap:8px">
-                <button class="btn btn-primary" id="qsCopy">📋 @T["common.copy"]</button>
+                <button class="btn btn-primary" id="qsCopy">@T["common.copy"]</button>
                 <a class="btn" id="qsManage" href="/links">@T["dashboard.share.manage"]</a>
                 <button type="button" class="btn btn-ghost" onclick="document.getElementById('quickShareDlg').close()">@T["common.close"]</button>
             </div>
@@ -268,7 +268,7 @@ async function quickShare(fileId, name) {
         document.getElementById('qsBusy').style.display = 'none';
         document.getElementById('qsResult').style.display = '';
         const cp = document.getElementById('qsCopy');
-        cp.textContent = '📋 ' + T.copy;
+        cp.textContent = '' + T.copy;
         cp.onclick = () => { navigator.clipboard.writeText(document.getElementById('qsUrl').value); cp.textContent = '✓ ' + T.copied; };
     } catch (e) {
         document.getElementById('qsBusy').style.display = 'none';

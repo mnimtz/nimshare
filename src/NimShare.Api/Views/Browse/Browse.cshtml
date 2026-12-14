@@ -154,17 +154,17 @@
 
         <div class="fm-bulkbar" id="bulkBar">
             <span class="count" id="bulkCount">0 @T["bulk.selected"]</span>
-            <button onclick="bulkZip()">📦 @T["bulk.download_zip"]</button>
+            <button onclick="bulkZip()">@T["bulk.download_zip"]</button>
             @if (canWrite) { <button onclick="openMoveModal()">↦ @T["bulk.move"]</button> }
             <button onclick="openCopyBulkModal()">⧉ @T["bulk.copy"]</button>
-            <button onclick="bulkDelete()">🗑 @T["bulk.delete"]</button>
+            <button onclick="bulkDelete()">@T["bulk.delete"]</button>
             <button onclick="clearSelection()" style="margin-left:auto">✕ @T["bulk.clear"]</button>
         </div>
 
         @if (!subs.Any() && !files.Any())
         {
             <div class="fm-empty">
-                <div class="fm-empty-art">📂</div>
+                <div class="fm-empty-art">@NimIcons.Svg("folder", 44)</div>
                 <div class="fm-empty-title">@T["browse.empty"]</div>
                 @if (canWrite)
                 {
@@ -210,7 +210,7 @@
                                     {
                                         @* v1.10.104: Schloss-Badge — signalisiert dass dieser Public-
                                            Ordner nur für explizit Berechtigte sichtbar ist. *@
-                                        <span class="ai-tag fm-badge-lock" title="@T["permissions.private_hint"]">🔒 @T["permissions.private"]</span>
+                                        <span class="ai-tag fm-badge-lock" title="@T["permissions.private_hint"]">@T["permissions.private"]</span>
                                     }
                                 </a>
                             </td>
@@ -224,7 +224,7 @@
                                        beenden → Handler stumm. Stattdessen den bereits Razor-kodierten
                                        data-name der Zeile zur Klickzeit auslesen. *@
                                     <button title="@T["actions.download_zip"]" aria-label="@T["actions.download_zip"]" onclick="event.stopPropagation();downloadFolderZip(this.closest('tr').dataset.id, this.closest('tr').dataset.name)">⬇</button>
-                                    <button title="@T["actions.share_link"]" aria-label="@T["actions.share_link"]" onclick="event.stopPropagation();openShareFolderModal('@sub.Id')">🔗</button>
+                                    <button title="@T["actions.share_link"]" aria-label="@T["actions.share_link"]" onclick="event.stopPropagation();openShareFolderModal('@sub.Id')">@NimIcons.Svg("link", 16)</button>
                                     @* v1.10.94: Direct-Share (Berechtigungen für User/Gruppen) auch als Hover-Icon.
                                        Marcus's Report: „in iOS kann ich Berechtigungen auf Ordner setzen, im Web nicht"
                                        — im Web WAR das nur über Rechtsklick erreichbar, der 🤝-Button fehlte in der
@@ -237,7 +237,7 @@
                                        liefert; der eigentliche Schutz sitzt serverseitig. *@
                                     @if (sub.Scope == FileScope.Public)
                                     {
-                                        <button title="@T["actions.permissions"]" aria-label="@T["actions.permissions"]" onclick="event.stopPropagation();openPermissionsModal('@sub.Id')">🔒</button>
+                                        <button title="@T["actions.permissions"]" aria-label="@T["actions.permissions"]" onclick="event.stopPropagation();openPermissionsModal('@sub.Id')">@NimIcons.Svg("lock", 16)</button>
                                     }
                                     <button title="@T["actions.request_upload"]" aria-label="@T["actions.request_upload"]" onclick="event.stopPropagation();openUploadRequestModal('@sub.Id')">📥</button>
                                     @if (canManage)
@@ -248,7 +248,7 @@
                                         <button title="@T["actions.rename"]" aria-label="@T["actions.rename"]"
                                                 onclick="event.stopPropagation();nimRenameFolder(this.closest('tr').dataset.id, this.closest('tr').dataset.name)">✎</button>
                                         <button title="@T["actions.delete"]" aria-label="@T["actions.delete"]"
-                                                onclick="event.stopPropagation();nimDeleteFolder(this.closest('tr').dataset.id, this.closest('tr').dataset.name, RETURN_URL)">🗑</button>
+                                                onclick="event.stopPropagation();nimDeleteFolder(this.closest('tr').dataset.id, this.closest('tr').dataset.name, RETURN_URL)">@NimIcons.Svg("trash", 16)</button>
                                     }
                                 </div>
                             </td>
@@ -266,7 +266,7 @@
                                     <span class="fm-name-text">@f.Name</span>
                                     @if (!string.IsNullOrEmpty(f.AiRiskFlag) && f.AiRiskFlag != "clean" && f.AiRiskFlag != "unknown")
                                     {
-                                        <span class="ai-risk" title="AI-detected risk">⚠ @f.AiRiskFlag</span>
+                                        <span class="ai-risk" title="AI-detected risk">@f.AiRiskFlag</span>
                                     }
                                     @if (!string.IsNullOrEmpty(f.AiTags))
                                     {
@@ -283,7 +283,7 @@
                             <td class="col-actions">
                                 <div class="fm-row-actions">
                                     <button title="@T["actions.download"]" aria-label="@T["actions.download"]" onclick="event.stopPropagation();downloadFile('@f.Id')">⬇</button>
-                                    <button title="@T["actions.share_link"]" aria-label="@T["actions.share_link"]" onclick="event.stopPropagation();openShareFileModal('@f.Id')">🔗</button>
+                                    <button title="@T["actions.share_link"]" aria-label="@T["actions.share_link"]" onclick="event.stopPropagation();openShareFileModal('@f.Id')">@NimIcons.Svg("link", 16)</button>
                                     @* v1.10.94: Direct-Share auch für Files als Hover-Icon *@
                                     <button title="@T["share.direct"]" aria-label="@T["share.direct"]" onclick="event.stopPropagation();openDirectShare({id:this.closest('tr').dataset.id, name:this.closest('tr').dataset.name, kind:'file'})">🤝</button>
                                     @if (canWrite) { <button title="@T["actions.move"]" aria-label="@T["actions.move"]" onclick="event.stopPropagation();openMoveSingle('@f.Id')">↦</button> }
@@ -292,7 +292,7 @@
                                        Server (CanDeleteAsync) entscheidet die eigentliche Berechtigung. *@
                                     <button title="@T["actions.rename"]" aria-label="@T["actions.rename"]"
                                             onclick="event.stopPropagation();nimRenameFile(this.closest('tr').dataset.id, this.closest('tr').dataset.name)">✎</button>
-                                    <button title="@T["actions.delete"]" aria-label="@T["actions.delete"]" onclick="event.stopPropagation();deleteFile('@f.Id')">🗑</button>
+                                    <button title="@T["actions.delete"]" aria-label="@T["actions.delete"]" onclick="event.stopPropagation();deleteFile('@f.Id')">@NimIcons.Svg("trash", 16)</button>
                                 </div>
                             </td>
                         </tr>
@@ -306,7 +306,7 @@
                                 <div class="fm-name" style="cursor:pointer" onclick="openPreview('@f.Id')">
                                     <span class="fm-icon fm-fmt">@FileIconSvg(f.Name)</span>
                                     <span class="fm-name-text">@f.Name</span>
-                                    <span class="ai-tag" title="@T["pin.badge_hint"]">📌 @T["pin.badge"]</span>
+                                    <span class="ai-tag" title="@T["pin.badge_hint"]">@T["pin.badge"]</span>
                                 </div>
                             </td>
                             <td class="col-size">@Bytes(f.SizeBytes)</td>
@@ -314,8 +314,8 @@
                             <td class="col-actions">
                                 <div class="fm-row-actions">
                                     <button title="@T["actions.download"]" aria-label="@T["actions.download"]" onclick="event.stopPropagation();downloadFile('@f.Id')">⬇</button>
-                                    <button title="@T["actions.share_link"]" aria-label="@T["actions.share_link"]" onclick="event.stopPropagation();openShareFileModal('@f.Id')">🔗</button>
-                                    <button title="@T["pin.unpin"]" aria-label="@T["pin.unpin"]" onclick="event.stopPropagation();unpinFile('@f.Id')">📌✕</button>
+                                    <button title="@T["actions.share_link"]" aria-label="@T["actions.share_link"]" onclick="event.stopPropagation();openShareFileModal('@f.Id')">@NimIcons.Svg("link", 16)</button>
+                                    <button title="@T["pin.unpin"]" aria-label="@T["pin.unpin"]" onclick="event.stopPropagation();unpinFile('@f.Id')">@NimIcons.Svg("pin", 16)</button>
                                 </div>
                             </td>
                         </tr>
@@ -362,30 +362,30 @@
 
 <!-- Right-click context menu -->
 <div class="ctx-menu" id="ctxMenu">
-    <button data-act="open" style="display:none">📂 @T["ctx.open"]</button>
-    <button data-act="preview" style="display:none">👁 @T["browse.view.preview"]</button>
-    <button data-act="share">🔗 @T["actions.share_link"]</button>
-    <button data-act="directShare">🤝 @T["share.direct"]</button>
+    <button data-act="open" style="display:none">@T["ctx.open"]</button>
+    <button data-act="preview" style="display:none">@T["browse.view.preview"]</button>
+    <button data-act="share">@T["actions.share_link"]</button>
+    <button data-act="directShare">@T["share.direct"]</button>
     @* v1.10.104: Berechtigungen (Windows-ACL-Style) — nur im Public-Scope für
        Ordner-Owner/Admin sichtbar. Wird per JS ein-/ausgeblendet. *@
-    <button data-act="permissions" style="display:none">🔒 @T["actions.permissions"]</button>
+    <button data-act="permissions" style="display:none">@T["actions.permissions"]</button>
     @* v1.10.167: Ordner-Typ „Foto/Video-Album" umschalten. Nur für eigene
        Ordner (CanManage). Toggle: Regular ↔ Gallery. *@
-    <button data-act="toGallery" style="display:none">🖼 @T["actions.mark_as_gallery"]</button>
-    <button data-act="toRegular" style="display:none">📁 @T["actions.unmark_gallery"]</button>
-    <button data-act="sign" style="display:none">✍ @T["nav.signatures"]</button>
-    <button data-act="uploadReq" style="display:none">📥 @T["actions.request_upload"]</button>
+    <button data-act="toGallery" style="display:none">@T["actions.mark_as_gallery"]</button>
+    <button data-act="toRegular" style="display:none">@T["actions.unmark_gallery"]</button>
+    <button data-act="sign" style="display:none">@T["nav.signatures"]</button>
+    <button data-act="uploadReq" style="display:none">@T["actions.request_upload"]</button>
     <button data-act="downloadZip" style="display:none">⬇ @T["actions.download_zip"]</button>
-    <button data-act="favorite">⭐ @T["actions.star"]</button>
+    <button data-act="favorite">@T["actions.star"]</button>
     <div class="divider"></div>
     <button data-act="move" style="display:none">↦ @T["actions.move"]</button>
-    <button data-act="copy" style="display:none">📋 @T["actions.copy"]</button>
-    <button data-act="pin" style="display:none">📌 @T["pin.copy_to_personal"]</button>
-    <button data-act="unpin" style="display:none">📌✕ @T["pin.unpin"]</button>
+    <button data-act="copy" style="display:none">@T["actions.copy"]</button>
+    <button data-act="pin" style="display:none">@T["pin.copy_to_personal"]</button>
+    <button data-act="unpin" style="display:none">@T["pin.unpin"]</button>
     <button data-act="rename" style="display:none">✎ @T["actions.rename"]</button>
-    <button data-act="icon" style="display:none">🎨 @T["actions.change_icon"]</button>
-    <button data-act="newSubfolder" style="display:none">📁+ @T["browse.new_subfolder"]</button>
-    <button data-act="delete">🗑 @T["actions.delete"]</button>
+    <button data-act="icon" style="display:none">@T["actions.change_icon"]</button>
+    <button data-act="newSubfolder" style="display:none">@T["browse.new_subfolder"]</button>
+    <button data-act="delete">@T["actions.delete"]</button>
 </div>
 
 @* v1.10.64: separates Kontextmenü für Rechtsklick auf die LEERE Fläche
@@ -395,7 +395,7 @@
 <div class="ctx-menu" id="ctxMenuEmpty">
     @if (canWrite)
     {
-        <button data-act="newFolder">📁+ @T["browse.new_folder"]</button>
+        <button data-act="newFolder">@T["browse.new_folder"]</button>
         <button data-act="upload">↑ @T["browse.upload"]</button>
     }
 </div>
@@ -431,8 +431,8 @@
             <label>@T["share.target.user"] / @T["share.target.group"]</label>
             <div class="row" style="gap:6px">
                 <select id="dsKind">
-                    <option value="user">👤 @T["share.target.user"]</option>
-                    <option value="group">👥 @T["share.target.group"]</option>
+                    <option value="user">@T["share.target.user"]</option>
+                    <option value="group">@T["share.target.group"]</option>
                 </select>
                 <input type="text" id="dsPicker" placeholder="@T["share.search_users"]" style="flex:1" list="dsUserList"/>
                 <select id="dsGroupSel" style="flex:1;display:none"></select>
@@ -472,8 +472,8 @@
             <label>@T["permissions.add_row"]</label>
             <div class="row" style="gap:6px">
                 <select id="pmKind">
-                    <option value="user">👤 @T["share.target.user"]</option>
-                    <option value="group">👥 @T["share.target.group"]</option>
+                    <option value="user">@T["share.target.user"]</option>
+                    <option value="group">@T["share.target.group"]</option>
                 </select>
                 <input type="text" id="pmPicker" placeholder="@T["share.search_users"]" style="flex:1" list="pmUserList"/>
                 <select id="pmGroupSel" style="flex:1;display:none"></select>
@@ -1152,7 +1152,7 @@ const FolderPicker = {
         hits.forEach(n => {
             const row = document.createElement('div');
             row.className = 'fp-row fp-row-search';
-            const ico = document.createElement('span'); ico.className = 'fp-icon'; ico.textContent = this.iconFor(n);
+            const ico = document.createElement('span'); ico.className = 'fp-icon'; ico.innerHTML = this.iconFor(n);
             const text = document.createElement('span'); text.className = 'fp-row-text';
             const lbl = document.createElement('span'); lbl.className = 'fp-label'; lbl.textContent = n.name || '(unbenannt)';
             const sub = document.createElement('span'); sub.className = 'fp-sub'; sub.textContent = n.path || '';
@@ -1176,8 +1176,8 @@ const FolderPicker = {
     },
 
     iconFor(n) {
-        if (n.isRoot) return n.scope === 'Personal' ? '👤' : n.scope === 'Public' ? '🌍' : '👥';
-        return '📁';
+        if (n.isRoot) return n.scope === 'Personal' ? NI.user : n.scope === 'Public' ? NI.globe : NI.users;
+        return NI.folder;
     },
 
     labelOf(n) { return n.isRoot ? (FP_LIB_LABELS[n.scope] || n.name || n.path) : (n.name || n.path); },
@@ -1283,7 +1283,7 @@ async function doSearch() {
     hits.forEach(h => {
         const row = document.createElement('div');
         row.className = 'hit';
-        row.innerHTML = `<div class="fm-icon fm-icon-file">📄</div><div style="flex:1"><div><strong>${escapeHtml(h.name)}</strong> <span class="score">${(h.score*100).toFixed(0)}%</span></div>${h.snippet ? '<div class="muted" style="font-size:.8rem">'+escapeHtml(h.snippet)+'</div>' : ''}</div>`;
+        row.innerHTML = `<div class="fm-icon fm-icon-file">${NI.file}</div><div style="flex:1"><div><strong>${escapeHtml(h.name)}</strong> <span class="score">${(h.score*100).toFixed(0)}%</span></div>${h.snippet ? '<div class="muted" style="font-size:.8rem">'+escapeHtml(h.snippet)+'</div>' : ''}</div>`;
         row.onclick = () => openPreview(h.id);
         out.appendChild(row);
     });
@@ -1407,7 +1407,7 @@ function buildGrid(mode) {
             tile.onclick = () => { const a = tr.querySelector('a.fm-name'); if (a) location.href = a.getAttribute('href'); };
             if (d.isPrivate === '1') {
                 const lock = document.createElement('span');
-                lock.className = 'fm-tile-lock'; lock.textContent = '🔒';
+                lock.className = 'fm-tile-lock'; lock.innerHTML = NI.lock;
                 tile.append(lock);
             }
         } else {
@@ -1421,9 +1421,9 @@ function buildGrid(mode) {
                 img.src = '/api/v1/files/' + d.id + '/thumb?size=400';
                 media.append(img);
             } else if (ct.startsWith('video/')) {
-                media.textContent = '🎬';
+                media.innerHTML = NI.film;
             } else if (ct.startsWith('audio/')) {
-                media.textContent = '🎵';
+                media.innerHTML = NI.file;
             } else {
                 media.append(fmTileIconFor(tr));
             }
@@ -1918,7 +1918,7 @@ async function ds_loadShares() {
     // Liste tarnen — sonst sieht „403/500" aus wie „keine Freigaben".
     if (!r.ok) {
         document.getElementById('dsList').innerHTML =
-            '<p class="muted">⚠ ' + @Json.Serialize(T["err.request_failed"].Value) + ' (' + r.status + ')</p>';
+            '<p class="muted">' + @Json.Serialize(T["err.request_failed"].Value) + ' (' + r.status + ')</p>';
         return;
     }
     const items = await r.json();
@@ -1926,7 +1926,7 @@ async function ds_loadShares() {
     if (!items.length) { out.innerHTML = '<p class="muted">' + @Json.Serialize(T["share.none"].Value) + '</p>'; return; }
     out.innerHTML = items.map(i => `
         <div class="row" style="justify-content:space-between;padding:6px 8px;border:1px solid var(--tw-gray-200);border-radius:6px">
-            <span>${i.userId ? '👤' : '👥'} ${escapeHtml(i.userDisplayName || i.groupName || '?')}</span>
+            <span>${i.userId ? NI.user : NI.users} ${escapeHtml(i.userDisplayName || i.groupName || '?')}</span>
             <span class="chip ${i.permission === 'Write' ? 'chip-warn' : ''}">${i.permission}</span>
             <button class="btn btn-ghost" onclick="ds_revoke('${i.id}')">✕</button>
         </div>`).join('');
@@ -2037,8 +2037,8 @@ async function pm_reload() {
 function pm_render(d) {
     const out = document.getElementById('pmList');
     const rows = [];
-    (d.userGrants || []).forEach(g => rows.push({ id: g.id, label: '👤 ' + (g.displayName || g.email || '?'), perm: g.permission }));
-    (d.groupGrants || []).forEach(g => rows.push({ id: g.id, label: '👥 ' + (g.displayName || '?'), perm: g.permission }));
+    (d.userGrants || []).forEach(g => rows.push({ id: g.id, label: '' + (g.displayName || g.email || '?'), perm: g.permission }));
+    (d.groupGrants || []).forEach(g => rows.push({ id: g.id, label: '' + (g.displayName || '?'), perm: g.permission }));
     if (rows.length === 0) {
         out.innerHTML = '<p class="muted">' + @Json.Serialize(T["permissions.no_grants"].Value) + '</p>';
         return;
@@ -2117,7 +2117,7 @@ function openFolderIcon(target) {
     const none = document.createElement('button');
     none.type = 'button'; none.className = 'emoji-tile' + (target.emoji ? '' : ' selected');
     none.dataset.emoji = ''; none.title = 'Standard';
-    none.textContent = '📁';
+    none.innerHTML = NI.folder;
     none.onclick = () => fi_pickEmoji(none);
     eg.appendChild(none);
     FI_EMOJIS.forEach(e => {

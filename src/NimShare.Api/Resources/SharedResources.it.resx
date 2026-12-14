@@ -223,7 +223,7 @@
   <data name="links.expiry_default_hint"><value>Per impostazione predefinita 8 settimane dalla creazione se lasciato vuoto.</value></data>
   <data name="links.permanent_label"><value>Permanente (non scade mai)</value></data>
   <data name="links.search.placeholder"><value>Cerca…</value></data>
-  <data name="og.protected_title"><value>🔒 Condivisione NimShare protetta</value></data>
+  <data name="og.protected_title"><value>Condivisione NimShare protetta</value></data>
   <data name="og.protected_description"><value>Questa condivisione è protetta da password o accesso limitato.</value></data>
   <data name="og.file_description"><value>Condiviso tramite NimShare — una piattaforma di file sharing self-hosted.</value></data>
   <data name="og.folder_description"><value>{0} file condivisi tramite NimShare.</value></data>
@@ -784,7 +784,7 @@ Apri il link:
   <data name="sig.new.upload_prep"><value>Preparazione caricamento …</value></data>
   <data name="sig.new.upload_running"><value>Caricamento …</value></data>
   <data name="sig.new.upload_processing"><value>Elaborazione …</value></data>
-  <data name="sig.new.upload_done"><value>✓ Caricato</value></data>
+  <data name="sig.new.upload_done"><value>Caricato</value></data>
   <data name="sig.new.title_label"><value>Titolo</value></data>
   <data name="sig.new.title_placeholder"><value>Predefinito: nome file</value></data>
   <data name="sig.new.message_label"><value>Messaggio ai destinatari</value></data>
@@ -793,7 +793,7 @@ Apri il link:
   <data name="sig.new.step3_lede"><value>Scegli destinatario + tipo di campo, poi trascina sul PDF per posizionare il campo. Clic destro su un campo = elimina.</value></data>
   <data name="sig.new.for_label"><value>Per:</value></data>
   <data name="sig.new.type_label"><value>Tipo:</value></data>
-  <data name="sig.new.type_signature"><value>✍ Firma</value></data>
+  <data name="sig.new.type_signature"><value>Firma</value></data>
   <data name="sig.new.type_text"><value>Testo</value></data>
   <data name="sig.new.type_date"><value>Data</value></data>
   <data name="sig.new.type_checkbox"><value>Casella</value></data>
@@ -801,14 +801,14 @@ Apri il link:
   <data name="sig.new.page_of"><value>Pagina {0} / {1}</value></data>
   <data name="sig.new.search.internal_user"><value>Utente NimShare</value></data>
   <data name="sig.new.search.contact"><value>Contatto</value></data>
-  <data name="sig.new.role_signer"><value>✍ Firmatario</value></data>
-  <data name="sig.new.role_viewer"><value>👁 Solo lettura</value></data>
+  <data name="sig.new.role_signer"><value>Firmatario</value></data>
+  <data name="sig.new.role_viewer"><value>Solo lettura</value></data>
   <data name="sig.new.chip_signer"><value>Firmatario</value></data>
   <data name="sig.new.chip_viewer"><value>Lettore</value></data>
   <data name="sig.new.email_ph"><value>alice@azienda.com</value></data>
   <data name="sig.new.name_ph"><value>Alice Cliente</value></data>
   <data name="sig.new.next_fields"><value>Avanti: Posiziona i campi →</value></data>
-  <data name="sig.new.send"><value>📨 Invia</value></data>
+  <data name="sig.new.send"><value>Invia</value></data>
   <data name="sig.new.err.pick_pdf"><value>Seleziona un PDF.</value></data>
   <data name="sig.new.err.pdf_only"><value>Sono ammessi solo file PDF.</value></data>
   <data name="sig.new.err.upload_init"><value>Inizializzazione caricamento fallita: </value></data>
@@ -1188,7 +1188,7 @@ Apri questo link per firmare:
   <data name="dev.lede"><value>Token API personali e webhook per l'automazione esterna.</value></data>
   <data name="dev.tokens.heading"><value>Token API</value></data>
   <data name="dev.tokens.lede"><value>Usa i token per l'app iOS, gli script CI o le automazioni. Header: Authorization: NimShare-Token &lt;token&gt;.</value></data>
-  <data name="dev.tokens.new_btn"><value>➕ Crea nuovo token</value></data>
+  <data name="dev.tokens.new_btn"><value>Crea nuovo token</value></data>
   <data name="dev.tokens.none"><value>Nessun token.</value></data>
   <data name="dev.tokens.col_name"><value>Nome</value></data>
   <data name="dev.tokens.col_prefix"><value>Prefisso</value></data>
@@ -1208,12 +1208,12 @@ Apri questo link per firmare:
   <data name="dev.tokens.dialog_expires"><value>Scade il (opzionale)</value></data>
   <data name="dev.tokens.dialog_created"><value>Il tuo nuovo token</value></data>
   <data name="dev.tokens.copy_once"><value>Copia ora — verrà mostrato solo una volta.</value></data>
-  <data name="dev.tokens.copy_btn"><value>📋 Copia</value></data>
-  <data name="dev.tokens.copied"><value>✓ Copiato</value></data>
+  <data name="dev.tokens.copy_btn"><value>Copia</value></data>
+  <data name="dev.tokens.copied"><value>Copiato</value></data>
   <data name="dev.tokens.done"><value>Fatto</value></data>
   <data name="dev.webhooks.heading"><value>Webhook</value></data>
   <data name="dev.webhooks.lede"><value>Ricevi callback POST sugli eventi (upload, download, firma). Header X-NimShare-Signature: sha256=… = HMAC(secret, body).</value></data>
-  <data name="dev.webhooks.new_btn"><value>➕ Nuovo webhook</value></data>
+  <data name="dev.webhooks.new_btn"><value>Nuovo webhook</value></data>
   <data name="dev.webhooks.none"><value>Nessun webhook.</value></data>
   <data name="dev.webhooks.col_url"><value>URL</value></data>
   <data name="dev.webhooks.col_events"><value>Eventi</value></data>
@@ -1231,7 +1231,7 @@ Apri questo link per firmare:
   <data name="sign.asks_you_to_sign"><value>ti chiede di firmare questo documento.</value></data>
   <data name="sign.asks_you_to_ack"><value>ti chiede di prendere visione di questo documento.</value></data>
   <data name="sign.field_hint"><value>I campi evidenziati in giallo indicano dove verrà inserita la tua firma — {0} campo/i in totale.</value></data>
-  <data name="sign.summary_show"><value>✨ Mostra riepilogo</value></data>
+  <data name="sign.summary_show"><value>Mostra riepilogo</value></data>
   <data name="sign.summary_auto"><value>Automatico</value></data>
   <data name="sign.summary_helper"><value>Riepilogo IA del documento — una lettura rapida prima di firmare.</value></data>
   <data name="sign.summary_analyzing"><value>… analisi in corso</value></data>
@@ -1240,14 +1240,14 @@ Apri questo link per firmare:
   <data name="sign.doc_load_failed"><value>Impossibile caricare il documento:</value></data>
   <data name="sign.your_name"><value>Il tuo nome (per la firma)</value></data>
   <data name="sign.signature_label"><value>Firma</value></data>
-  <data name="sign.mode_draw"><value>🖊 Disegna</value></data>
-  <data name="sign.mode_cert"><value>📜 Certificato</value></data>
+  <data name="sign.mode_draw"><value>Disegna</value></data>
+  <data name="sign.mode_cert"><value>Certificato</value></data>
   <data name="sign.pad_clear"><value>Cancella</value></data>
   <data name="sign.cert_loading"><value>Caricamento del certificato …</value></data>
   <data name="sign.cert_hint_html"><value>Se hai effettuato l'accesso e hai un certificato predefinito in &lt;a href="/signatures/certificates" target="_blank"&gt;Impostazioni › Certificati&lt;/a&gt;, verrà utilizzato qui. Il timbro contiene CN, thumbprint e timestamp — viene incorporato nel campo firma come immagine (come una firma disegnata a mano).</value></data>
   <data name="sign.cert_used_html"><value>Certificato usato: &lt;strong&gt;{0}&lt;/strong&gt; — thumbprint &lt;code&gt;{1}&lt;/code&gt;</value></data>
-  <data name="sign.cert_needed_login_html"><value>⚠ Il timbro con certificato predefinito è disponibile solo per &lt;strong&gt;utenti NimShare autenticati&lt;/strong&gt;. Passa a « 🖊 Disegna » o « 📎 Certificato proprio » — oppure {loginLink} per usare il tuo predefinito.</value></data>
-  <data name="sign.cert_no_default_html"><value>⚠ Nessun certificato predefinito trovato. Creane uno in &lt;a href="/signatures/certificates" target="_blank"&gt;Impostazioni › Certificati&lt;/a&gt; e impostalo come predefinito.</value></data>
+  <data name="sign.cert_needed_login_html"><value>Il timbro con certificato predefinito è disponibile solo per &lt;strong&gt;utenti NimShare autenticati&lt;/strong&gt;. Passa a « 🖊 Disegna » o « 📎 Certificato proprio » — oppure {loginLink} per usare il tuo predefinito.</value></data>
+  <data name="sign.cert_no_default_html"><value>Nessun certificato predefinito trovato. Creane uno in &lt;a href="/signatures/certificates" target="_blank"&gt;Impostazioni › Certificati&lt;/a&gt; e impostalo come predefinito.</value></data>
   <data name="sign.cert_load_error"><value>Errore nel caricamento del certificato:</value></data>
   <data name="sign.extra_fields"><value>Compila i campi aggiuntivi</value></data>
   <data name="sign.field_page"><value>Pagina {0}</value></data>
@@ -1255,9 +1255,9 @@ Apri questo link per firmare:
   <data name="sign.field_type_date"><value>Data</value></data>
   <data name="sign.field_type_checkbox"><value>Conferma</value></data>
   <data name="sign.field_confirmed"><value>Confermato</value></data>
-  <data name="sign.decline"><value>✕ Rifiuta</value></data>
-  <data name="sign.submit_sign"><value>✍ Firma e invia</value></data>
-  <data name="sign.submit_ack"><value>✓ Conferma lettura</value></data>
+  <data name="sign.decline"><value>Rifiuta</value></data>
+  <data name="sign.submit_sign"><value>Firma e invia</value></data>
+  <data name="sign.submit_ack"><value>Conferma lettura</value></data>
   <data name="sign.reason_optional"><value>Motivo (facoltativo)</value></data>
   <data name="sign.back"><value>Indietro</value></data>
   <data name="sign.forward_instead"><value>↪ Inoltra invece</value></data>
@@ -1268,7 +1268,7 @@ Apri questo link per firmare:
   <data name="sign.reassign_note_optional"><value>Nota per il destinatario (facoltativa)</value></data>
   <data name="sign.reassign_note_ph"><value>es. Va al team Legal — puoi occupartene?</value></data>
   <data name="sign.reassign_do"><value>↪ Inoltra</value></data>
-  <data name="sign.audit_title"><value>🕐 Cronologia</value></data>
+  <data name="sign.audit_title"><value>Cronologia</value></data>
   <data name="sign.audit_empty"><value>Ancora nessuna attività.</value></data>
   <data name="sign.audit_invited"><value>Invitato</value></data>
   <data name="sign.audit_viewed"><value>Aperto</value></data>
@@ -1297,7 +1297,7 @@ Apri questo link per firmare:
   <data name="sign.done_acknowledged_body"><value>La tua conferma è arrivata a {0}.</value></data>
   <data name="sign.done_reassigned"><value>Inoltrata</value></data>
   <data name="sign.done_reassigned_body"><value>Questa richiesta è stata inoltrata a {0}.</value></data>
-  <data name="sign.mode_byo"><value>📎 Certificato proprio</value></data>
+  <data name="sign.mode_byo"><value>Certificato proprio</value></data>
   <data name="sign.byo_hint"><value>Carica il tuo file PFX/P12 — il certificato viene verificato in memoria e cancellato subito, non lo conserviamo.</value></data>
   <data name="sign.byo_file"><value>File PFX / P12</value></data>
   <data name="sign.byo_password"><value>Password</value></data>

@@ -32,11 +32,11 @@
 
     string DeviceIcon(string d) => d switch
     {
-        "Desktop" => "🖥",
-        "Mobile" => "📱",
-        "Tablet" => "📲",
-        "Bot" => "🤖",
-        _ => "❔",
+        "Desktop" => "monitor",
+        "Mobile" => "phone",
+        "Tablet" => "tablet",
+        "Bot" => "bot",
+        _ => "globe",
     };
     string FormatTtd(TimeSpan t)
     {
@@ -80,7 +80,7 @@
         <span class="chip @(isActive ? "chip-ok" : Model.IsRevoked ? "chip-critical" : "chip-warn")">
             @(isActive ? T["report.status.active"] : Model.IsRevoked ? T["report.status.revoked"] : T["report.status.expired"])
         </span>
-        <button class="btn btn-secondary btn-sm" onclick="navigator.clipboard.writeText('@landingUrl')">🔗 @T["report.button.copy"]</button>
+        <button class="btn btn-secondary btn-sm" onclick="navigator.clipboard.writeText('@landingUrl')">@T["report.button.copy"]</button>
     </div>
 </div>
 
@@ -218,7 +218,7 @@
                 {
                     var pct = total == 0 ? 0 : (int)Math.Round(100.0 * d.Count / total);
                     <div style="display:flex;align-items:center;gap:8px">
-                        <span style="width:32px;font-size:1.2rem;text-align:center">@DeviceIcon(d.Key)</span>
+                        <span style="width:32px;display:flex;justify-content:center;color:var(--tw-muted-blue)">@NimIcons.Svg(DeviceIcon(d.Key), 18)</span>
                         <span style="flex:1;font-size:.9rem">@d.Key</span>
                         <div style="flex:2;height:8px;background:var(--tw-gray-200);border-radius:4px;overflow:hidden">
                             <div style="height:100%;width:@(pct)%;background:#1f5fd6"></div>
@@ -318,7 +318,7 @@
                             @r.Label
                             @if (r.IsBot)
                             {
-                                <span class="chip chip-warn" style="font-size:.7rem;padding:1px 6px;margin-left:4px" title="@T["report.referrer.likely_bot_tip"]">🤖 @T["report.referrer.likely_bot"]</span>
+                                <span class="chip chip-warn" style="font-size:.7rem;padding:1px 6px;margin-left:4px" title="@T["report.referrer.likely_bot_tip"]">@T["report.referrer.likely_bot"]</span>
                             }
                         </span>
                         <div style="flex:2;height:8px;background:var(--tw-gray-200);border-radius:4px;overflow:hidden">

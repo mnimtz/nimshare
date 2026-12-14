@@ -39,7 +39,7 @@
             {
                 <span>@initials</span>
             }
-            <div style="position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.55);color:#fff;font-size:.7rem;padding:6px;text-align:center;letter-spacing:.03em">📷 @T["profile.picture.change"]</div>
+            <div style="position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.55);color:#fff;font-size:.7rem;padding:6px;text-align:center;letter-spacing:.03em">@T["profile.picture.change"]</div>
         </div>
         <div style="flex:1;min-width:200px">
             <p class="muted">@T["profile.picture.lede"]</p>
@@ -91,7 +91,7 @@
         <label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;cursor:pointer;padding:8px 10px;border:1px solid var(--tw-gray-200);border-radius:8px">
             <input type="checkbox" name="ShowAvatarOnPublicShares" value="true" @(Model.ShowAvatarOnPublicShares ? "checked" : "") style="margin-top:4px"/>
             <span>
-                <div style="font-weight:600">🌍 @T["profile.show_avatar_on_landings.public"]</div>
+                <div style="font-weight:600">@T["profile.show_avatar_on_landings.public"]</div>
                 <div class="muted" style="font-size:.85rem;margin-top:2px">@T["profile.show_avatar_on_landings.public.hint"]</div>
             </span>
         </label>
@@ -100,7 +100,7 @@
         <label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;cursor:pointer;padding:8px 10px;border:1px solid var(--tw-gray-200);border-radius:8px">
             <input type="checkbox" name="ShowAvatarOnPersonalShares" value="true" @(Model.ShowAvatarOnPersonalShares ? "checked" : "") style="margin-top:4px"/>
             <span>
-                <div style="font-weight:600">🔒 @T["profile.show_avatar_on_landings.personal"]</div>
+                <div style="font-weight:600">@T["profile.show_avatar_on_landings.personal"]</div>
                 <div class="muted" style="font-size:.85rem;margin-top:2px">@T["profile.show_avatar_on_landings.personal.hint"]</div>
             </span>
         </label>

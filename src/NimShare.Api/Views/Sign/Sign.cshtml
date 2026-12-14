@@ -24,13 +24,13 @@
     };
     string AuditIcon(SignatureAuditKind k) => k switch
     {
-        SignatureAuditKind.Invited => "📧",
-        SignatureAuditKind.Viewed => "👁",
-        SignatureAuditKind.Signed => "✍",
-        SignatureAuditKind.Declined => "✕",
-        SignatureAuditKind.Cancelled => "⛔",
-        SignatureAuditKind.Finalized => "🏁",
-        _ => "·",
+        SignatureAuditKind.Invited => "mail",
+        SignatureAuditKind.Viewed => "eye",
+        SignatureAuditKind.Signed => "pen",
+        SignatureAuditKind.Declined => "ban",
+        SignatureAuditKind.Cancelled => "ban",
+        SignatureAuditKind.Finalized => "flag",
+        _ => "clock",
     };
     // Serialise fields for the JS overlay — PDF-point coords + page.
     var fieldsJson = JsonSerializer.Serialize(myFields.Select(f => new
@@ -93,7 +93,7 @@
         @if (myFields.Count > 0 && isSigner)
         {
             <div class="card" style="background:rgba(255,198,0,.10);border-left:3px solid var(--tw-yellow);margin:12px 0;padding:10px 14px;font-size:.9rem">
-                💡 @Html.Raw(string.Format(T["sign.field_hint"].Value, $"<strong>{myFields.Count}</strong>"))
+                @Html.Raw(string.Format(T["sign.field_hint"].Value, $"<strong>{myFields.Count}</strong>"))
             </div>
         }
         @if (!string.IsNullOrEmpty(Model.Request.Message))
@@ -144,7 +144,7 @@
                     @* v1.10.33: Toggle immer sichtbar. Der Cert-Button lädt on-
                        demand /api/v1/certificates/default. Ist der Signer nicht
                        eingeloggt oder hat kein Default-Cert, zeigt die JS eine
-                       sprechende Info-Zeile UND lässt "🖊 Zeichnen" als
+                       sprechende Info-Zeile UND lässt "Zeichnen" als
                        funktionierende Alternative offen. Kein server-side hide
                        mehr — sonst sieht auch der eingeloggte Initiator seinen
                        eigenen Toggle nicht auf dem anonymen Sign-Link. *@
@@ -187,7 +187,7 @@
                         </div>
                         <div id="byoInfo" class="muted" style="font-size:.9rem;margin-top:10px"></div>
                         <canvas id="byoPreview" width="720" height="180" style="width:100%;max-height:180px;border:1px solid var(--tw-gray-200);border-radius:6px;margin-top:10px;display:none"></canvas>
-                        <p class="muted" style="font-size:.72rem;margin:8px 0 0 0;font-style:italic">🔒 @T["sign.byo_no_persist_note"]</p>
+                        <p class="muted" style="font-size:.72rem;margin:8px 0 0 0;font-style:italic">@T["sign.byo_no_persist_note"]</p>
                     </div>
                 </div>
                 <input type="hidden" name="signatureData" id="signatureData"/>
@@ -294,7 +294,7 @@
                 else if (a.Kind == SignatureAuditKind.Finalized)
                     who = Model.Request.Initiator?.DisplayName ?? "";
                 <li class="sig-audit-item sig-audit-@a.Kind.ToString().ToLower()">
-                    <div class="sig-audit-icon">@AuditIcon(a.Kind)</div>
+                    <div class="sig-audit-icon">@NimIcons.Svg(AuditIcon(a.Kind), 14)</div>
                     <div class="sig-audit-body">
                         <div class="sig-audit-title">@AuditLabel(a.Kind)</div>
                         @if (!string.IsNullOrEmpty(who))
@@ -579,14 +579,14 @@ document.getElementById('signForm')?.addEventListener('submit', syncViewedPagesI
             const r = await fetch(url, { credentials: 'same-origin' });
             const d = await r.json().catch(() => ({}));
             if (!r.ok) {
-                out.textContent = '⚠ ' + (d.detail || d.title || ('HTTP ' + r.status));
+                out.textContent = '' + (d.detail || d.title || ('HTTP ' + r.status));
                 out.style.color = 'var(--status-critical, #d33)';
             } else {
                 out.textContent = d.text || window.__sig_i18n.summary_empty;
                 out.style.color = '';
             }
         } catch (e) {
-            out.textContent = '⚠ ' + (e.message || e);
+            out.textContent = '' + (e.message || e);
             out.style.color = 'var(--status-critical, #d33)';
         } finally {
             btn.disabled = false;
@@ -615,7 +615,7 @@ document.getElementById('signForm')?.addEventListener('submit', syncViewedPagesI
         document.querySelectorAll('.sig-placeholder').forEach(p => {
             let img = p.querySelector('img.sig-preview-img');
             if (!img) {
-                p.textContent = ''; // clear the "✍ Hier unterschreiben" hint
+                p.textContent = ''; // clear the "Hier unterschreiben" hint
                 p.style.background = 'transparent';
                 p.style.border = '2px solid rgba(255,198,0,.55)';
                 img = document.createElement('img');
@@ -633,7 +633,7 @@ document.getElementById('signForm')?.addEventListener('submit', syncViewedPagesI
             p.style.background = 'rgba(255,198,0,.25)';
             p.style.border = '2px solid #ffc600';
             const w = parseFloat(p.dataset.fieldWidth || '0');
-            p.textContent = w > 100 ? ('✍ ' + window.__sig_i18n.placeholder_here) : '✍';
+            p.textContent = w > 100 ? ('' + window.__sig_i18n.placeholder_here) : '✍';
         });
     }
     let mirrorPending = false;

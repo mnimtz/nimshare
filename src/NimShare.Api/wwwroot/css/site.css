@@ -2664,3 +2664,29 @@ label { color: var(--ink-2); font-weight: 500; }
 .ft-icon .fm-svg, .fp-icon .fm-svg { width: 16px; height: 16px; color: #7b8194; }
 .fm-searchbar { background: #fff; border: 1px solid var(--line-strong); border-radius: 10px; }
 .fm-search-icon { color: #7b8194; display: flex; }
+
+/* Gemeinsame Linien-Icons (NimIcons) */
+.ni { display: inline-block; vertical-align: -3px; flex-shrink: 0; }
+.btn .ni, .fm-btn .ni { vertical-align: middle; }
+.ni-tile { width: 40px; height: 40px; border-radius: 11px; background: var(--tw-faint-blue); color: var(--tw-accent); display: grid; place-items: center; flex-shrink: 0; }
+.ni-tile-lg { width: 56px; height: 56px; border-radius: 15px; }
+.ni-tile-warn { background: #fdf0d5; color: #7a4f00; }
+.fm-empty-art { color: #a9b3c6; font-size: 0 !important; display: flex; justify-content: center; }
+.fm-empty-art .ni { width: 44px; height: 44px; }
+.fm-tile-lock .ni { width: 14px; height: 14px; }
+.fm-tile-media .ni { width: 44px; height: 44px; color: var(--tw-accent); }
+
+/* Alle Tabellen der Arbeitsfläche einheitlich */
+.workspace table th { text-transform: none !important; letter-spacing: 0 !important; font-weight: 500 !important; font-size: .78rem !important; color: var(--tw-muted-blue) !important; background: transparent !important; }
+.workspace table td { border-color: var(--line) !important; }
+.workspace .chip { font-family: inherit; }
+.step-no { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--tw-accent); color: #fff; font-size: .75rem; font-weight: 700; margin-right: 8px; vertical-align: 1px; }
+
+/* Dialoge */
+.modal-backdrop { background: rgba(6,20,46,.42); backdrop-filter: blur(3px); }
+.modal-panel { border-radius: 18px; border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(6,20,46,.22), 0 2px 6px rgba(6,20,46,.06); padding: 26px 28px; }
+.modal-panel h2 { color: var(--tw-text); font-size: 1.2rem; letter-spacing: -.015em; }
+.modal-panel .actions { border-top: 1px solid var(--line); padding-top: 16px; margin-top: 20px; }
+.modal-result { background: var(--tw-faint-blue); border-radius: 12px; }
+/* Hinweis-Kästen ruhiger */
+.fm-flash { border-radius: 12px; }

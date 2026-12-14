@@ -74,7 +74,7 @@
                         @* v1.10.40: direkter Klick öffnet das signierte PDF
                            inline im Browser — kein Umweg mehr über "geh in
                            deinen Persönlichen Bereich und such die Datei". *@
-                        <a class="btn btn-secondary btn-sm" href="/api/v1/signatures/@r.Id/signed-pdf" target="_blank" rel="noopener">📥 @T["sig.signed_pdf"]</a>
+                        <a class="btn btn-secondary btn-sm" href="/api/v1/signatures/@r.Id/signed-pdf" target="_blank" rel="noopener">@T["sig.signed_pdf"]</a>
                     }
                     else if (r.Status == NimShare.Core.Entities.SignatureRequestStatus.Sent)
                     {
@@ -82,14 +82,14 @@
                            Ein Klick ruft /finalize — der Endpoint sagt was
                            gerade blockiert (noch ausstehende Beteiligte),
                            oder finalisiert synchron wenn nichts fehlt. *@
-                        <button class="btn btn-secondary btn-sm" onclick="sigFinalize('@r.Id')" title="@T["sig.finalize_hint"]">🏁 @T["sig.finalize"]</button>
+                        <button class="btn btn-secondary btn-sm" onclick="sigFinalize('@r.Id')" title="@T["sig.finalize_hint"]">@T["sig.finalize"]</button>
                         <a class="btn btn-ghost btn-sm" href="/signatures/@r.Id">@T["sig.detail.title"]</a>
                     }
                     else
                     {
                         <a class="btn btn-ghost btn-sm" href="/signatures/@r.Id">@T["sig.detail.title"]</a>
                     }
-                    <button class="btn btn-ghost btn-sm" onclick="sigDelete('@r.Id')" title="@T["actions.delete"]" style="color:var(--status-critical,#d33)">🗑</button>
+                    <button class="btn btn-ghost btn-sm" onclick="sigDelete('@r.Id')" title="@T["actions.delete"]" style="color:var(--status-critical,#d33)">@NimIcons.Svg("trash", 16)</button>
                 </div>
             </td>
         </tr>

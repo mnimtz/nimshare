@@ -112,7 +112,7 @@
   <data name="links.expiry_default_hint"><value>Standaard 8 weken vanaf aanmaak als leeg gelaten.</value></data>
   <data name="links.permanent_label"><value>Permanent (verloopt nooit)</value></data>
   <data name="links.search.placeholder"><value>Zoeken…</value></data>
-  <data name="og.protected_title"><value>🔒 Beveiligde NimShare-share</value></data>
+  <data name="og.protected_title"><value>Beveiligde NimShare-share</value></data>
   <data name="og.protected_description"><value>Deze share is beveiligd met een wachtwoord of toegangsbeperking.</value></data>
   <data name="og.file_description"><value>Gedeeld via NimShare — een zelf-gehost platform voor bestandsdeling.</value></data>
   <data name="og.folder_description"><value>{0} bestanden gedeeld via NimShare.</value></data>
@@ -783,7 +783,7 @@ Open de link:
   <data name="sig.new.upload_prep"><value>Upload voorbereiden …</value></data>
   <data name="sig.new.upload_running"><value>Uploaden …</value></data>
   <data name="sig.new.upload_processing"><value>Verwerken …</value></data>
-  <data name="sig.new.upload_done"><value>✓ Geüpload</value></data>
+  <data name="sig.new.upload_done"><value>Geüpload</value></data>
   <data name="sig.new.title_label"><value>Titel</value></data>
   <data name="sig.new.title_placeholder"><value>Standaard: bestandsnaam</value></data>
   <data name="sig.new.message_label"><value>Bericht aan de ontvangers</value></data>
@@ -792,7 +792,7 @@ Open de link:
   <data name="sig.new.step3_lede"><value>Kies ontvanger + veldtype, sleep dan op de PDF om het veld te plaatsen. Rechtsklik op een veld = verwijderen.</value></data>
   <data name="sig.new.for_label"><value>Voor:</value></data>
   <data name="sig.new.type_label"><value>Type:</value></data>
-  <data name="sig.new.type_signature"><value>✍ Handtekening</value></data>
+  <data name="sig.new.type_signature"><value>Handtekening</value></data>
   <data name="sig.new.type_text"><value>Tekst</value></data>
   <data name="sig.new.type_date"><value>Datum</value></data>
   <data name="sig.new.type_checkbox"><value>Selectievakje</value></data>
@@ -800,14 +800,14 @@ Open de link:
   <data name="sig.new.page_of"><value>Pagina {0} / {1}</value></data>
   <data name="sig.new.search.internal_user"><value>NimShare-gebruiker</value></data>
   <data name="sig.new.search.contact"><value>Contact</value></data>
-  <data name="sig.new.role_signer"><value>✍ Ondertekenaar</value></data>
-  <data name="sig.new.role_viewer"><value>👁 Alleen lezen</value></data>
+  <data name="sig.new.role_signer"><value>Ondertekenaar</value></data>
+  <data name="sig.new.role_viewer"><value>Alleen lezen</value></data>
   <data name="sig.new.chip_signer"><value>Ondertekenaar</value></data>
   <data name="sig.new.chip_viewer"><value>Lezer</value></data>
   <data name="sig.new.email_ph"><value>alice@bedrijf.nl</value></data>
   <data name="sig.new.name_ph"><value>Alice Klant</value></data>
   <data name="sig.new.next_fields"><value>Verder: Velden plaatsen →</value></data>
-  <data name="sig.new.send"><value>📨 Versturen</value></data>
+  <data name="sig.new.send"><value>Versturen</value></data>
   <data name="sig.new.err.pick_pdf"><value>Selecteer een PDF.</value></data>
   <data name="sig.new.err.pdf_only"><value>Alleen PDF-bestanden zijn toegestaan.</value></data>
   <data name="sig.new.err.upload_init"><value>Upload-init mislukt: </value></data>
@@ -1187,7 +1187,7 @@ Open deze link om te tekenen:
   <data name="dev.lede"><value>Persoonlijke API-tokens en webhooks voor externe automatisering.</value></data>
   <data name="dev.tokens.heading"><value>API-tokens</value></data>
   <data name="dev.tokens.lede"><value>Gebruik tokens voor de iOS-app, CI-scripts of automatiseringen. Header: Authorization: NimShare-Token &lt;token&gt;.</value></data>
-  <data name="dev.tokens.new_btn"><value>➕ Nieuw token aanmaken</value></data>
+  <data name="dev.tokens.new_btn"><value>Nieuw token aanmaken</value></data>
   <data name="dev.tokens.none"><value>Nog geen tokens.</value></data>
   <data name="dev.tokens.col_name"><value>Naam</value></data>
   <data name="dev.tokens.col_prefix"><value>Prefix</value></data>
@@ -1207,12 +1207,12 @@ Open deze link om te tekenen:
   <data name="dev.tokens.dialog_expires"><value>Verloopt op (optioneel)</value></data>
   <data name="dev.tokens.dialog_created"><value>Je nieuwe token</value></data>
   <data name="dev.tokens.copy_once"><value>Kopieer nu — het wordt slechts één keer getoond.</value></data>
-  <data name="dev.tokens.copy_btn"><value>📋 Kopiëren</value></data>
-  <data name="dev.tokens.copied"><value>✓ Gekopieerd</value></data>
+  <data name="dev.tokens.copy_btn"><value>Kopiëren</value></data>
+  <data name="dev.tokens.copied"><value>Gekopieerd</value></data>
   <data name="dev.tokens.done"><value>Klaar</value></data>
   <data name="dev.webhooks.heading"><value>Webhooks</value></data>
   <data name="dev.webhooks.lede"><value>Ontvang POST-callbacks bij events (upload, download, handtekening). Header X-NimShare-Signature: sha256=… = HMAC(secret, body).</value></data>
-  <data name="dev.webhooks.new_btn"><value>➕ Nieuwe webhook</value></data>
+  <data name="dev.webhooks.new_btn"><value>Nieuwe webhook</value></data>
   <data name="dev.webhooks.none"><value>Nog geen webhooks.</value></data>
   <data name="dev.webhooks.col_url"><value>URL</value></data>
   <data name="dev.webhooks.col_events"><value>Events</value></data>
@@ -1230,7 +1230,7 @@ Open deze link om te tekenen:
   <data name="sign.asks_you_to_sign"><value>vraagt jou dit document te ondertekenen.</value></data>
   <data name="sign.asks_you_to_ack"><value>vraagt jou dit document ter kennis te nemen.</value></data>
   <data name="sign.field_hint"><value>De geel omkaderde velden geven aan waar jouw handtekening komt — in totaal {0} veld(en).</value></data>
-  <data name="sign.summary_show"><value>✨ Samenvatting tonen</value></data>
+  <data name="sign.summary_show"><value>Samenvatting tonen</value></data>
   <data name="sign.summary_auto"><value>Automatisch</value></data>
   <data name="sign.summary_helper"><value>AI-samenvatting van het document — snelle lezing voor je tekent.</value></data>
   <data name="sign.summary_analyzing"><value>… analyseren</value></data>
@@ -1239,14 +1239,14 @@ Open deze link om te tekenen:
   <data name="sign.doc_load_failed"><value>Document kon niet worden geladen:</value></data>
   <data name="sign.your_name"><value>Jouw naam (voor de handtekening)</value></data>
   <data name="sign.signature_label"><value>Handtekening</value></data>
-  <data name="sign.mode_draw"><value>🖊 Tekenen</value></data>
-  <data name="sign.mode_cert"><value>📜 Certificaat</value></data>
+  <data name="sign.mode_draw"><value>Tekenen</value></data>
+  <data name="sign.mode_cert"><value>Certificaat</value></data>
   <data name="sign.pad_clear"><value>Wissen</value></data>
   <data name="sign.cert_loading"><value>Certificaat laden …</value></data>
   <data name="sign.cert_hint_html"><value>Als je bent ingelogd en een standaardcertificaat hebt onder &lt;a href="/signatures/certificates" target="_blank"&gt;Instellingen › Certificaten&lt;/a&gt;, wordt dat hier gebruikt. De stempel bevat je CN, thumbprint en tijdstempel — hij wordt als afbeelding in het handtekeningveld ingebed (zoals een handgetekende handtekening).</value></data>
   <data name="sign.cert_used_html"><value>Gebruikt certificaat: &lt;strong&gt;{0}&lt;/strong&gt; — thumbprint &lt;code&gt;{1}&lt;/code&gt;</value></data>
-  <data name="sign.cert_needed_login_html"><value>⚠ De certificaatstempel via standaardcertificaat is alleen voor &lt;strong&gt;ingelogde NimShare-gebruikers&lt;/strong&gt;. Ga naar « 🖊 Tekenen » of « 📎 Eigen certificaat » — of {loginLink} om je standaardcertificaat te gebruiken.</value></data>
-  <data name="sign.cert_no_default_html"><value>⚠ Geen standaardcertificaat gevonden. Maak er een aan onder &lt;a href="/signatures/certificates" target="_blank"&gt;Instellingen › Certificaten&lt;/a&gt; en stel het in als standaard.</value></data>
+  <data name="sign.cert_needed_login_html"><value>De certificaatstempel via standaardcertificaat is alleen voor &lt;strong&gt;ingelogde NimShare-gebruikers&lt;/strong&gt;. Ga naar « 🖊 Tekenen » of « 📎 Eigen certificaat » — of {loginLink} om je standaardcertificaat te gebruiken.</value></data>
+  <data name="sign.cert_no_default_html"><value>Geen standaardcertificaat gevonden. Maak er een aan onder &lt;a href="/signatures/certificates" target="_blank"&gt;Instellingen › Certificaten&lt;/a&gt; en stel het in als standaard.</value></data>
   <data name="sign.cert_load_error"><value>Fout bij laden certificaat:</value></data>
   <data name="sign.extra_fields"><value>Vul aanvullende velden in</value></data>
   <data name="sign.field_page"><value>Pagina {0}</value></data>
@@ -1254,9 +1254,9 @@ Open deze link om te tekenen:
   <data name="sign.field_type_date"><value>Datum</value></data>
   <data name="sign.field_type_checkbox"><value>Bevestiging</value></data>
   <data name="sign.field_confirmed"><value>Bevestigd</value></data>
-  <data name="sign.decline"><value>✕ Weigeren</value></data>
-  <data name="sign.submit_sign"><value>✍ Ondertekenen &amp; verzenden</value></data>
-  <data name="sign.submit_ack"><value>✓ Gelezen bevestigen</value></data>
+  <data name="sign.decline"><value>Weigeren</value></data>
+  <data name="sign.submit_sign"><value>Ondertekenen &amp; verzenden</value></data>
+  <data name="sign.submit_ack"><value>Gelezen bevestigen</value></data>
   <data name="sign.reason_optional"><value>Reden (optioneel)</value></data>
   <data name="sign.back"><value>Terug</value></data>
   <data name="sign.forward_instead"><value>↪ Toch doorsturen</value></data>
@@ -1267,7 +1267,7 @@ Open deze link om te tekenen:
   <data name="sign.reassign_note_optional"><value>Notitie voor de ontvanger (optioneel)</value></data>
   <data name="sign.reassign_note_ph"><value>bv. Dit is voor Legal — kun jij het overnemen?</value></data>
   <data name="sign.reassign_do"><value>↪ Doorsturen</value></data>
-  <data name="sign.audit_title"><value>🕐 Geschiedenis</value></data>
+  <data name="sign.audit_title"><value>Geschiedenis</value></data>
   <data name="sign.audit_empty"><value>Nog geen activiteit.</value></data>
   <data name="sign.audit_invited"><value>Uitgenodigd</value></data>
   <data name="sign.audit_viewed"><value>Geopend</value></data>
@@ -1296,7 +1296,7 @@ Open deze link om te tekenen:
   <data name="sign.done_acknowledged_body"><value>Jouw bevestiging is ontvangen door {0}.</value></data>
   <data name="sign.done_reassigned"><value>Doorgestuurd</value></data>
   <data name="sign.done_reassigned_body"><value>Deze aanvraag is doorgestuurd naar {0}.</value></data>
-  <data name="sign.mode_byo"><value>📎 Eigen certificaat</value></data>
+  <data name="sign.mode_byo"><value>Eigen certificaat</value></data>
   <data name="sign.byo_hint"><value>Upload je eigen PFX/P12 bestand — het certificaat wordt in het geheugen geverifieerd en meteen verwijderd, wij bewaren het niet.</value></data>
   <data name="sign.byo_file"><value>PFX / P12 bestand</value></data>
   <data name="sign.byo_password"><value>Wachtwoord</value></data>

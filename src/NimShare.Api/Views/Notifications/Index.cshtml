@@ -17,7 +17,7 @@
 @if (!Model.Any())
 {
     <div class="fm-empty">
-        <div class="fm-empty-art">🔔</div>
+        <div class="fm-empty-art">@NimIcons.Svg("bell", 44)</div>
         <div class="fm-empty-title">@T["notifications.empty_title"]</div>
         <div class="fm-empty-hint">@T["notifications.empty_hint"]</div>
     </div>
@@ -29,17 +29,17 @@ else
     {
         var icon = n.Kind switch
         {
-            NimShare.Core.Entities.NotificationKind.DirectShareGranted => "🤝",
-            NimShare.Core.Entities.NotificationKind.LinkDownloaded => "⬇",
-            NimShare.Core.Entities.NotificationKind.InviteAccepted => "✅",
-            NimShare.Core.Entities.NotificationKind.QuotaWarning => "⚠",
-            NimShare.Core.Entities.NotificationKind.SystemAnnouncement => "📣",
-            _ => "🔔"
+            NimShare.Core.Entities.NotificationKind.DirectShareGranted => "users",
+            NimShare.Core.Entities.NotificationKind.LinkDownloaded => "download",
+            NimShare.Core.Entities.NotificationKind.InviteAccepted => "check",
+            NimShare.Core.Entities.NotificationKind.QuotaWarning => "alert",
+            NimShare.Core.Entities.NotificationKind.SystemAnnouncement => "megaphone",
+            _ => "bell"
         };
         var unread = n.ReadAt is null;
         <div class="card notif-item @(unread ? "notif-unread" : "")" data-id="@n.Id"
              style="display:flex;align-items:flex-start;gap:12px;padding:12px 16px">
-            <div style="font-size:1.4rem;flex-shrink:0">@icon</div>
+            <div class="ni-tile">@NimIcons.Svg(icon, 18)</div>
             <div style="flex:1">
                 <div style="font-weight:600">@n.Title</div>
                 @if (!string.IsNullOrEmpty(n.Body))

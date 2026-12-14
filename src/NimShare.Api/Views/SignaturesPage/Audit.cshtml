@@ -19,13 +19,13 @@
     };
     string kindIcon(SignatureAuditKind k) => k switch
     {
-        SignatureAuditKind.Invited => "📨",
-        SignatureAuditKind.Viewed => "👁",
-        SignatureAuditKind.Signed => "✍",
-        SignatureAuditKind.Declined => "🚫",
-        SignatureAuditKind.Cancelled => "✕",
-        SignatureAuditKind.Finalized => "🔐",
-        _ => "•",
+        SignatureAuditKind.Invited => "send",
+        SignatureAuditKind.Viewed => "eye",
+        SignatureAuditKind.Signed => "pen",
+        SignatureAuditKind.Declined => "ban",
+        SignatureAuditKind.Cancelled => "ban",
+        SignatureAuditKind.Finalized => "lock",
+        _ => "clock",
     };
     string kindColor(SignatureAuditKind k) => k switch
     {
@@ -83,8 +83,8 @@
     </div>
     <div class="audit-actions">
         <a class="btn btn-ghost" href="/signatures/@Model.Id">← @T["common.back"]</a>
-        <a class="btn btn-secondary" href="/api/v1/signatures/@Model.Id/audit" target="_blank" rel="noopener">📄 @T["sig.audit.json_export"]</a>
-        <button class="btn btn-secondary" onclick="window.print()">🖨 @T["sig.audit.print"]</button>
+        <a class="btn btn-secondary" href="/api/v1/signatures/@Model.Id/audit" target="_blank" rel="noopener">@T["sig.audit.json_export"]</a>
+        <button class="btn btn-secondary" onclick="window.print()">@T["sig.audit.print"]</button>
     </div>
 </div>
 
@@ -255,7 +255,7 @@
                     a.City ?? a.Country ?? "";
                 <div class="event" style="--evt-color:@kindColor(a.Kind)">
                     <div class="event-head">
-                        <span class="icon">@kindIcon(a.Kind)</span>
+                        <span class="icon">@NimIcons.Svg(kindIcon(a.Kind), 16)</span>
                         <span class="kind">@kindLabel(a.Kind)</span>
                         @if (p is not null)
                         {
@@ -274,7 +274,7 @@
                         }
                         @if (!string.IsNullOrEmpty(loc))
                         {
-                            <dt>@T["sig.audit.evt.location"]</dt><dd class="note">🌍 @loc</dd>
+                            <dt>@T["sig.audit.evt.location"]</dt><dd class="note">@loc</dd>
                         }
                         @if (!string.IsNullOrEmpty(a.DeviceType) && a.DeviceType != "Unknown")
                         {

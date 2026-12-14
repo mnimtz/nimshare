@@ -35,7 +35,7 @@
         @if (isAdmin && allOwners.Count > 1)
         {
             <select id="ownerFilter" onchange="filterByOwner(this.value)">
-                <option value="">👤 @T["links.filter.all_people"]</option>
+                <option value="">@T["links.filter.all_people"]</option>
                 @foreach (var o in allOwners)
                 {
                     <option value="@o.Id">@o.DisplayName</option>
@@ -169,7 +169,7 @@ function filterByOwner(ownerId) {
 }
 </script>
 
-@* v1.10.61: Umbenannt von "Meine Links" → "🔒 Privat" — semantisch klarer
+@* v1.10.61: Umbenannt von "Meine Links" → "Privat" — semantisch klarer
    nach der Aufteilung. Enthält jetzt NUR Links auf Personal-Scope-Dateien. *@
 <h2 style="margin-top:8px">@T["links.private.section"]</h2>
 
@@ -210,24 +210,24 @@ else
                     }
                     else if (l.Folder is not null)
                     {
-                        <span class="muted">📁</span> <strong class="ellipsis-inner" title="@l.Folder.Name">@l.Folder.Name</strong>
+                        <strong class="ellipsis-inner" title="@l.Folder.Name">@l.Folder.Name</strong>
                     }
                     else if (l.FolderId is not null)
                     {
-                        <span class="muted">📁</span> <em class="muted">@T["links.target_gone"]</em>
+                        <em class="muted">@T["links.target_gone"]</em>
                     }
                     else { <span class="muted">—</span> }
                 </td>
                 <td data-th="@T["links.downloads"]">@l.DownloadCount @(l.MaxDownloads is int m ? $" / {m}" : "")</td>
                 <td class="muted" data-th="@T["links.expires"]">
-                    @if (l.IsPermanent) { <span title="@T["links.permanent_label"]">♾️</span> }
-                    else { @(l.ExpiresAt?.ToString("u") ?? "—") }
+                    @if (l.IsPermanent) { <span class="muted" title="@T["links.permanent_label"]">@NimIcons.Svg("infinity", 16)</span> }
+                    else { @UiFormat.When(l.ExpiresAt) }
                 </td>
                 <td data-th="@T["links.state"]"><span class="chip @state.Item1">@state.Item2</span></td>
                 <td>
                     @if (l.IsPublic)
                     {
-                        <span class="chip chip-warn" title="@T["links.public.hint"]">🌐</span>
+                        <span class="chip chip-warn" title="@T["links.public.hint"]">@NimIcons.Svg("globe", 13)</span>
                     }
                     @* v1.11.2 — Marcus: Reihenfolge der Aktionen soll über alle
                        Sektionen (Privat/Gruppen/Öffentlich/Subdomains) gleich
@@ -248,7 +248,7 @@ else
                             @if (isAdmin)
                             {
                                 <button class="btn btn-ghost btn-sm" data-toggle-public="@l.Id" data-current="@(l.IsPublic ? "true" : "false")">
-                                    @(l.IsPublic ? "🔒 " + @T["links.public.unshare"].Value : "🌐 " + @T["links.public.share"].Value)
+                                    @(l.IsPublic ? "" + @T["links.public.unshare"].Value : "" + @T["links.public.share"].Value)
                                 </button>
                             }
                             @* v1.12.14: Bearbeiten für den OWNER, nicht nur Admin — das
@@ -256,7 +256,7 @@ else
                                (v1.11.72); der PATCH-Endpoint erlaubt Owner ohnehin. *@
                             @if (isAdmin || l.OwnerId == currentUserId)
                             {
-                                <button class="btn btn-ghost btn-sm" data-edit-link="@l.Id">✏️ @T["links.action.edit"]</button>
+                                <button class="btn btn-ghost btn-sm" data-edit-link="@l.Id">@T["links.action.edit"]</button>
                             }
                         </div>
                     </details>
@@ -309,15 +309,15 @@ else
                     : ("chip-ok", @T["links.active"].Value);
             <tr data-owner-id="@l.OwnerId">
                 <td data-th="@T["links.slug"]"><a href="/u/@l.Slug" class="mono" target="_blank">@l.Slug</a></td>
-                <td data-th="@T["links.uploads.target_folder"]" class="ellipsis">📁 <span class="ellipsis-inner" title="@l.TargetFolder">@l.TargetFolder</span></td>
+                <td data-th="@T["links.uploads.target_folder"]" class="ellipsis"><span class="ellipsis-inner" title="@l.TargetFolder">@l.TargetFolder</span></td>
                 @if (isAdmin)
                 {
                     <td class="muted" data-th="@T["links.public.by"]">@l.Owner?.DisplayName</td>
                 }
                 <td data-th="@T["links.uploads.count"]">@l.UploadCount @(l.MaxUploads is int m5 ? $" / {m5}" : "")</td>
                 <td class="muted" data-th="@T["links.expires"]">
-                    @if (l.IsPermanent) { <span title="@T["links.permanent_label"]">♾️</span> }
-                    else { @(l.ExpiresAt?.ToString("u") ?? "—") }
+                    @if (l.IsPermanent) { <span class="muted" title="@T["links.permanent_label"]">@NimIcons.Svg("infinity", 16)</span> }
+                    else { @UiFormat.When(l.ExpiresAt) }
                 </td>
                 <td data-th="@T["links.state"]"><span class="chip @uState.Item1">@uState.Item2</span></td>
                 <td>
@@ -380,19 +380,19 @@ else
                     }
                     else if (l.Folder is not null)
                     {
-                        <span class="muted">📁</span> <strong class="ellipsis-inner" title="@l.Folder.Name">@l.Folder.Name</strong>
+                        <strong class="ellipsis-inner" title="@l.Folder.Name">@l.Folder.Name</strong>
                     }
                     else if (l.FolderId is not null)
                     {
-                        <span class="muted">📁</span> <em class="muted">@T["links.target_gone"]</em>
+                        <em class="muted">@T["links.target_gone"]</em>
                     }
                     else { <span class="muted">—</span> }
                 </td>
                 <td class="muted" data-th="@T["links.public.by"]">@l.Owner?.DisplayName</td>
                 <td data-th="@T["links.downloads"]">@l.DownloadCount @(l.MaxDownloads is int m4 ? $" / {m4}" : "")</td>
                 <td class="muted" data-th="@T["links.expires"]">
-                    @if (l.IsPermanent) { <span title="@T["links.permanent_label"]">♾️</span> }
-                    else { @(l.ExpiresAt?.ToString("u") ?? "—") }
+                    @if (l.IsPermanent) { <span class="muted" title="@T["links.permanent_label"]">@NimIcons.Svg("infinity", 16)</span> }
+                    else { @UiFormat.When(l.ExpiresAt) }
                 </td>
                 <td data-th="@T["links.state"]"><span class="chip @sdState.Item1">@sdState.Item2</span></td>
                 <td>
@@ -413,7 +413,7 @@ else
                             @* v1.12.14: Owner-oder-Admin statt admin-only (s. Privat-Tabelle). *@
                             @if (canManage)
                             {
-                                <button class="btn btn-ghost btn-sm" data-edit-link="@l.Id">✏️ @T["links.action.edit"]</button>
+                                <button class="btn btn-ghost btn-sm" data-edit-link="@l.Id">@T["links.action.edit"]</button>
                             }
                         </div>
                     </details>
@@ -443,12 +443,12 @@ else
                     : ("chip-ok", @T["links.active"].Value);
             <tr data-owner-id="@l.OwnerId">
                 <td data-th="@T["links.subdomain.url"]"><a href="@sdUrlU" class="mono" target="_blank">@sdHostU</a></td>
-                <td data-th="@T["file.name"]" class="ellipsis">📤 <span class="ellipsis-inner" title="@l.TargetFolder">@l.TargetFolder</span></td>
+                <td data-th="@T["file.name"]" class="ellipsis"><span class="ellipsis-inner" title="@l.TargetFolder">@l.TargetFolder</span></td>
                 <td class="muted" data-th="@T["links.public.by"]">@l.Owner?.DisplayName</td>
                 <td data-th="@T["links.downloads"]">@l.UploadCount @(l.MaxUploads is int m6 ? $" / {m6}" : "")</td>
                 <td class="muted" data-th="@T["links.expires"]">
-                    @if (l.IsPermanent) { <span title="@T["links.permanent_label"]">♾️</span> }
-                    else { @(l.ExpiresAt?.ToString("u") ?? "—") }
+                    @if (l.IsPermanent) { <span class="muted" title="@T["links.permanent_label"]">@NimIcons.Svg("infinity", 16)</span> }
+                    else { @UiFormat.When(l.ExpiresAt) }
                 </td>
                 <td data-th="@T["links.state"]"><span class="chip @sdStateU.Item1">@sdStateU.Item2</span></td>
                 <td>
@@ -504,18 +504,18 @@ else
                     }
                     else if (l.Folder is not null)
                     {
-                        <span class="muted">📁</span> <strong class="ellipsis-inner" title="@l.Folder.Name">@l.Folder.Name</strong>
+                        <strong class="ellipsis-inner" title="@l.Folder.Name">@l.Folder.Name</strong>
                     }
                     else if (l.FolderId is not null)
                     {
-                        <span class="muted">📁</span> <em class="muted">@T["links.target_gone"]</em>
+                        <em class="muted">@T["links.target_gone"]</em>
                     }
                     else { <span class="muted">—</span> }
                 </td>
                 <td data-th="@T["links.downloads"]">@l.DownloadCount @(l.MaxDownloads is int m3 ? $" / {m3}" : "")</td>
                 <td class="muted" data-th="@T["links.expires"]">
-                    @if (l.IsPermanent) { <span title="@T["links.permanent_label"]">♾️</span> }
-                    else { @(l.ExpiresAt?.ToString("u") ?? "—") }
+                    @if (l.IsPermanent) { <span class="muted" title="@T["links.permanent_label"]">@NimIcons.Svg("infinity", 16)</span> }
+                    else { @UiFormat.When(l.ExpiresAt) }
                 </td>
                 <td data-th="@T["links.state"]"><span class="chip @gstate.Item1">@gstate.Item2</span></td>
                 <td>
@@ -533,7 +533,7 @@ else
                                Gruppen-Links können auch von anderen Mitgliedern stammen. *@
                             @if (isAdmin || l.OwnerId == currentUserId)
                             {
-                                <button class="btn btn-ghost btn-sm" data-edit-link="@l.Id">✏️ @T["links.action.edit"]</button>
+                                <button class="btn btn-ghost btn-sm" data-edit-link="@l.Id">@T["links.action.edit"]</button>
                             }
                         </div>
                     </details>
@@ -591,19 +591,19 @@ else
                     }
                     else if (l.Folder is not null)
                     {
-                        <span class="muted">📁</span> <strong class="ellipsis-inner" title="@l.Folder.Name">@l.Folder.Name</strong>
+                        <strong class="ellipsis-inner" title="@l.Folder.Name">@l.Folder.Name</strong>
                     }
                     else if (l.FolderId is not null)
                     {
-                        <span class="muted">📁</span> <em class="muted">@T["links.target_gone"]</em>
+                        <em class="muted">@T["links.target_gone"]</em>
                     }
                     else { <span class="muted">—</span> }
                 </td>
                 <td class="muted" data-th="@T["links.public.by"]">@l.Owner?.DisplayName</td>
                 <td data-th="@T["links.downloads"]">@l.DownloadCount @(l.MaxDownloads is int m2 ? $" / {m2}" : "")</td>
                 <td class="muted" data-th="@T["links.expires"]">
-                    @if (l.IsPermanent) { <span title="@T["links.permanent_label"]">♾️</span> }
-                    else { @(l.ExpiresAt?.ToString("u") ?? "—") }
+                    @if (l.IsPermanent) { <span class="muted" title="@T["links.permanent_label"]">@NimIcons.Svg("infinity", 16)</span> }
+                    else { @UiFormat.When(l.ExpiresAt) }
                 </td>
                 <td data-th="@T["links.state"]"><span class="chip @pstate.Item1">@pstate.Item2</span></td>
                 <td>
@@ -623,7 +623,7 @@ else
                             @* v1.12.14: Owner-oder-Admin statt admin-only (s. Privat-Tabelle). *@
                             @if (canManagePublic)
                             {
-                                <button class="btn btn-ghost btn-sm" data-edit-link="@l.Id">✏️ @T["links.action.edit"]</button>
+                                <button class="btn btn-ghost btn-sm" data-edit-link="@l.Id">@T["links.action.edit"]</button>
                             }
                         </div>
                     </details>
@@ -945,7 +945,7 @@ async function sendEmail() {
             <label>@T["links.email.message"]</label>
             <textarea id="emailMsg" rows="6" placeholder="@T["links.email.placeholder"]"></textarea>
         </div>
-        <button type="button" id="draftBtn" class="btn btn-ghost" onclick="draftWithAi()">✨ @T["links.email.draft_ai"]</button>
+        <button type="button" id="draftBtn" class="btn btn-ghost" onclick="draftWithAi()">@T["links.email.draft_ai"]</button>
         <div class="actions">
             <button type="button" class="btn btn-ghost" onclick="document.getElementById('modalEmail').classList.remove('open')">@T["modal.cancel"]</button>
             <button type="button" class="btn btn-primary" onclick="sendEmail()">@T["links.email.send"]</button>
@@ -1007,7 +1007,7 @@ async function sendEmail() {
                         <input type="datetime-local" id="elExp"/>
                         <label style="font-weight:400;display:flex;align-items:center;gap:8px;margin-top:6px;cursor:pointer">
                             <input type="checkbox" id="elPermanent" onchange="document.getElementById('elExp').disabled=this.checked"/>
-                            <span>♾️ @T["links.permanent_label"]</span>
+                            <span>@T["links.permanent_label"]</span>
                         </label>
                     </div>
                 </div>
@@ -1030,19 +1030,19 @@ async function sendEmail() {
                     </div>
                     <label style="font-weight:400;display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:10px">
                         <input type="checkbox" class="opt-switch" id="elGallery" onchange="document.getElementById('elGallerySub').style.display=this.checked?'':'none'"/>
-                        <span>🖼 @T["share.gallery.display_label"]</span>
+                        <span>@T["share.gallery.display_label"]</span>
                     </label>
                     <div id="elGallerySub" style="margin:6px 0 0 24px;display:none">
                         <label style="font-weight:400;display:flex;align-items:center;gap:8px;cursor:pointer">
                             <input type="checkbox" id="elAllowUploads"/> <span>↑ @T["share.gallery.allow_uploads_label"]</span>
                         </label>
                         <label style="font-weight:400;display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:4px">
-                            <input type="checkbox" id="elGpsMap"/> <span>📍 @T["share.gallery.gps_map_label"]</span>
+                            <input type="checkbox" id="elGpsMap"/> <span>@T["share.gallery.gps_map_label"]</span>
                         </label>
                     </div>
                     <label style="font-weight:400;display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:10px">
                         <input type="checkbox" class="opt-switch" id="elSubfolders" onchange="document.getElementById('elDepthWrap').style.display=this.checked?'flex':'none'"/>
-                        <span>🗂 @T["share.subfolders.label"]</span>
+                        <span>@T["share.subfolders.label"]</span>
                     </label>
                     <div id="elDepthWrap" style="margin-top:6px;display:none;align-items:center;gap:8px">
                         <label for="elDepth" style="font-size:.85rem;margin:0">@T["share.subfolders.depth_label"]</label>

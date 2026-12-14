@@ -271,7 +271,7 @@
   <data name="links.expiry_default_hint"><value>Standardmäßig 8 Wochen ab Erstellung, wenn leer gelassen.</value></data>
   <data name="links.permanent_label"><value>Dauerhaft (läuft nie ab)</value></data>
   <data name="links.search.placeholder"><value>Suchen…</value></data>
-  <data name="og.protected_title"><value>🔒 Geschützte NimShare-Freigabe</value></data>
+  <data name="og.protected_title"><value>Geschützte NimShare-Freigabe</value></data>
   <data name="og.protected_description"><value>Diese Freigabe ist passwort- oder zugriffsgeschützt.</value></data>
   <data name="og.file_description"><value>Geteilt über NimShare — eine selbst gehostete File-Sharing-Plattform.</value></data>
   <data name="og.folder_description"><value>{0} Dateien geteilt über NimShare.</value></data>
@@ -791,7 +791,7 @@ du bist als Nächste:r an der Reihe. Bitte {1} das Dokument '{2}'.
   <data name="sig.new.upload_prep"><value>Bereite Upload vor …</value></data>
   <data name="sig.new.upload_running"><value>Lädt hoch …</value></data>
   <data name="sig.new.upload_processing"><value>Wird verarbeitet …</value></data>
-  <data name="sig.new.upload_done"><value>✓ Hochgeladen</value></data>
+  <data name="sig.new.upload_done"><value>Hochgeladen</value></data>
   <data name="sig.new.title_label"><value>Titel</value></data>
   <data name="sig.new.title_placeholder"><value>Standard: Dateiname</value></data>
   <data name="sig.new.message_label"><value>Nachricht an die Empfänger</value></data>
@@ -800,7 +800,7 @@ du bist als Nächste:r an der Reihe. Bitte {1} das Dokument '{2}'.
   <data name="sig.new.step3_lede"><value>Wähle Empfänger + Feldtyp, dann ziehe auf der PDF eine Fläche für das Feld auf. Rechtsklick auf ein Feld = löschen.</value></data>
   <data name="sig.new.for_label"><value>Für:</value></data>
   <data name="sig.new.type_label"><value>Typ:</value></data>
-  <data name="sig.new.type_signature"><value>✍ Signatur</value></data>
+  <data name="sig.new.type_signature"><value>Signatur</value></data>
   <data name="sig.new.type_text"><value>Text</value></data>
   <data name="sig.new.type_date"><value>Datum</value></data>
   <data name="sig.new.type_checkbox"><value>Checkbox</value></data>
@@ -808,14 +808,14 @@ du bist als Nächste:r an der Reihe. Bitte {1} das Dokument '{2}'.
   <data name="sig.new.page_of"><value>Seite {0} / {1}</value></data>
   <data name="sig.new.search.internal_user"><value>NimShare-Benutzer</value></data>
   <data name="sig.new.search.contact"><value>Kontakt</value></data>
-  <data name="sig.new.role_signer"><value>✍ Unterschreiber</value></data>
-  <data name="sig.new.role_viewer"><value>👁 Nur lesen</value></data>
+  <data name="sig.new.role_signer"><value>Unterschreiber</value></data>
+  <data name="sig.new.role_viewer"><value>Nur lesen</value></data>
   <data name="sig.new.chip_signer"><value>Unterzeichner</value></data>
   <data name="sig.new.chip_viewer"><value>Leser</value></data>
   <data name="sig.new.email_ph"><value>alice@firma.com</value></data>
   <data name="sig.new.name_ph"><value>Alice Kunde</value></data>
   <data name="sig.new.next_fields"><value>Weiter: Felder platzieren →</value></data>
-  <data name="sig.new.send"><value>📨 Absenden</value></data>
+  <data name="sig.new.send"><value>Absenden</value></data>
   <data name="sig.new.err.pick_pdf"><value>Bitte ein PDF wählen.</value></data>
   <data name="sig.new.err.pdf_only"><value>Nur PDF-Dateien sind erlaubt.</value></data>
   <data name="sig.new.err.upload_init"><value>Upload-Init fehlgeschlagen: </value></data>
@@ -1204,7 +1204,7 @@ Bitte öffne diesen Link, um zu unterschreiben:
   <data name="dev.lede"><value>Persönliche API-Tokens und Webhooks für externe Automatisierung.</value></data>
   <data name="dev.tokens.heading"><value>API-Tokens</value></data>
   <data name="dev.tokens.lede"><value>Nutze Tokens für iOS-App, CI-Skripte oder Automationen. Header: Authorization: NimShare-Token &lt;token&gt;.</value></data>
-  <data name="dev.tokens.new_btn"><value>➕ Neuen Token erstellen</value></data>
+  <data name="dev.tokens.new_btn"><value>Neuen Token erstellen</value></data>
   <data name="dev.tokens.none"><value>Noch keine Tokens.</value></data>
   <data name="dev.tokens.col_name"><value>Name</value></data>
   <data name="dev.tokens.col_prefix"><value>Prefix</value></data>
@@ -1224,12 +1224,12 @@ Bitte öffne diesen Link, um zu unterschreiben:
   <data name="dev.tokens.dialog_expires"><value>Läuft ab (optional)</value></data>
   <data name="dev.tokens.dialog_created"><value>Dein neuer Token</value></data>
   <data name="dev.tokens.copy_once"><value>Bitte jetzt kopieren — er wird nur einmal angezeigt.</value></data>
-  <data name="dev.tokens.copy_btn"><value>📋 Kopieren</value></data>
-  <data name="dev.tokens.copied"><value>✓ Kopiert</value></data>
+  <data name="dev.tokens.copy_btn"><value>Kopieren</value></data>
+  <data name="dev.tokens.copied"><value>Kopiert</value></data>
   <data name="dev.tokens.done"><value>Fertig</value></data>
   <data name="dev.webhooks.heading"><value>Webhooks</value></data>
   <data name="dev.webhooks.lede"><value>Empfange POST-Callbacks bei Events (Upload, Download, Signatur). Header X-NimShare-Signature: sha256=… = HMAC(secret, body).</value></data>
-  <data name="dev.webhooks.new_btn"><value>➕ Neuer Webhook</value></data>
+  <data name="dev.webhooks.new_btn"><value>Neuer Webhook</value></data>
   <data name="dev.webhooks.none"><value>Noch keine Webhooks.</value></data>
   <data name="dev.webhooks.col_url"><value>URL</value></data>
   <data name="dev.webhooks.col_events"><value>Events</value></data>
@@ -1247,7 +1247,7 @@ Bitte öffne diesen Link, um zu unterschreiben:
   <data name="sign.asks_you_to_sign"><value>bittet dich, dieses Dokument zu unterschreiben.</value></data>
   <data name="sign.asks_you_to_ack"><value>bittet dich, dieses Dokument zur Kenntnis zu nehmen.</value></data>
   <data name="sign.field_hint"><value>Die gelb umrandeten Felder im Dokument zeigen dir, wo deine Unterschrift eingefügt wird — insgesamt {0} Feld(er).</value></data>
-  <data name="sign.summary_show"><value>✨ Zusammenfassung anzeigen</value></data>
+  <data name="sign.summary_show"><value>Zusammenfassung anzeigen</value></data>
   <data name="sign.summary_auto"><value>Automatisch</value></data>
   <data name="sign.summary_helper"><value>KI-Kurzfassung des Dokuments — hilft beim schnellen Verstehen bevor du unterschreibst.</value></data>
   <data name="sign.summary_analyzing"><value>… wird analysiert</value></data>
@@ -1256,14 +1256,14 @@ Bitte öffne diesen Link, um zu unterschreiben:
   <data name="sign.doc_load_failed"><value>Dokument konnte nicht geladen werden:</value></data>
   <data name="sign.your_name"><value>Dein Name (für die Unterschrift)</value></data>
   <data name="sign.signature_label"><value>Unterschrift</value></data>
-  <data name="sign.mode_draw"><value>🖊 Zeichnen</value></data>
-  <data name="sign.mode_cert"><value>📜 Zertifikat</value></data>
+  <data name="sign.mode_draw"><value>Zeichnen</value></data>
+  <data name="sign.mode_cert"><value>Zertifikat</value></data>
   <data name="sign.pad_clear"><value>Löschen</value></data>
   <data name="sign.cert_loading"><value>Lade Zertifikat …</value></data>
   <data name="sign.cert_hint_html"><value>Wenn du eingeloggt bist und ein Default-Zertifikat unter &lt;a href="/signatures/certificates" target="_blank"&gt;Einstellungen › Zertifikate&lt;/a&gt; hinterlegt hast, wird es hier verwendet. Der Stempel enthält deinen CN, den Thumbprint und Zeitstempel — er wird als Bild ins Signaturfeld eingebettet (wie eine handgezeichnete Unterschrift).</value></data>
   <data name="sign.cert_used_html"><value>Verwendetes Zertifikat: &lt;strong&gt;{0}&lt;/strong&gt; — Thumbprint &lt;code&gt;{1}&lt;/code&gt;</value></data>
-  <data name="sign.cert_needed_login_html"><value>⚠ Zertifikat-Stempel via Default-Cert nur für &lt;strong&gt;angemeldete NimShare-Nutzer&lt;/strong&gt;. Wechsle auf „🖊 Zeichnen" oder „📎 Eigenes Zertifikat" — oder {loginLink} um dein Default-Cert zu nutzen.</value></data>
-  <data name="sign.cert_no_default_html"><value>⚠ Kein Default-Zertifikat gefunden. Lege eines unter &lt;a href="/signatures/certificates" target="_blank"&gt;Einstellungen › Zertifikate&lt;/a&gt; an und setze es als Default.</value></data>
+  <data name="sign.cert_needed_login_html"><value>Zertifikat-Stempel via Default-Cert nur für &lt;strong&gt;angemeldete NimShare-Nutzer&lt;/strong&gt;. Wechsle auf „🖊 Zeichnen" oder „📎 Eigenes Zertifikat" — oder {loginLink} um dein Default-Cert zu nutzen.</value></data>
+  <data name="sign.cert_no_default_html"><value>Kein Default-Zertifikat gefunden. Lege eines unter &lt;a href="/signatures/certificates" target="_blank"&gt;Einstellungen › Zertifikate&lt;/a&gt; an und setze es als Default.</value></data>
   <data name="sign.cert_load_error"><value>Fehler beim Laden des Zertifikats:</value></data>
   <data name="sign.extra_fields"><value>Zusätzliche Felder ausfüllen</value></data>
   <data name="sign.field_page"><value>Seite {0}</value></data>
@@ -1271,9 +1271,9 @@ Bitte öffne diesen Link, um zu unterschreiben:
   <data name="sign.field_type_date"><value>Datum</value></data>
   <data name="sign.field_type_checkbox"><value>Bestätigung</value></data>
   <data name="sign.field_confirmed"><value>Bestätigt</value></data>
-  <data name="sign.decline"><value>✕ Ablehnen</value></data>
-  <data name="sign.submit_sign"><value>✍ Unterschreiben &amp; abschicken</value></data>
-  <data name="sign.submit_ack"><value>✓ Gelesen bestätigen</value></data>
+  <data name="sign.decline"><value>Ablehnen</value></data>
+  <data name="sign.submit_sign"><value>Unterschreiben &amp; abschicken</value></data>
+  <data name="sign.submit_ack"><value>Gelesen bestätigen</value></data>
   <data name="sign.reason_optional"><value>Grund (optional)</value></data>
   <data name="sign.back"><value>Zurück</value></data>
   <data name="sign.forward_instead"><value>↪ Weiterleiten stattdessen</value></data>
@@ -1284,7 +1284,7 @@ Bitte öffne diesen Link, um zu unterschreiben:
   <data name="sign.reassign_note_optional"><value>Notiz für den Empfänger (optional)</value></data>
   <data name="sign.reassign_note_ph"><value>z.B. Das gehört ins Legal-Team — kannst du das übernehmen?</value></data>
   <data name="sign.reassign_do"><value>↪ Weiterleiten</value></data>
-  <data name="sign.audit_title"><value>🕐 Verlauf</value></data>
+  <data name="sign.audit_title"><value>Verlauf</value></data>
   <data name="sign.audit_empty"><value>Noch keine Aktivität.</value></data>
   <data name="sign.audit_invited"><value>Eingeladen</value></data>
   <data name="sign.audit_viewed"><value>Geöffnet</value></data>
@@ -1313,7 +1313,7 @@ Bitte öffne diesen Link, um zu unterschreiben:
   <data name="sign.done_acknowledged_body"><value>Deine Bestätigung ist bei {0} eingegangen.</value></data>
   <data name="sign.done_reassigned"><value>Weitergeleitet</value></data>
   <data name="sign.done_reassigned_body"><value>Diese Anforderung wurde an {0} weitergeleitet.</value></data>
-  <data name="sign.mode_byo"><value>📎 Eigenes Zertifikat</value></data>
+  <data name="sign.mode_byo"><value>Eigenes Zertifikat</value></data>
   <data name="sign.byo_hint"><value>Lade dein eigenes PFX/P12 hoch — das Zertifikat wird nur im Speicher validiert und sofort verworfen, wir speichern es nicht.</value></data>
   <data name="sign.byo_file"><value>PFX / P12 Datei</value></data>
   <data name="sign.byo_password"><value>Passwort</value></data>

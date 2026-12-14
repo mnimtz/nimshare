@@ -9,7 +9,7 @@
     <div id="reactionBar" style="display:flex;gap:6px"></div>
     <button type="button" id="feedbackToggle" class="btn btn-ghost btn-sm" style="color:var(--tw-gray-500,#6b7280)"
             onclick="document.getElementById('feedbackForm').style.display='flex';this.style.display='none'">
-        💬 @T["feedback.toggle_label"]
+        @NimIcons.Svg("chat", 15) @T["feedback.toggle_label"]
     </button>
     <div id="feedbackForm" style="display:none;flex-direction:column;gap:8px;width:100%;max-width:420px">
         <textarea id="feedbackMsg" rows="3" maxlength="2000" placeholder="@T["feedback.placeholder"]"

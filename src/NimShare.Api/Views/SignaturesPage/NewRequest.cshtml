@@ -83,7 +83,7 @@
     </div>
     <div class="field">
         <label style="display:flex;justify-content:space-between;align-items:center">
-            <span>✉ @T["sig.new.email_template"]</span>
+            <span>@T["sig.new.email_template"]</span>
             <span style="display:flex;gap:12px">
                 <a href="#" onclick="openNewTemplateModal();return false" class="muted" style="font-size:.85rem">+ @T["sig.new.new_template"]</a>
                 <a href="/signatures/templates" target="_blank" class="muted" style="font-size:.85rem">@T["sig.new.manage_templates"] →</a>
@@ -134,7 +134,7 @@ Danke!</textarea>
         <div id="ntErr" class="muted" style="color:var(--status-critical);display:none"></div>
         <div class="actions">
             <button type="button" class="btn btn-ghost" onclick="closeNewTemplateModal()">@T["common.cancel"]</button>
-            <button type="button" class="btn btn-primary" onclick="saveNewTemplate()">💾 @T["common.save"]</button>
+            <button type="button" class="btn btn-primary" onclick="saveNewTemplate()">@T["common.save"]</button>
         </div>
     </div>
 </div>
@@ -704,7 +704,7 @@ function updateFieldSummary() {
         // normalen Badge-Farbe, damit sowas vor dem Senden auffällt.
         const dup = sigCount > 1;
         const badge = p.role === 'Signer'
-            ? (sigCount > 0 ? `${dup ? '⚠' : '✍'} ${sigCount}` : '⚠ ' + (T.tNoSigYet || 'kein Feld'))
+            ? (sigCount > 0 ? `${dup ? '⚠' : '✍'} ${sigCount}` : '' + (T.tNoSigYet || 'kein Feld'))
             : '👁';
         const borderColor = dup ? '#c53030' : col.border;
         const bg = dup ? 'rgba(197,48,48,.14)' : col.bg;

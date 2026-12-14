@@ -54,6 +54,8 @@
             <meta name="twitter:image" content="@ogImage"/>
         }
     }
+    @* Richtung B: Linien-Icons für JS (NI.trash usw.), Quelle NimIcons.cs *@
+    <script>window.NI = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(NimIcons.Paths.ToDictionary(k => k.Key, k => NimIcons.Raw(k.Key, 16))));</script>
 </head>
 <body>
 @RenderBody()
