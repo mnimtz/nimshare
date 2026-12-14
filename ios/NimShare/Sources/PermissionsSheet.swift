@@ -192,7 +192,7 @@ struct PermissionsSheet: View {
             Image(systemName: icon).foregroundStyle(Theme.navyFg)
             Text(label).foregroundStyle(Theme.textPrimary)
             Spacer()
-            Chip(text: perm.localized, color: perm == .write ? Theme.yellow : Theme.textSecondary,
+            Chip(verbatim: perm.localized, color: perm == .write ? Theme.yellow : Theme.textSecondary,
                  bg: (perm == .write ? Theme.yellow : Theme.textTertiary).opacity(0.15))
             if canManage {
                 Button(role: .destructive) { remove() } label: {

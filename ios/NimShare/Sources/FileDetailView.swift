@@ -133,7 +133,7 @@ struct FileDetailView: View {
             if !file.tags.isEmpty {
                 HStack(spacing: 6) {
                     ForEach(file.tags, id: \.self) { tag in
-                        Chip(text: tag, color: Theme.cyan, bg: Theme.cyan.opacity(0.12))
+                        Chip(verbatim: tag, color: Theme.cyan, bg: Theme.cyan.opacity(0.12))
                     }
                 }
             }

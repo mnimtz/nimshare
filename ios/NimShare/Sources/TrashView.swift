@@ -12,8 +12,8 @@ struct TrashView: View {
             if loading && items.isEmpty {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if items.isEmpty {
-                RSEmptyState(systemImage: "trash", title: String(localized: "Papierkorb leer"),
-                             desc: String(localized: "Gelöschte Dateien landen hier und können wiederhergestellt werden."))
+                RSEmptyState(systemImage: "trash", title: "Papierkorb leer",
+                             desc: "Gelöschte Dateien landen hier und können wiederhergestellt werden.")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 List {

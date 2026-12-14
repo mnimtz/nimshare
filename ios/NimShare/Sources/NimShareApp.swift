@@ -47,6 +47,9 @@ struct RootView: View {
     // App-Switcher-Snapshot ab, OHNE das Schloss zu armen (die Face-ID-System-UI
     // löst selbst .inactive aus, darum bleibt das Re-Lock weiter an .background).
     @State private var privacyShield = false
+    @StateObject private var lockWindow = LockWindowController()
+
+    private var shouldLock: Bool { auth.state == .signedIn && auth.isLocked }
 
     var body: some View {
         Group {
@@ -68,14 +71,23 @@ struct RootView: View {
                     LoginView()
                 }
             case .signedIn:
-                // v2.0.5: biometrisches App-Schloss (Variante A) vor der
-                // eigentlichen Oberfläche. isLocked wird beim Bootstrap und
-                // beim Wechsel in den Hintergrund gesetzt (siehe AuthStore).
-                if auth.isLocked {
-                    LockScreenView()
-                } else {
-                    MainTabView()
-                }
+                // v2.0.5: biometrisches App-Schloss (Variante A). isLocked wird
+                // beim Bootstrap und beim Wechsel in den Hintergrund gesetzt.
+                // v2.1.0 (Codecheck A5): MainTabView bleibt stehen (Navigation,
+                // Sheets, Uploads überleben); der Sperr-Screen liegt in einem
+                // eigenen Fenster darüber (LockWindowController). Nur falls kein
+                // Fenster angelegt werden konnte, als Overlay hier.
+                MainTabView()
+                    .allowsHitTesting(!auth.isLocked)
+                    .accessibilityHidden(auth.isLocked)
+                    .overlay {
+                        if auth.isLocked && lockWindow.presentationFailed {
+                            LockScreenView()
+                        } else if auth.isLocked && !lockWindow.isPresented {
+                            // Deckt den einen Frame ab, bis das Sperr-Fenster steht.
+                            Theme.bgGradient.ignoresSafeArea()
+                        }
+                    }
             }
         }
         .overlay {
@@ -89,7 +101,14 @@ struct RootView: View {
         // sonst würde die Face-ID-System-UI selbst ein Re-Lock auslösen.
         .onChange(of: scenePhase) { _, phase in
             withAnimation(.easeInOut(duration: 0.15)) { privacyShield = phase != .active }
+            lockWindow.phase = phase
             if phase == .background { auth.lockIfEnabled() }
+            // v2.1.0 (Codecheck A4): nach Offline-Start Benutzerdaten nachladen.
+            if phase == .active { auth.refreshUserIfNeeded() }
+        }
+        .onAppear { lockWindow.phase = scenePhase }
+        .onChange(of: shouldLock, initial: true) { _, locked in
+            lockWindow.sync(locked: locked, auth: auth)
         }
     }
 }

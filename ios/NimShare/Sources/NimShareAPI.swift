@@ -23,28 +23,36 @@ final class NimShareAPI: ObservableObject {
     private static let jsonDecoder: JSONDecoder = {
         let d = JSONDecoder()
         // Server emits ISO8601 with fractional seconds *and* offset. Custom strategy
-        // that tries both, otherwise Date fields fail silently. Formatters are
-        // built inside the closure so no non-Sendable captures leak in.
+        // that tries both, otherwise Date fields fail silently.
+        // v2.1.0 (Codecheck A6): Formatter einmalig statisch statt zwei neue pro
+        // Datumsfeld (ISO8601DateFormatter ist thread-sicher, siehe ISODates).
         d.dateDecodingStrategy = .custom { decoder in
-            let iso = ISO8601DateFormatter()
-            iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-            let isoNoFrac = ISO8601DateFormatter()
-            isoNoFrac.formatOptions = [.withInternetDateTime]
             let c = try decoder.singleValueContainer()
             let s = try c.decode(String.self)
-            if let parsed = iso.date(from: s) { return parsed }
-            if let parsed = isoNoFrac.date(from: s) { return parsed }
+            if let parsed = ISODates.date(from: s) { return parsed }
             throw DecodingError.dataCorruptedError(in: c, debugDescription: "Bad date: \(s)")
         }
         return d
     }()
 
+    /// v2.1.0 (Codecheck A3): wird bei HTTP 401 auf einem Request MIT Token
+    /// aufgerufen (abgelaufene/widerrufene Sitzung). AuthStore setzt den Hook
+    /// und meldet zentral ab — einzelne Views müssen 401 nicht mehr selbst
+    /// erkennen (bestehende Prüfungen bleiben harmlos, signOut ist idempotent).
+    var onUnauthorized: (() -> Void)?
+    /// v2.1.0 (Codecheck A4): nach jeder erfolgreichen authentifizierten Antwort.
+    /// AuthStore lädt darüber fehlende Benutzerdaten nach (Offline-Start).
+    var onAuthorizedSuccess: (() -> Void)?
+
     // MARK: - Request builder
 
     private func request(_ method: String, _ path: String, query: [URLQueryItem] = [], body: Data? = nil, contentType: String? = nil, timeout: TimeInterval = 20) -> URLRequest {
-        var comp = URLComponents(url: baseURL.appendingPathComponent(path), resolvingAgainstBaseURL: false)!
-        if !query.isEmpty { comp.queryItems = query }
-        var req = URLRequest(url: comp.url!)
+        // v2.1.0 (Codecheck A9): kein Force-Unwrap mehr — schlägt der Bau der
+        // URL fehl (praktisch unmöglich), ohne Query weitermachen statt abzustürzen.
+        let base = baseURL.appendingPathComponent(path)
+        var comp = URLComponents(url: base, resolvingAgainstBaseURL: false)
+        if !query.isEmpty { comp?.queryItems = query }
+        var req = URLRequest(url: comp?.url ?? base)
         req.httpMethod = method
         // v1.10.172: 20s Request-Timeout. Default ist 60s — bei unerreichbarem
         // Server steht die UI eine Minute lang auf ProgressView bevor irgendein
@@ -73,11 +81,7 @@ final class NimShareAPI: ObservableObject {
             guard let http = resp as? HTTPURLResponse else {
                 throw ApiError.network("No HTTP response")
             }
-            if http.statusCode == 401 { throw ApiError.notAuthorized }
-            if http.statusCode == 404 { throw ApiError.notFound }
-            if !(200..<300).contains(http.statusCode) {
-                throw ApiError.http(http.statusCode, String(data: data, encoding: .utf8))
-            }
+            try check(http, req: req, body: { data })
             return (data, http)
         } catch let e as ApiError { throw e }
         // v1.10.108: Cancellation NICHT in ApiError.network wrappen. Sonst
@@ -87,6 +91,68 @@ final class NimShareAPI: ObservableObject {
         catch is CancellationError { throw CancellationError() }
         catch let u as URLError where u.code == .cancelled { throw CancellationError() }
         catch { throw ApiError.network(error.localizedDescription) }
+    }
+
+    /// Gemeinsame Status-Prüfung für perform() und performDownload().
+    /// `body` wird nur im Fehlerfall gelesen (bei Downloads aus der Datei).
+    private func check(_ http: HTTPURLResponse, req: URLRequest, body: () -> Data?) throws {
+        let hadToken = req.value(forHTTPHeaderField: "Authorization") != nil
+        if http.statusCode == 401 {
+            // Nur bei Requests mit Token ist ein 401 eine abgelaufene Sitzung.
+            // Anonyme Aufrufe (Login, TOTP, Passwort-Reset) melden darüber
+            // falsche Eingaben und dürfen nicht abmelden.
+            if hadToken { onUnauthorized?() }
+            throw ApiError.notAuthorized
+        }
+        if http.statusCode == 404 { throw ApiError.notFound }
+        if !(200..<300).contains(http.statusCode) {
+            throw ApiError.http(http.statusCode, body().flatMap { String(data: $0, encoding: .utf8) })
+        }
+        if hadToken { onAuthorizedSuccess?() }
+    }
+
+    /// v2.1.0 (Codecheck A7): große Antworten (ZIP, signierte PDFs, Audit-Berichte)
+    /// direkt per `download(for:)` auf die Platte statt komplett in den Speicher.
+    /// Die Datei landet über TmpFile im geschützten, beim Start/Abmelden
+    /// aufgeräumten nimshare-tmp-Ordner. Rückgabe: lokale Datei-URL.
+    private func performDownload(_ req: URLRequest, fallbackName: String) async throws -> URL {
+        do {
+            let (tmp, resp) = try await URLSession.shared.download(for: req)
+            defer { try? FileManager.default.removeItem(at: tmp) }
+            guard let http = resp as? HTTPURLResponse else {
+                throw ApiError.network("No HTTP response")
+            }
+            try check(http, req: req, body: {
+                // Fehlerseiten sind klein; nur die ersten 64 KB lesen.
+                guard let h = try? FileHandle(forReadingFrom: tmp) else { return nil }
+                defer { try? h.close() }
+                return try? h.read(upToCount: 65_536)
+            })
+            let name = Self.filename(fromContentDisposition: http.value(forHTTPHeaderField: "Content-Disposition"))
+                ?? fallbackName
+            let dest = TmpFile.destinationURL(for: name)
+            try FileManager.default.moveItem(at: tmp, to: dest)
+            TmpFile.applyProtection(at: dest) // Move behält sonst die Quell-Schutzklasse
+            return dest
+        } catch let e as ApiError { throw e }
+        catch is CancellationError { throw CancellationError() }
+        catch let u as URLError where u.code == .cancelled { throw CancellationError() }
+        catch { throw ApiError.network(error.localizedDescription) }
+    }
+
+    /// Dateiname aus `Content-Disposition` (filename="…" oder filename=…).
+    nonisolated static func filename(fromContentDisposition cd: String?) -> String? {
+        guard let cd, let range = cd.range(of: "filename=") else { return nil }
+        var rest = cd[range.upperBound...]
+        if rest.hasPrefix("\"") {
+            rest = rest.dropFirst()
+            guard let end = rest.firstIndex(of: "\"") else { return nil }
+            rest = rest[..<end]
+        } else if let end = rest.firstIndex(of: ";") {
+            rest = rest[..<end]
+        }
+        let name = rest.trimmingCharacters(in: .whitespaces)
+        return name.isEmpty ? nil : name
     }
 
     private func decode<T: Decodable>(_ type: T.Type, _ data: Data) throws -> T {
@@ -311,21 +377,9 @@ final class NimShareAPI: ObservableObject {
     // via API (statt Umweg über /browse/personal). Gibt Data + suggested
     // Filename zurück. Der iOS-Aufrufer schickt das an QuickLook oder
     // in einen Share-Sheet.
-    func downloadSignedPdf(_ id: UUID) async throws -> (Data, String) {
-        let req = request("GET", "api/v1/signatures/\(id)/signed-pdf")
-        let (data, resp) = try await perform(req)
-        // Content-Disposition parsen für den Dateinamen, sonst
-        // Fallback auf "signed-<id>.pdf"
-        var filename = "signed-\(id.uuidString).pdf"
-        if let cd = resp.value(forHTTPHeaderField: "Content-Disposition") {
-            if let range = cd.range(of: "filename=\"") {
-                let rest = cd[range.upperBound...]
-                if let end = rest.firstIndex(of: "\"") {
-                    filename = String(rest[..<end])
-                }
-            }
-        }
-        return (data, filename)
+    func downloadSignedPdf(_ id: UUID) async throws -> URL {
+        let req = request("GET", "api/v1/signatures/\(id)/signed-pdf", timeout: 120)
+        return try await performDownload(req, fallbackName: "signed-\(id.uuidString).pdf")
     }
 
     // v2.0.4: Marcus vermisste auf dem abgeschlossenen Signatur-Screen einen
@@ -333,19 +387,9 @@ final class NimShareAPI: ObservableObject {
     // Ereignis) einzusehen — Web hat das schon lange (/signatures/{id}/audit
     // + JSON-Export), iOS bot dafür nie einen Einstieg. Gleicher JSON-Export
     // wie Web, als Datei zum Teilen/Öffnen.
-    func downloadAuditReport(_ id: UUID) async throws -> (Data, String) {
-        let req = request("GET", "api/v1/signatures/\(id)/audit")
-        let (data, resp) = try await perform(req)
-        var filename = "nimshare-audit-\(id.uuidString).json"
-        if let cd = resp.value(forHTTPHeaderField: "Content-Disposition") {
-            if let range = cd.range(of: "filename=\"") {
-                let rest = cd[range.upperBound...]
-                if let end = rest.firstIndex(of: "\"") {
-                    filename = String(rest[..<end])
-                }
-            }
-        }
-        return (data, filename)
+    func downloadAuditReport(_ id: UUID) async throws -> URL {
+        let req = request("GET", "api/v1/signatures/\(id)/audit", timeout: 60)
+        return try await performDownload(req, fallbackName: "nimshare-audit-\(id.uuidString).json")
     }
 
     // Delete für Signatur-Vorgänge (Web-UI hat sig.confirm_delete).
@@ -1059,17 +1103,15 @@ final class NimShareAPI: ObservableObject {
         _ = try await perform(req)
     }
     struct BulkZipBody: Encodable { let fileIds: [UUID]; let archiveName: String? }
-    /// Returns the raw ZIP bytes streamed by the server. Caller writes to a
-    /// temp file and hands it to a UIActivityViewController / .fileMover /
-    /// „In Dateien sichern" flow.
-    func bulkZipFiles(_ ids: [UUID], archiveName: String? = nil) async throws -> (Data, String) {
+    /// v2.1.0 (Codecheck A7): ZIP wird direkt in eine geschützte Temp-Datei
+    /// gestreamt (nicht mehr komplett im RAM). Rückgabe: lokale Datei-URL für
+    /// Share-Sheet / „In Dateien sichern".
+    func bulkZipFiles(_ ids: [UUID], archiveName: String? = nil) async throws -> URL {
         let body = try Self.jsonEncoder.encode(BulkZipBody(fileIds: ids, archiveName: archiveName))
-        let req = request("POST", "api/v1/files/bulk-zip", body: body, contentType: "application/json")
-        let (data, http) = try await perform(req)
-        let cd = http.value(forHTTPHeaderField: "Content-Disposition") ?? ""
-        let m = cd.range(of: #"filename="?([^"]+)"?"#, options: .regularExpression)
-            .map { String(cd[$0]).replacingOccurrences(of: #"filename="?"#, with: "", options: .regularExpression).replacingOccurrences(of: "\"", with: "") }
-        return (data, m ?? "nimshare.zip")
+        // Server packt das ZIP on-the-fly; großzügiger Timeout (Zeit bis zum
+        // nächsten Datenpaket, nicht Gesamtdauer).
+        let req = request("POST", "api/v1/files/bulk-zip", body: body, contentType: "application/json", timeout: 120)
+        return try await performDownload(req, fallbackName: "nimshare.zip")
     }
 
     // MARK: - Signatur-Actions (v1.10.72)
@@ -1374,6 +1416,19 @@ final class NimShareAPI: ObservableObject {
             case .impersonation: return "Identitätsdiebstahl"
             case .malware: return "Malware / Phishing"
             case .other: return "Sonstiges"
+            }
+        }
+        /// v2.1.0: übersetzte Anzeige (germanLabel bleibt der Wert für den Server).
+        var localizedLabel: String {
+            switch self {
+            case .spam: return String(localized: "Spam")
+            case .harassment: return String(localized: "Belästigung / Hass")
+            case .illegalContent: return String(localized: "Rechtswidrige Inhalte")
+            case .intellectualProperty: return String(localized: "Urheberrechtsverletzung")
+            case .csamOrChildSafety: return String(localized: "Missbrauchsdarstellung / Kinderschutz")
+            case .impersonation: return String(localized: "Identitätsdiebstahl")
+            case .malware: return String(localized: "Malware / Phishing")
+            case .other: return String(localized: "Sonstiges")
             }
         }
     }
@@ -1886,5 +1941,25 @@ final class NimShareAPI: ObservableObject {
     func resendInvitation(_ id: UUID) async throws {
         let req = request("POST", "api/v1/invitations/\(id)/resend")
         _ = try await perform(req)
+    }
+}
+
+/// v2.1.0 (Codecheck A6): zwischengespeicherte ISO-8601-Parser für die
+/// JSON-Dekodierung. ISO8601DateFormatter ist laut Apple thread-sicher;
+/// `nonisolated(unsafe)` nur, weil die Klasse nicht als Sendable markiert ist.
+enum ISODates {
+    nonisolated(unsafe) private static let withFraction: ISO8601DateFormatter = {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return f
+    }()
+    nonisolated(unsafe) private static let plain: ISO8601DateFormatter = {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime]
+        return f
+    }()
+
+    static func date(from s: String) -> Date? {
+        withFraction.date(from: s) ?? plain.date(from: s)
     }
 }

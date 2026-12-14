@@ -12,7 +12,7 @@ struct SharedWithMeView: View {
             if loading && items.isEmpty {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if items.isEmpty {
-                RSEmptyState(systemImage: "person.crop.circle", title: String(localized: "Nichts freigegeben"),
+                RSEmptyState(systemImage: "person.crop.circle", title: "Nichts freigegeben",
                     desc: "Hier landen Dateien und Ordner, die andere für dich freigeben.")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {

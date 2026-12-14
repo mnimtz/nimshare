@@ -150,9 +150,9 @@ struct AiConsentSheet: View {
         switch raw {
         case "OpenAi": return "OpenAI"
         case "Anthropic": return "Anthropic"
-        case "AzureOpenAi": return "Azure OpenAI (deine Region)"
+        case "AzureOpenAi": return String(localized: "Azure OpenAI (deine Region)")
         case "Gemini": return "Google Gemini"
-        case "Disabled": return "keiner — KI ist auf dieser Instanz nicht aktiviert"
+        case "Disabled": return String(localized: "keiner — KI ist auf dieser Instanz nicht aktiviert")
         default: return raw
         }
     }

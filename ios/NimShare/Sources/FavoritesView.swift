@@ -12,8 +12,8 @@ struct FavoritesView: View {
             if loading && items.isEmpty {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if items.isEmpty {
-                RSEmptyState(systemImage: "star", title: String(localized: "Keine Favoriten"),
-                             desc: String(localized: "Markiere Dateien mit ⭐, um sie hier zu sehen."))
+                RSEmptyState(systemImage: "star", title: "Keine Favoriten",
+                             desc: "Markiere Dateien mit ⭐, um sie hier zu sehen.")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 List {

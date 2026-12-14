@@ -125,7 +125,7 @@ struct UploadRequestsView: View {
             chip("Aktiv", color: Theme.success2)
         }
     }
-    private func chip(_ text: String, color: Color) -> some View {
+    private func chip(_ text: LocalizedStringKey, color: Color) -> some View {
         Text(text).font(TFont.caption.weight(.semibold))
             .padding(.horizontal, 8).padding(.vertical, 2)
             .background(color.opacity(0.15)).foregroundStyle(color)

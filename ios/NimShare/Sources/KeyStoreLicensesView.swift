@@ -228,14 +228,14 @@ struct KeyStoreLicenseAddSheet: View {
             let p = keyProduct.trimmingCharacters(in: .whitespaces)
             if !s.isEmpty && !p.isEmpty { combinedValue = "\(s) / \(p)" }
             else if !s.isEmpty || !p.isEmpty {
-                error = "Bitte beide Teile (Seriennummer + Produktcode) ausfüllen."
+                error = String(localized: "Bitte beide Teile (Seriennummer + Produktcode) ausfüllen.")
                 return
             }
         } else {
             combinedValue = keyValue.trimmingCharacters(in: .whitespaces)
         }
         if combinedValue.isEmpty {
-            error = "Key-Wert ist erforderlich."
+            error = String(localized: "Key-Wert ist erforderlich.")
             return
         }
         do {

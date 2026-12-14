@@ -158,7 +158,7 @@ final class AuthStore: ObservableObject {
         }
         serverURL = url
         let token = Keychain.get(tokenKey)
-        api = NimShareAPI(baseURL: url, token: token)
+        api = makeAPI(baseURL: url, token: token)
         if token != nil, let api = api {
             do {
                 let me = try await api.me()
@@ -188,10 +188,45 @@ final class AuthStore: ObservableObject {
         state = .needsLogin
     }
 
+    /// v2.1.0 (Codecheck A3/A4): baut den API-Client und hängt die zentralen
+    /// Hooks an — 401 meldet ab, ein Erfolg lädt ggf. fehlende Benutzerdaten.
+    private func makeAPI(baseURL: URL, token: String? = nil) -> NimShareAPI {
+        let a = NimShareAPI(baseURL: baseURL, token: token)
+        a.onUnauthorized = { [weak self] in self?.handleUnauthorized() }
+        a.onAuthorizedSuccess = { [weak self] in self?.refreshUserIfNeeded() }
+        return a
+    }
+
+    /// v2.1.0 (Codecheck A3): abgelaufenes/widerrufenes Token (30 Tage) → zentral
+    /// abmelden statt „Not signed in." in jeder Ansicht. Während des Bootstraps
+    /// (.booting) entscheidet bootstrap() selbst.
+    private func handleUnauthorized() {
+        guard state == .signedIn else { return }
+        signOut()
+    }
+
+    private var refreshingUser = false
+
+    /// v2.1.0 (Codecheck A4): Offline-Start lässt `user` leer (Token wird
+    /// vertraut). Sobald der Server wieder erreichbar ist — Rückkehr in den
+    /// Vordergrund oder irgendeine erfolgreiche Antwort — Benutzerdaten und
+    /// KI-Zustimmung nachladen, statt bis zum nächsten Kaltstart zu warten.
+    func refreshUserIfNeeded() {
+        guard state == .signedIn, user == nil, !refreshingUser, let api else { return }
+        refreshingUser = true
+        Task {
+            defer { refreshingUser = false }
+            guard let me = try? await api.me() else { return }
+            guard state == .signedIn else { return }
+            user = me
+            await refreshAiConsent()
+        }
+    }
+
     func setServer(_ url: URL) {
         serverURL = url
         defaults.set(url.absoluteString, forKey: serverURLKey)
-        api = NimShareAPI(baseURL: url)
+        api = makeAPI(baseURL: url)
         state = .needsLogin
     }
 
@@ -200,7 +235,7 @@ final class AuthStore: ObservableObject {
     @Published var pendingTotpChallenge: String?
 
     func login(email: String, password: String) async throws {
-        guard let api else { throw ApiError.network("No server") }
+        guard let api else { throw ApiError.network(String(localized: "Kein Server konfiguriert.")) }
         let result = try await api.login(email: email, password: password)
         switch result {
         case .success(let resp):
@@ -208,7 +243,7 @@ final class AuthStore: ObservableObject {
             // gar nicht im Keychain landet — sonst wirkt der Login erfolgreich,
             // ist aber beim nächsten App-Start spurlos wieder ausgeloggt.
             guard Keychain.set(resp.token, forKey: tokenKey) else {
-                throw ApiError.network("Could not save your session securely. Please try again.")
+                throw ApiError.network(String(localized: "Die Sitzung konnte nicht sicher gespeichert werden. Bitte erneut versuchen."))
             }
             api.setToken(resp.token)
             user = resp.user
@@ -225,10 +260,10 @@ final class AuthStore: ObservableObject {
     }
 
     func completeTotpLogin(code: String) async throws {
-        guard let api, let ch = pendingTotpChallenge else { throw ApiError.network("No challenge in flight") }
+        guard let api, let ch = pendingTotpChallenge else { throw ApiError.network(String(localized: "Die Anmeldung ist abgelaufen. Bitte erneut anmelden.")) }
         let resp = try await api.loginTotp(challengeToken: ch, code: code)
         guard Keychain.set(resp.token, forKey: tokenKey) else {
-            throw ApiError.network("Could not save your session securely. Please try again.")
+            throw ApiError.network(String(localized: "Die Sitzung konnte nicht sicher gespeichert werden. Bitte erneut versuchen."))
         }
         api.setToken(resp.token)
         user = resp.user
@@ -261,7 +296,7 @@ final class AuthStore: ObservableObject {
         // Default-Server zurück und lassen den User via ServerConfig-Sheet
         // ändern. Damit bleibt die App IMMER in einem funktionierenden Zustand.
         serverURL = Self.defaultServerURL
-        api = NimShareAPI(baseURL: Self.defaultServerURL)
+        api = makeAPI(baseURL: Self.defaultServerURL)
         state = .needsLogin
     }
 }

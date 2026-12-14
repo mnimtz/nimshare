@@ -432,7 +432,7 @@ enum ApiError: LocalizedError {
         case .notAuthorized: return NSLocalizedString("Not signed in.", comment: "")
         case .notFound: return NSLocalizedString("Not found.", comment: "")
         case .http(let code, let body): return Self.humanizeHttp(code: code, body: body)
-        case .decoding(let msg): return "Decoding failed: \(msg)"
+        case .decoding(let msg): return String(localized: "Antwort des Servers konnte nicht gelesen werden: \(msg)")
         case .network(let msg): return msg
         }
     }

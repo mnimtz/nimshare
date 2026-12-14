@@ -127,12 +127,15 @@ extension View {
 // MARK: - Section header
 
 struct RSSectionHeader: View {
-    let title: String
-    var trailing: String? = nil
+    // v2.1.0 (Codecheck A2): LocalizedStringKey statt String — vorher wurden
+    // alle Abschnitts-Titel nie übersetzt (String-Init von Text lokalisiert nicht).
+    let title: LocalizedStringKey
+    var trailing: LocalizedStringKey? = nil
     var trailingAction: (() -> Void)? = nil
     var body: some View {
         HStack {
-            Text(title.uppercased())
+            Text(title)
+                .textCase(.uppercase)
                 .font(TFont.micro)
                 .kerning(0.8)
                 .foregroundStyle(Theme.textSecondary)
@@ -183,10 +186,23 @@ struct RSWeatherChip: View {
 
 struct RSEmptyState: View {
     let systemImage: String
-    let title: String
-    let desc: String
-    var ctaLabel: String? = nil
+    // v2.1.0 (Codecheck A2): LocalizedStringKey, damit Leer-Zustände übersetzt werden.
+    let title: LocalizedStringKey
+    let descText: Text
+    var ctaLabel: LocalizedStringKey? = nil
     var onCTA: (() -> Void)? = nil
+
+    init(systemImage: String, title: LocalizedStringKey, desc: LocalizedStringKey,
+         ctaLabel: LocalizedStringKey? = nil, onCTA: (() -> Void)? = nil) {
+        self.systemImage = systemImage; self.title = title; self.descText = Text(desc)
+        self.ctaLabel = ctaLabel; self.onCTA = onCTA
+    }
+    /// Für dynamische Beschreibungen (z. B. bereits übersetzte Fehlermeldungen).
+    init(systemImage: String, title: LocalizedStringKey, verbatimDesc: String,
+         ctaLabel: LocalizedStringKey? = nil, onCTA: (() -> Void)? = nil) {
+        self.systemImage = systemImage; self.title = title; self.descText = Text(verbatim: verbatimDesc)
+        self.ctaLabel = ctaLabel; self.onCTA = onCTA
+    }
 
     var body: some View {
         VStack(spacing: 14) {
@@ -195,7 +211,7 @@ struct RSEmptyState: View {
                 .foregroundStyle(Theme.yellow.gradient)
                 .padding(.bottom, 2)
             Text(title).font(TFont.titleM).foregroundStyle(Theme.textPrimary)
-            Text(desc).font(TFont.bodyS).foregroundStyle(Theme.textSecondary)
+            descText.font(TFont.bodyS).foregroundStyle(Theme.textSecondary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 260)
             if let label = ctaLabel {

@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// v2.0.5: Vollflächiges Sperr-Overlay, das vor der signedIn-Oberfläche steht,
 /// wenn das biometrische App-Schloss aktiv ist (Variante A). Triggert die
@@ -132,5 +133,72 @@ struct BiometricLockRow: View {
                 isOn = ok
             }
         }
+    }
+}
+
+/// v2.1.0 (Codecheck A5): zeigt den Sperr-Screen in einem eigenen Fenster ÜBER
+/// der App, statt MainTabView zu ersetzen. Navigation, offene Sheets und
+/// laufende Uploads bleiben dadurch erhalten. Ein eigenes Fenster (statt eines
+/// SwiftUI-Overlays) ist nötig, weil Sheets/fullScreenCover über jedem Overlay
+/// der Wurzel-View liegen und sonst ungesperrt sichtbar blieben.
+/// Die Szenen-Phase wird von RootView hereingereicht, damit die Anti-Endlos-
+/// Prompt-Logik von LockScreenView (armed, nur .active löst aus) unverändert
+/// mit der echten Phase der App arbeitet.
+@MainActor
+final class LockWindowController: ObservableObject {
+    @Published var phase: ScenePhase = .active
+    /// true, solange das Sperr-Fenster tatsächlich angezeigt wird. Ohne
+    /// Fenster-Szene fällt RootView auf ein Overlay zurück (nie ungesperrt).
+    @Published private(set) var isPresented = false
+    /// true nur, wenn keine Fenster-Szene gefunden wurde → RootView zeigt
+    /// LockScreenView als Overlay (genau EINE Instanz, kein Doppel-Prompt).
+    @Published private(set) var presentationFailed = false
+    private var window: UIWindow?
+
+    func sync(locked: Bool, auth: AuthStore) {
+        if locked { show(auth: auth) } else { hide() }
+    }
+
+    private func show(auth: AuthStore) {
+        guard window == nil else { return }
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        guard let scene = scenes.first(where: { $0.activationState == .foregroundActive })
+                ?? scenes.first(where: { $0.activationState == .foregroundInactive })
+                ?? scenes.first else { presentationFailed = true; return }
+        // Tastatur aus offenen Eingabefeldern schließen — sie läge sonst über
+        // dem Sperr-Fenster.
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        let host = UIHostingController(rootView: LockWindowRoot(controller: self).environmentObject(auth))
+        host.view.backgroundColor = .clear
+        host.view.accessibilityViewIsModal = true
+        let w = UIWindow(windowScene: scene)
+        w.windowLevel = .alert + 1
+        w.rootViewController = host
+        w.makeKeyAndVisible()
+        window = w
+        isPresented = true
+        presentationFailed = false
+    }
+
+    private func hide() {
+        presentationFailed = false
+        guard let w = window else { return }
+        w.isHidden = true
+        w.rootViewController = nil
+        window = nil
+        isPresented = false
+        // Das Haupt-Fenster wieder zum Key-Window machen (Tastatur/Fokus).
+        (w.windowScene?.windows.first { $0 !== w && !$0.isHidden })?.makeKey()
+    }
+}
+
+/// Wurzel des Sperr-Fensters: reicht die echte Szenen-Phase an LockScreenView.
+private struct LockWindowRoot: View {
+    @ObservedObject var controller: LockWindowController
+    @AppStorage("appearance.mode") private var appearanceRaw: String = AppearanceMode.system.rawValue
+    var body: some View {
+        LockScreenView()
+            .environment(\.scenePhase, controller.phase)
+            .preferredColorScheme((AppearanceMode(rawValue: appearanceRaw) ?? .system).colorScheme)
     }
 }

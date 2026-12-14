@@ -225,10 +225,12 @@ struct NewSignatureRequestSheet: View {
             let didStart = src.startAccessingSecurityScopedResource()
             defer { if didStart { src.stopAccessingSecurityScopedResource() } }
             let name = src.lastPathComponent
-            let tmp = FileManager.default.temporaryDirectory
-                .appendingPathComponent(UUID().uuidString + "-" + name)
+            // v2.1.0 (Codecheck A9): Temp-Kopie über TmpFile (Schutzklasse,
+            // eigener UUID-Ordner, Aufräumen beim Start/Abmelden).
+            let tmp = TmpFile.destinationURL(for: name)
             try FileManager.default.copyItem(at: src, to: tmp)
-            defer { try? FileManager.default.removeItem(at: tmp) }
+            TmpFile.applyProtection(at: tmp)
+            defer { try? FileManager.default.removeItem(at: tmp.deletingLastPathComponent()) }
             let size = ((try? FileManager.default.attributesOfItem(atPath: tmp.path))?[.size] as? NSNumber)?.int64Value ?? 0
             let fid = try await api.uploadFile(name: name, contentType: "application/pdf",
                 folderId: nil, fromFile: tmp)

@@ -25,7 +25,7 @@ struct ProfileView: View {
                         Text(auth.user?.displayName ?? "").font(TFont.titleM).foregroundStyle(Theme.textPrimary)
                         Text(auth.user?.email ?? "").font(TFont.bodyS).foregroundStyle(Theme.textSecondary)
                         if let role = auth.user?.role {
-                            Chip(text: role, color: Theme.navy, bg: Theme.navy.opacity(0.12))
+                            Chip(verbatim: role, color: Theme.navy, bg: Theme.navy.opacity(0.12))
                         }
                     }
                 }

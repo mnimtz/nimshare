@@ -242,7 +242,7 @@ struct LinksView: View {
         }
     }
 
-    private func miniChip(_ text: String, _ color: Color) -> some View {
+    private func miniChip(_ text: LocalizedStringKey, _ color: Color) -> some View {
         Text(text).font(TFont.caption).padding(.horizontal, 6).padding(.vertical, 2)
             .background(color.opacity(0.12)).foregroundStyle(color).clipShape(Capsule())
     }
@@ -371,11 +371,15 @@ struct LinksView: View {
             chip("Widerrufen", color: Theme.danger2)
         } else if let exp = link.expiresAt, exp <= now {
             chip("Abgelaufen", color: Theme.yellow)
+        } else if let max = link.maxDownloads, link.downloadCount >= max {
+            // v2.1.0: ausgeschöpftes Download-Limit wurde als "Aktiv" angezeigt,
+            // obwohl der Server den Link bereits sperrt.
+            chip("Limit erreicht", color: Theme.yellow)
         } else {
             chip("Aktiv", color: Theme.success2)
         }
     }
-    private func chip(_ text: String, color: Color) -> some View {
+    private func chip(_ text: LocalizedStringKey, color: Color) -> some View {
         Text(text)
             .font(.caption2.weight(.medium))
             .padding(.horizontal, 6).padding(.vertical, 2)

@@ -685,10 +685,9 @@ struct FolderBrowserView: View {
         guard let api = auth.api else { return }
         busy = true; defer { busy = false }
         do {
-            let (bytes, name) = try await api.bulkZipFiles(Array(selection))
-            // v1.10.79: TmpFile + iPad-safe Share-Sheet via zentralem Helper
-            let dest = TmpFile.destinationURL(for: name)
-            try bytes.write(to: dest)
+            // v2.1.0 (Codecheck A7): ZIP kommt bereits als geschützte TmpFile-
+            // Datei (gestreamt, nicht mehr komplett im RAM).
+            let dest = try await api.bulkZipFiles(Array(selection))
             selection.removeAll()
             editMode = .inactive
             await MainActor.run { TmpFile.presentShareSheet(for: [dest]) }
@@ -707,7 +706,7 @@ struct FolderBrowserView: View {
                 }
             } catch { fail += 1 }
         }
-        if fail > 0 { error = "\(ok) OK, \(fail) fehlgeschlagen" }
+        if fail > 0 { error = String(localized: "\(ok) OK, \(fail) fehlgeschlagen") }
         selection.removeAll()
         editMode = .inactive
         await load()
@@ -777,10 +776,13 @@ struct FolderBrowserView: View {
             let didStart = src.startAccessingSecurityScopedResource()
             defer { if didStart { src.stopAccessingSecurityScopedResource() } }
             let name = src.lastPathComponent
-            let tmp = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + "-" + name)
+            // v2.1.0 (Codecheck A9): Temp-Kopie über TmpFile (Schutzklasse,
+            // eigener UUID-Ordner, Aufräumen beim Start/Abmelden).
+            let tmp = TmpFile.destinationURL(for: name)
             do {
                 try FileManager.default.copyItem(at: src, to: tmp)
-                defer { try? FileManager.default.removeItem(at: tmp) }
+                TmpFile.applyProtection(at: tmp)
+                defer { try? FileManager.default.removeItem(at: tmp.deletingLastPathComponent()) }
                 let contentType = UTType(filenameExtension: (name as NSString).pathExtension)?.preferredMIMEType
                     ?? "application/octet-stream"
                 _ = try await api.uploadFile(name: name, contentType: contentType,
@@ -788,7 +790,7 @@ struct FolderBrowserView: View {
                 ok += 1
             } catch { fail += 1 }
         }
-        if fail > 0 { error = "\(ok) hochgeladen, \(fail) fehlgeschlagen" }
+        if fail > 0 { error = String(localized: "\(ok) hochgeladen, \(fail) fehlgeschlagen") }
         await load()
     }
 
@@ -889,7 +891,7 @@ struct FileRowView<Menu: View>: View {
                     .foregroundStyle(Theme.textPrimary)
                     .lineLimit(1)
                 HStack(spacing: 8) {
-                    Text(byteCountFormatter.string(fromByteCount: file.sizeBytes))
+                    Text(file.sizeBytes.formatted(.byteCount(style: .file)))
                         .font(TFont.caption).foregroundStyle(Theme.textSecondary)
                     if let owner = file.ownerName {
                         Text("· " + owner).font(TFont.caption).foregroundStyle(Theme.textSecondary).lineLimit(1)
@@ -898,10 +900,10 @@ struct FileRowView<Menu: View>: View {
                 if !file.tags.isEmpty || file.aiRiskFlag != nil {
                     HStack(spacing: 6) {
                         if let risk = file.aiRiskFlag {
-                            Chip(text: "⚠ " + risk, color: Theme.danger2, bg: Theme.danger2.opacity(0.12))
+                            Chip(verbatim: "⚠ " + risk, color: Theme.danger2, bg: Theme.danger2.opacity(0.12))
                         }
                         ForEach(file.tags.prefix(3), id: \.self) { tag in
-                            Chip(text: tag, color: Theme.cyan, bg: Theme.cyan.opacity(0.12))
+                            Chip(verbatim: tag, color: Theme.cyan, bg: Theme.cyan.opacity(0.12))
                         }
                     }
                 }
@@ -919,11 +921,19 @@ struct FileRowView<Menu: View>: View {
 }
 
 struct Chip: View {
-    let text: String
+    // v2.1.0 (Codecheck A2): feste Texte (LocalizedStringKey) werden übersetzt,
+    // dynamische Werte (Tags, Rollen) über init(verbatim:) unverändert gezeigt.
+    let label: Text
     let color: Color
     let bg: Color
+    init(text: LocalizedStringKey, color: Color, bg: Color) {
+        self.label = Text(text); self.color = color; self.bg = bg
+    }
+    init(verbatim: String, color: Color, bg: Color) {
+        self.label = Text(verbatim: verbatim); self.color = color; self.bg = bg
+    }
     var body: some View {
-        Text(text)
+        label
             .font(.caption2.weight(.medium))
             .padding(.horizontal, 6).padding(.vertical, 2)
             .foregroundStyle(color)
@@ -932,8 +942,3 @@ struct Chip: View {
     }
 }
 
-private let byteCountFormatter: ByteCountFormatter = {
-    let f = ByteCountFormatter()
-    f.countStyle = .file
-    return f
-}()

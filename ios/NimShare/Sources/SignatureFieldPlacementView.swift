@@ -62,7 +62,7 @@ struct SignatureFieldPlacementView: View {
                             Button(p.name) { selectedParticipantId = p.serverId }
                         }
                     } label: {
-                        Label(signers.first(where: { $0.serverId == selectedParticipantId })?.name ?? "Empfänger wählen",
+                        Label(signers.first(where: { $0.serverId == selectedParticipantId })?.name ?? String(localized: "Empfänger wählen"),
                               systemImage: "person.crop.circle")
                     }
                     .tint(Theme.navy)
@@ -154,7 +154,7 @@ struct SignatureFieldPlacementView: View {
             try? FileManager.default.removeItem(at: dest)
             try FileManager.default.moveItem(at: tmp, to: dest)
             guard let doc = PDFDocument(url: dest) else {
-                error = "PDF konnte nicht geladen werden."
+                error = String(localized: "PDF konnte nicht geladen werden.")
                 return
             }
             pdf = doc

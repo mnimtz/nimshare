@@ -22,7 +22,7 @@ struct FileVersionsView: View {
                 // vorher trotzdem "Diese Datei hat nur eine Version" — eine
                 // falsche Tatsachenbehauptung, obwohl schlicht der Request
                 // fehlgeschlagen ist (der Fehler landete nur im separaten Alert).
-                RSEmptyState(systemImage: "exclamationmark.triangle", title: "Fehler beim Laden", desc: error ?? "")
+                RSEmptyState(systemImage: "exclamationmark.triangle", title: "Fehler beim Laden", verbatimDesc: error ?? "")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if items.isEmpty {
                 RSEmptyState(systemImage: "clock.arrow.circlepath", title: "Keine Versionen",

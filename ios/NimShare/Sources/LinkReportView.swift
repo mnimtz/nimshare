@@ -51,14 +51,14 @@ struct LinkReportView: View {
 
     @ViewBuilder
     private func statTiles(_ r: NimShareAPI.LinkReportResponse) -> some View {
-        let tiles: [(label: String, value: String)] = [
+        let tiles: [(label: LocalizedStringKey, value: String)] = [
             ("Aufrufe", "\(r.hitCount)"),
             ("Downloads", "\(r.downloadCount)"),
             ("Einzigartig", "\(r.uniqueVisitors)"),
             ("Ø Zeit → DL", r.medianTimeToDownloadSeconds.map(Self.formatSeconds) ?? "—"),
         ]
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 12)], spacing: 12) {
-            ForEach(tiles, id: \.label) { t in
+            ForEach(Array(tiles.enumerated()), id: \.offset) { _, t in
                 VStack(alignment: .leading, spacing: 4) {
                     Text(t.label).font(TFont.caption).foregroundStyle(Theme.textSecondary)
                     Text(t.value).font(TFont.titleXL).foregroundStyle(Theme.navyFg)
@@ -70,7 +70,7 @@ struct LinkReportView: View {
     }
 
     @ViewBuilder
-    private func aggregateCard(title: String,
+    private func aggregateCard(title: LocalizedStringKey,
                                rows: [NimShareAPI.LinkReportCountRow],
                                keyPrefix: ((String) -> String)? = nil,
                                monospace: Bool = false) -> some View {

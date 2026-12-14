@@ -151,7 +151,7 @@ struct ServerConfigView: View {
     private func save() {
         let trimmed = input.trimmingCharacters(in: .whitespaces)
         guard let u = URL(string: trimmed), let s = u.scheme, Self.isAllowedServer(u, scheme: s) else {
-            error = "Bitte eine gültige HTTPS-URL angeben (http:// wird aus Sicherheitsgründen nicht unterstützt)."
+            error = String(localized: "Bitte eine gültige HTTPS-URL angeben (http:// wird aus Sicherheitsgründen nicht unterstützt).")
             return
         }
         auth.setServer(u)

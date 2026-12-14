@@ -12,8 +12,8 @@ struct ActivityView: View {
             if loading && items.isEmpty {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if items.isEmpty {
-                RSEmptyState(systemImage: "clock", title: String(localized: "Noch keine Aktivität"),
-                             desc: String(localized: "Aktionen wie Uploads, Freigaben und Löschungen erscheinen hier."))
+                RSEmptyState(systemImage: "clock", title: "Noch keine Aktivität",
+                             desc: "Aktionen wie Uploads, Freigaben und Löschungen erscheinen hier.")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 List {

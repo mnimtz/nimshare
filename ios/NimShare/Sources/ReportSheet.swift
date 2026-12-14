@@ -33,7 +33,7 @@ struct ReportSheet: View {
                 Section("Was ist das Problem?") {
                     Picker("Grund", selection: $reason) {
                         ForEach(NimShareAPI.ReportReason.allCases) { r in
-                            Text(r.germanLabel).tag(r)
+                            Text(r.localizedLabel).tag(r)
                         }
                     }
                     .pickerStyle(.inline)

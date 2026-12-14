@@ -225,15 +225,12 @@ struct SignatureDetailView: View {
         guard let api = auth.api else { return }
         busy = true; defer { busy = false }
         do {
-            let (data, filename) = try await api.downloadSignedPdf(requestId)
-            // v1.10.79: TmpFile für Kollisionsschutz — signierte PDFs vom
-            // selben Request wurden vorher überschrieben, was den PDF-
-            // Viewer beim Öffnen mehrerer Signaturen durcheinanderbrachte.
-            let tmp = TmpFile.destinationURL(for: filename)
-            try data.write(to: tmp, options: .atomic)
-            pdfURL = tmp
+            // v2.1.0 (Codecheck A7): API streamt direkt in eine geschützte
+            // TmpFile-Datei (kollisionsfrei, nicht mehr komplett im RAM).
+            pdfURL = try await api.downloadSignedPdf(requestId)
+        } catch is CancellationError {
         } catch let ex {
-            error = "PDF konnte nicht geladen werden: \(ex.localizedDescription)"
+            error = String(localized: "PDF konnte nicht geladen werden: \(ex.localizedDescription)")
         }
     }
 
@@ -241,12 +238,10 @@ struct SignatureDetailView: View {
         guard let api = auth.api else { return }
         busy = true; defer { busy = false }
         do {
-            let (data, filename) = try await api.downloadAuditReport(requestId)
-            let tmp = TmpFile.destinationURL(for: filename)
-            try data.write(to: tmp, options: .atomic)
-            auditURL = tmp
+            auditURL = try await api.downloadAuditReport(requestId)
+        } catch is CancellationError {
         } catch let ex {
-            error = "Audit-Bericht konnte nicht geladen werden: \(ex.localizedDescription)"
+            error = String(localized: "Audit-Bericht konnte nicht geladen werden: \(ex.localizedDescription)")
         }
     }
 
@@ -256,17 +251,17 @@ struct SignatureDetailView: View {
         do {
             let resp = try await api.forceFinalizeSignature(requestId)
             if resp.status == "Completed" {
-                finalizeInfo = "Vorgang wurde soeben abgeschlossen. Das signierte PDF ist jetzt verfügbar."
+                finalizeInfo = String(localized: "Vorgang wurde soeben abgeschlossen. Das signierte PDF ist jetzt verfügbar.")
                 await load()
             } else if let pending = resp.pending, !pending.isEmpty {
                 let lines = pending.map { "• \($0.name ?? $0.email ?? "?") (\($0.role ?? "?")) — \($0.status ?? "?")" }
-                finalizeInfo = "Kann noch nicht abgeschlossen werden — folgende Beteiligte fehlen:\n\n" + lines.joined(separator: "\n")
+                finalizeInfo = String(localized: "Kann noch nicht abgeschlossen werden — folgende Beteiligte fehlen:") + "\n\n" + lines.joined(separator: "\n")
             } else {
-                finalizeInfo = "Finalizer lief, aber der Vorgang ist nicht abgeschlossen.\n\n" + (resp.note ?? "")
+                finalizeInfo = String(localized: "Finalizer lief, aber der Vorgang ist nicht abgeschlossen.") + "\n\n" + (resp.note ?? "")
             }
             showFinalizeInfo = true
         } catch let ex {
-            error = "Finalize fehlgeschlagen: \(ex.localizedDescription)"
+            error = String(localized: "Abschließen fehlgeschlagen: \(ex.localizedDescription)")
         }
     }
 
@@ -277,7 +272,7 @@ struct SignatureDetailView: View {
             try await api.cancelSignatureRequest(requestId)
             await load()
         } catch let ex {
-            error = "Abbrechen fehlgeschlagen: \(ex.localizedDescription)"
+            error = String(localized: "Abbrechen fehlgeschlagen: \(ex.localizedDescription)")
         }
     }
 
@@ -289,10 +284,10 @@ struct SignatureDetailView: View {
         busy = true; defer { busy = false }
         do {
             try await api.remindSignature(requestId)
-            finalizeInfo = "Erinnerung an alle offenen Signierer versendet."
+            finalizeInfo = String(localized: "Erinnerung an alle offenen Signierer versendet.")
             showFinalizeInfo = true
         } catch let ex {
-            error = "Erinnerung fehlgeschlagen: \(ex.localizedDescription)"
+            error = String(localized: "Erinnerung fehlgeschlagen: \(ex.localizedDescription)")
         }
     }
 
@@ -303,7 +298,7 @@ struct SignatureDetailView: View {
             try await api.deleteSignatureRequest(requestId)
             dismiss()
         } catch let ex {
-            error = "Löschen fehlgeschlagen: \(ex.localizedDescription)"
+            error = String(localized: "Löschen fehlgeschlagen: \(ex.localizedDescription)")
         }
     }
 }
