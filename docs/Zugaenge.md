@@ -33,4 +33,4 @@ Nur Kennungen, **keine Geheimnisse** (Passwörter, Tokens, Schlüssel stehen im 
 ## Offen
 
 - Azure-Abo, Ressourcengruppe und App-Service-Name sind hier noch nicht eingetragen (Azure-CLI `az` ist auf diesem Mac nicht installiert).
-- App-Store-Connect-API-Schlüssel für automatische Uploads: noch nicht eingerichtet.
+- App-Store-Connect-API-Schlüssel für automatische Uploads: vorhanden (Team-Schlüssel, ID `55YP9LH5AT`, Datei nur lokal unter `~/.appstoreconnect/private_keys/`, Issuer-ID wie im Pulse-Projekt). Upload: `tools/release/testflight.sh`.
