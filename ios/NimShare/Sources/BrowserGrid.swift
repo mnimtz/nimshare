@@ -83,6 +83,16 @@ actor ThumbLoader {
     /// v2.0.7 (Audit): bis hierhin keine neuen Thumb-Requests (429-Backoff).
     private var rateLimitedUntil: Date = .distantPast
 
+    /// v2.1.0 (Codecheck): beim Abmelden alle Vorschaubilder verwerfen — sie
+    /// dürfen keine Sitzung überleben (nächster Nutzer am selben Gerät).
+    func clear() {
+        inflight.values.forEach { $0.cancel() }
+        inflight.removeAll()
+        cache.removeAllObjects()
+        failed.removeAll()
+        rateLimitedUntil = .distantPast
+    }
+
     func image(for fileId: UUID, request: URLRequest) async -> UIImage? {
         if let hit = cache.object(forKey: fileId as NSUUID) { return hit }
         if Date() < rateLimitedUntil { return nil } // 429-Cooldown: Cache ja, Netz nein

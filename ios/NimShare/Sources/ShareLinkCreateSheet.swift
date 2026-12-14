@@ -76,8 +76,8 @@ struct ShareLinkCreateSheet: View {
                             // bekommen ALLE geliefert, und ein fremdes würde der
                             // Server beim Erstellen still verwerfen (Link bliebe
                             // unsigniert, obwohl die UI ein Zertifikat zeigte).
-                            // isMine ?? true: ältere Server liefern nur eigene.
-                            let own = list.filter { $0.isMine ?? true }
+                            // isMine: ältere Server ohne isOwn liefern nur eigene.
+                            let own = list.filter { $0.isMine }
                             selectedCertId = (own.first(where: { $0.isDefault }) ?? own.first)?.id
                         }
                     }
@@ -176,7 +176,7 @@ struct ShareLinkCreateSheet: View {
                         Text("Kein Zertifikat").tag(UUID?.none)
                         ForEach(certs, id: \.id) { c in
                             Text(c.name + (c.isDefault ? " ★" : "")
-                                 + ((c.isMine ?? true) ? "" : " — " + (c.ownerName ?? "?"))).tag(UUID?.some(c.id))
+                                 + (c.isMine ? "" : " — " + (c.ownerName ?? "?"))).tag(UUID?.some(c.id))
                         }
                     }
                     Text("Zertifikat anhängen, damit der Empfänger sieht, von wem der Link ist.")
@@ -399,6 +399,9 @@ struct UploadRequestCreateSheet: View {
     // v1.10.113: optionaler Ziel-Ordnername (Long-Press „Upload anfordern"
     // auf einem Ordner). nil → Server-Default „Received".
     var targetFolderName: String? = nil
+    // v2.1.0 (Codecheck): ID des Ordners — der Server legt die Uploads dann
+    // genau dort ab (statt eines gleichnamigen Ordners im persönlichen Root).
+    var targetFolderId: UUID? = nil
 
     @State private var slug = ""
     @State private var password = ""
@@ -441,8 +444,8 @@ struct UploadRequestCreateSheet: View {
                             // bekommen ALLE geliefert, und ein fremdes würde der
                             // Server beim Erstellen still verwerfen (Link bliebe
                             // unsigniert, obwohl die UI ein Zertifikat zeigte).
-                            // isMine ?? true: ältere Server liefern nur eigene.
-                            let own = list.filter { $0.isMine ?? true }
+                            // isMine: ältere Server ohne isOwn liefern nur eigene.
+                            let own = list.filter { $0.isMine }
                             selectedCertId = (own.first(where: { $0.isDefault }) ?? own.first)?.id
                         }
                     }
@@ -490,7 +493,7 @@ struct UploadRequestCreateSheet: View {
                         Text("Kein Zertifikat").tag(UUID?.none)
                         ForEach(certs, id: \.id) { c in
                             Text(c.name + (c.isDefault ? " ★" : "")
-                                 + ((c.isMine ?? true) ? "" : " — " + (c.ownerName ?? "?"))).tag(UUID?.some(c.id))
+                                 + (c.isMine ? "" : " — " + (c.ownerName ?? "?"))).tag(UUID?.some(c.id))
                         }
                     }
                     Text("Zertifikat anhängen, damit der Empfänger sieht, von wem der Link ist.")
@@ -543,6 +546,7 @@ struct UploadRequestCreateSheet: View {
                 expiresAt: isPermanent ? nil : expiryDate,
                 message: message.isEmpty ? nil : message,
                 targetFolder: (targetFolderName?.isEmpty == false) ? targetFolderName! : "Received",
+                targetFolderId: targetFolderId,
                 notifyOnUpload: notifyOnUpload,
                 signingCertificateId: selectedCertId,    // v1.10.146
                 subdomainSlug: effectiveSubdomainSlug(useSubdomain: useSubdomain, slug: subSlug),  // v1.11.0

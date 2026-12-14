@@ -154,9 +154,16 @@ final class LockWindowController: ObservableObject {
     /// LockScreenView als Overlay (genau EINE Instanz, kein Doppel-Prompt).
     @Published private(set) var presentationFailed = false
     private var window: UIWindow?
+    /// v2.1.0 (Codecheck): app-weit abfragbar, ob gerade gesperrt ist —
+    /// TmpFile.presentShareSheet stellt Share-Sheets solange zurück.
+    private(set) static var isLockActive = false
 
     func sync(locked: Bool, auth: AuthStore) {
+        let wasLocked = Self.isLockActive
+        Self.isLockActive = locked
         if locked { show(auth: auth) } else { hide() }
+        // Während der Sperre angeforderte Share-Sheets jetzt zeigen.
+        if wasLocked && !locked { TmpFile.presentPendingShareSheet() }
     }
 
     private func show(auth: AuthStore) {
@@ -188,7 +195,7 @@ final class LockWindowController: ObservableObject {
         window = nil
         isPresented = false
         // Das Haupt-Fenster wieder zum Key-Window machen (Tastatur/Fokus).
-        (w.windowScene?.windows.first { $0 !== w && !$0.isHidden })?.makeKey()
+        (w.windowScene?.windows.first { $0 !== w && !$0.isHidden && $0.windowLevel == .normal })?.makeKey()
     }
 }
 

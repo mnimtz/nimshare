@@ -234,6 +234,10 @@ final class AuthStore: ObservableObject {
     /// shows the 2FA challenge screen and eventually calls `completeTotpLogin`.
     @Published var pendingTotpChallenge: String?
 
+    /// v2.1.0 (Codecheck): Hinweis, den LoginView beim Erscheinen einmal zeigt
+    /// (z. B. nach verbrauchter 2FA-Challenge).
+    @Published var loginNotice: String?
+
     func login(email: String, password: String) async throws {
         guard let api else { throw ApiError.network(String(localized: "Kein Server konfiguriert.")) }
         let result = try await api.login(email: email, password: password)
@@ -261,7 +265,18 @@ final class AuthStore: ObservableObject {
 
     func completeTotpLogin(code: String) async throws {
         guard let api, let ch = pendingTotpChallenge else { throw ApiError.network(String(localized: "Die Anmeldung ist abgelaufen. Bitte erneut anmelden.")) }
-        let resp = try await api.loginTotp(challengeToken: ch, code: code)
+        let resp: LoginResponse
+        do {
+            resp = try await api.loginTotp(challengeToken: ch, code: code)
+        } catch ApiError.invalidCredentials {
+            // v2.1.0 (Codecheck): der Server verbraucht die Challenge schon beim
+            // ersten Versuch (TotpChallengeStore.Consume) — jeder weitere Code
+            // liefe ins Leere. Challenge verwerfen, zurück zur Anmeldung.
+            let msg = String(localized: "Code falsch oder abgelaufen. Bitte erneut anmelden.")
+            loginNotice = msg
+            pendingTotpChallenge = nil
+            throw ApiError.invalidCredentials(msg)
+        }
         guard Keychain.set(resp.token, forKey: tokenKey) else {
             throw ApiError.network(String(localized: "Die Sitzung konnte nicht sicher gespeichert werden. Bitte erneut versuchen."))
         }
@@ -276,6 +291,7 @@ final class AuthStore: ObservableObject {
 
     func cancelTotpChallenge() {
         pendingTotpChallenge = nil
+        loginNotice = nil
     }
 
     func signOut() {
@@ -283,10 +299,20 @@ final class AuthStore: ObservableObject {
         api?.setToken(nil)
         user = nil
         isLocked = false
+        // v2.1.0 (Codecheck): sitzungsbezogene Zustände zurücksetzen — sonst
+        // erbt ein anderes Konto am selben Gerät KI-Zustimmung/-Anbieter.
+        aiConsented = nil
+        aiProviderInfo = nil
+        pendingTotpChallenge = nil
         state = .needsLogin
         // v2.0.7 (Audit): heruntergeladene Previews/ZIPs dürfen den Logout
         // nicht überleben — komplettes nimshare-tmp wegräumen.
         TmpFile.cleanupAll()
+        // v2.1.0 (Codecheck): zurückgestelltes Share-Sheet, HTTP-Cache und
+        // Vorschaubilder der alten Sitzung verwerfen.
+        TmpFile.discardPendingShareSheet()
+        URLCache.shared.removeAllCachedResponses()
+        Task { await ThumbLoader.shared.clear() }
     }
 
     func changeServer() {

@@ -227,8 +227,10 @@ struct BrowseRootView: View {
         for tile in scopes.filter({ $0.scope.lowercased() == "personal" })
                         + scopes.filter({ $0.scope.lowercased() == "public" }) {
             let isPublic = tile.scope.lowercased() == "public"
-            let localized: String = tile.scope.lowercased() == "personal" ? "Persönlich"
-                : isPublic ? "Öffentlich" : tile.scope.capitalized
+            // v2.1.0 (Codecheck): String(localized:) — als String-Literal blieb
+            // der Titel (Kachel UND Ordner-Navigationstitel) immer Deutsch.
+            let localized: String = tile.scope.lowercased() == "personal" ? String(localized: "Persönlich")
+                : isPublic ? String(localized: "Öffentlich") : tile.scope.capitalized
             t.append(TileSpec(id: "lib-\(tile.id)", title: localized, subtitle: nil,
                               icon: tile.systemImage, tint: isPublic ? Theme.cyan : Theme.navyFg,
                               dest: { AnyView(FolderBrowserView(scope: tile.scope, groupId: tile.groupId, path: "", title: localized)) }))
@@ -244,23 +246,24 @@ struct BrowseRootView: View {
     /// recentCard().
     private var overviewSpecs: [TileSpec] {
         var t: [TileSpec] = []
-        t.append(TileSpec(id: "fav", title: "Favoriten", subtitle: nil, icon: "star.fill", tint: Theme.yellow, dest: { AnyView(FavoritesView()) }))
+        // v2.1.0 (Codecheck): Titel über String(localized:), sonst immer Deutsch.
+        t.append(TileSpec(id: "fav", title: String(localized: "Favoriten"), subtitle: nil, icon: "star.fill", tint: Theme.yellow, dest: { AnyView(FavoritesView()) }))
         // v1.11.42 — Marcus's Wunsch: Key-Store ("Lizenzverwaltung") war in
         // Profil versteckt, obwohl es ein Kernfeature ist — mit „Freigegeben"
         // getauscht (das zieht dafür nach Profil → Dateien um).
-        t.append(TileSpec(id: "keystore", title: "Lizenzen", subtitle: nil, icon: "key.fill", tint: Theme.navyFg, dest: { AnyView(KeyStoreView()) }))
-        t.append(TileSpec(id: "links", title: "Meine Links", subtitle: nil, icon: "link", tint: Theme.cyan, dest: { AnyView(LinksView()) }))
-        t.append(TileSpec(id: "sign", title: "Signaturen", subtitle: nil, icon: "signature", tint: Theme.navyFg, dest: { AnyView(SignaturesView()) }))
+        t.append(TileSpec(id: "keystore", title: String(localized: "Lizenzen"), subtitle: nil, icon: "key.fill", tint: Theme.navyFg, dest: { AnyView(KeyStoreView()) }))
+        t.append(TileSpec(id: "links", title: String(localized: "Meine Links"), subtitle: nil, icon: "link", tint: Theme.cyan, dest: { AnyView(LinksView()) }))
+        t.append(TileSpec(id: "sign", title: String(localized: "Signaturen"), subtitle: nil, icon: "signature", tint: Theme.navyFg, dest: { AnyView(SignaturesView()) }))
         // v1.11.63: "Aktivität" ist ins Profil/Einstellungen gewandert (dort
         // unter "Dateien"), hier steht dafür "Benutzerverwaltung" — admin-only,
         // 1:1-Parität mit /settings/users im Web (bislang nur Web-Feature).
         if auth.isAdmin {
-            t.append(TileSpec(id: "users", title: "Benutzer", subtitle: nil, icon: "person.2.fill", tint: Theme.navyFg, dest: { AnyView(UsersListView()) }))
+            t.append(TileSpec(id: "users", title: String(localized: "Benutzer"), subtitle: nil, icon: "person.2.fill", tint: Theme.navyFg, dest: { AnyView(UsersListView()) }))
         }
         // v1.10.126: Papierkorb ist ins Profil gewandert, hier steht dafür die
         // v1.10.133: „Bookmarks" (vorher „Linksammlung" — kollidierte mit
         // „Meine Links"). Fixer Begriff in allen Sprachen.
-        t.append(TileSpec(id: "linkcol", title: "Bookmarks", subtitle: nil, icon: "bookmark.fill", tint: Theme.navyFg, dest: { AnyView(LinkCollectionView()) }))
+        t.append(TileSpec(id: "linkcol", title: String(localized: "Bookmarks"), subtitle: nil, icon: "bookmark.fill", tint: Theme.navyFg, dest: { AnyView(LinkCollectionView()) }))
         return t
     }
 
@@ -298,7 +301,9 @@ struct BrowseRootView: View {
             // Refresh vom User oder System abgebrochen — kein Fehler zeigen.
         }
         catch let e as ApiError {
-            if case .notAuthorized = e { auth.signOut(); return }
+            // v2.1.0 (Codecheck): kein eigenes signOut() mehr bei 401 — das
+            // erledigt AuthStore zentral, und nur für das aktuelle Token.
+            if case .notAuthorized = e { return }
             if scopes.isEmpty { error = e.localizedDescription }
         }
         catch let ex {

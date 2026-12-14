@@ -35,8 +35,10 @@ final class NimShareAPI: ObservableObject {
         return d
     }()
 
-    /// v2.1.0 (Codecheck A3): wird bei HTTP 401 auf einem Request MIT Token
-    /// aufgerufen (abgelaufene/widerrufene Sitzung). AuthStore setzt den Hook
+    /// v2.1.0 (Codecheck A3): wird bei HTTP 401 auf einem Request MIT dem
+    /// AKTUELLEN Token aufgerufen (abgelaufene/widerrufene Sitzung). Späte 401
+    /// alter Requests (Token der vorigen Sitzung) melden die neue Sitzung
+    /// nicht ab. AuthStore setzt den Hook
     /// und meldet zentral ab — einzelne Views müssen 401 nicht mehr selbst
     /// erkennen (bestehende Prüfungen bleiben harmlos, signOut ist idempotent).
     var onUnauthorized: (() -> Void)?
@@ -96,12 +98,19 @@ final class NimShareAPI: ObservableObject {
     /// Gemeinsame Status-Prüfung für perform() und performDownload().
     /// `body` wird nur im Fehlerfall gelesen (bei Downloads aus der Datei).
     private func check(_ http: HTTPURLResponse, req: URLRequest, body: () -> Data?) throws {
-        let hadToken = req.value(forHTTPHeaderField: "Authorization") != nil
+        let sentAuth = req.value(forHTTPHeaderField: "Authorization")
+        let hadToken = sentAuth != nil
         if http.statusCode == 401 {
             // Nur bei Requests mit Token ist ein 401 eine abgelaufene Sitzung.
             // Anonyme Aufrufe (Login, TOTP, Passwort-Reset) melden darüber
             // falsche Eingaben und dürfen nicht abmelden.
-            if hadToken { onUnauthorized?() }
+            // v2.1.0 (Codecheck): und nur, wenn der Request noch das aktuelle
+            // Token trug — sonst meldet ein später 401 der alten Sitzung die
+            // gerade neu angemeldete ab.
+            guard hadToken else {
+                throw ApiError.invalidCredentials(Self.problemMessage(body()))
+            }
+            if let token, sentAuth == "Bearer \(token)" { onUnauthorized?() }
             throw ApiError.notAuthorized
         }
         if http.statusCode == 404 { throw ApiError.notFound }
@@ -140,6 +149,15 @@ final class NimShareAPI: ObservableObject {
         catch { throw ApiError.network(error.localizedDescription) }
     }
 
+    /// v2.1.0 (Codecheck): Meldung aus einer ProblemDetails-Antwort (detail vor
+    /// title). Generische Titel wie „Unauthorized" werden ignoriert.
+    private static func problemMessage(_ data: Data?) -> String? {
+        guard let data, let p = try? jsonDecoder.decode(ProblemDetailsDto.self, from: data) else { return nil }
+        let msg = (p.detail ?? p.title)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if msg.isEmpty || msg.caseInsensitiveCompare("Unauthorized") == .orderedSame { return nil }
+        return msg
+    }
+
     /// Dateiname aus `Content-Disposition` (filename="…" oder filename=…).
     nonisolated static func filename(fromContentDisposition cd: String?) -> String? {
         guard let cd, let range = cd.range(of: "filename=") else { return nil }
@@ -167,7 +185,11 @@ final class NimShareAPI: ObservableObject {
     func login(email: String, password: String) async throws -> LoginResult {
         let body = try Self.jsonEncoder.encode(LoginBody(email: email, password: password))
         let req = request("POST", "api/v1/auth/login", body: body, contentType: "application/json")
-        let (data, _) = try await perform(req)
+        let data: Data
+        do { (data, _) = try await perform(req) }
+        // v2.1.0 (Codecheck): 401 beim Login = falsche Zugangsdaten, immer mit
+        // der lokalisierten App-Meldung (Server-Titel ist nicht übersetzt).
+        catch ApiError.invalidCredentials { throw ApiError.invalidCredentials(nil) }
         // Try challenge first — the JSON discriminator is cheap.
         if let ch = try? Self.jsonDecoder.decode(TotpChallengeResponse.self, from: data), ch.requiresTotp {
             return .totpRequired(ch.challengeToken)
@@ -772,6 +794,10 @@ final class NimShareAPI: ObservableObject {
         let expiresAt: Date?
         let message: String?
         let targetFolder: String
+        // v2.1.0 (Codecheck): Ziel-Ordner per ID (Server-DTO `TargetFolderId`).
+        // Ohne ID legt der Server den Ordner „targetFolder" im persönlichen
+        // Root an — auch wenn die Anfrage aus einem Public-/Gruppen-Ordner kam.
+        let targetFolderId: UUID?
         let notifyOnUpload: Bool
         // v1.10.146: optionales Absender-Zertifikat.
         let signingCertificateId: UUID?
@@ -795,7 +821,7 @@ final class NimShareAPI: ObservableObject {
                              signingCertificateId: UUID? = nil) async throws -> UploadRequestResult {
         let body = try Self.jsonEncoder.encode(CreateUploadRequestBody(
             slug: nil, password: nil, maxUploads: nil, expiresAt: nil,
-            message: message, targetFolder: "Received", notifyOnUpload: true,
+            message: message, targetFolder: "Received", targetFolderId: nil, notifyOnUpload: true,
             signingCertificateId: signingCertificateId, subdomainSlug: nil,
             isPermanent: false))
         let req = request("POST", "api/v1/upload-requests", body: body, contentType: "application/json")
@@ -1253,13 +1279,15 @@ final class NimShareAPI: ObservableObject {
     func createUploadRequestFull(slug: String? = nil, password: String? = nil,
                                  maxUploads: Int? = nil, expiresAt: Date? = nil,
                                  message: String? = nil, targetFolder: String = "Received",
+                                 targetFolderId: UUID? = nil,
                                  notifyOnUpload: Bool = true,
                                  signingCertificateId: UUID? = nil,
                                  subdomainSlug: String? = nil,
                                  isPermanent: Bool = false) async throws -> UploadRequestResult {
         let body = try Self.jsonEncoder.encode(CreateUploadRequestBody(
             slug: slug, password: password, maxUploads: maxUploads, expiresAt: expiresAt,
-            message: message, targetFolder: targetFolder, notifyOnUpload: notifyOnUpload,
+            message: message, targetFolder: targetFolder, targetFolderId: targetFolderId,
+            notifyOnUpload: notifyOnUpload,
             signingCertificateId: signingCertificateId, subdomainSlug: subdomainSlug,
             isPermanent: isPermanent))
         let req = request("POST", "api/v1/upload-requests", body: body, contentType: "application/json")

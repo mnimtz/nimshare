@@ -185,7 +185,9 @@ struct FolderPickerSheet: View {
     }
     private func labelFor(_ n: NimShareAPI.WritableFolderNode) -> String {
         if n.isRoot == true {
-            return n.scope == "Personal" ? "Persönlich" : n.scope == "Public" ? "Öffentlich" : (n.name ?? n.path ?? "?")
+            // v2.1.0 (Codecheck): lokalisiert (war als String immer Deutsch).
+            return n.scope == "Personal" ? String(localized: "Persönlich")
+                : n.scope == "Public" ? String(localized: "Öffentlich") : (n.name ?? n.path ?? "?")
         }
         return n.name ?? n.path ?? "?"
     }

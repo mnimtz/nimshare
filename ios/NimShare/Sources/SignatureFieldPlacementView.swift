@@ -133,7 +133,8 @@ struct SignatureFieldPlacementView: View {
         }
     }
 
-    private func typeLabel(_ t: String) -> String {
+    // v2.1.0 (Codecheck): LocalizedStringKey statt String (war immer Deutsch).
+    private func typeLabel(_ t: String) -> LocalizedStringKey {
         switch t {
         case "Text": return "🔤 Text"
         case "Date": return "📅 Datum"
@@ -149,10 +150,8 @@ struct SignatureFieldPlacementView: View {
         do {
             let resp = try await api.previewUrl(fileId: sourceFileId)
             guard let url = URL(string: resp.url) else { throw ApiError.network("Bad SAS URL") }
-            let (tmp, _) = try await URLSession.shared.download(from: url)
-            let dest = TmpFile.destinationURL(for: "signature-doc.pdf")
-            try? FileManager.default.removeItem(at: dest)
-            try FileManager.default.moveItem(at: tmp, to: dest)
+            // v2.1.0 (Codecheck): mit HTTP-Statusprüfung.
+            let dest = try await TmpFile.download(from: url, filename: "signature-doc.pdf")
             guard let doc = PDFDocument(url: dest) else {
                 error = String(localized: "PDF konnte nicht geladen werden.")
                 return
