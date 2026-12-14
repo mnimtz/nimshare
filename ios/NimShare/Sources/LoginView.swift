@@ -26,9 +26,12 @@ struct LoginView: View {
         // Content-Bereich mit Login-Card darunter fließt in einer
         // Wave-Kurve rein für den Look. Kein reines Weiß mehr.
         ZStack(alignment: .top) {
-            // Voll-Hintergrund: weiß unten, Tungsten oben.
+            // Richtung B: Papier (hell) bzw. Tiefnacht (dunkel) als Grund, der
+            // Kopf in Nacht→Akzent läuft unten weich hinein statt mit harter Kante.
+            Theme.bgGradient.ignoresSafeArea()
             Theme.heroGradient
-                .frame(height: 320)
+                .frame(height: 400)
+                .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.8), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
                 .ignoresSafeArea(edges: .top)
                 .frame(maxHeight: .infinity, alignment: .top)
 

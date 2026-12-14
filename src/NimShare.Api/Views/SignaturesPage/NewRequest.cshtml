@@ -456,7 +456,7 @@ function renderPList() {
 // anfällig sobald sie colorFor()/styleField() aufriefen; funktionierte nur
 // solange keiner der beiden Pfade je tatsächlich lief).
 const PALETTE = [
-    { border: '#002854', bg: 'rgba(0,40,84,.14)', fg: '#002854' },   // Tungsten blue
+    { border: '#0b2552', bg: 'rgba(11,37,82,.14)', fg: '#0b2552' },   // Tungsten blue
     { border: '#c53030', bg: 'rgba(197,48,48,.12)', fg: '#c53030' },  // red
     { border: '#2f855a', bg: 'rgba(47,133,90,.12)', fg: '#2f855a' },  // green
     { border: '#805ad5', bg: 'rgba(128,90,213,.14)', fg: '#805ad5' },  // purple
@@ -503,7 +503,7 @@ function renderTypeChips() {
     const types = Array.from(sel.options).map(o => o.value);
     const icons = { Signature: '✍', Text: 'T', Date: '📅', Checkbox: '☑' };
     document.getElementById('fTypeChips').innerHTML = types.map(v => `
-        <button type="button" class="fTypeChip" data-v="${v}" style="padding:10px 4px;border-radius:8px;border:2px solid ${v === cur ? '#002854' : 'var(--tw-gray-300)'};background:${v === cur ? 'rgba(0,40,84,.08)' : '#fff'};cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.68rem;font-weight:600;color:${v === cur ? '#002854' : 'inherit'}">
+        <button type="button" class="fTypeChip" data-v="${v}" style="padding:10px 4px;border-radius:8px;border:2px solid ${v === cur ? '#0b2552' : 'var(--tw-gray-300)'};background:${v === cur ? 'rgba(11,37,82,.08)' : '#fff'};cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.68rem;font-weight:600;color:${v === cur ? '#0b2552' : 'inherit'}">
             <span style="font-size:1.3rem">${icons[v] || '•'}</span>${esc(typeLabel(v))}
         </button>`).join('');
     document.getElementById('fTypeChips').querySelectorAll('.fTypeChip').forEach(b => {
@@ -587,7 +587,7 @@ function setupDrag(overlay) {
         const c = coords(e);
         start = c;
         box = document.createElement('div');
-        box.style.cssText = 'position:absolute;border:2px dashed #002854;background:rgba(0,160,251,.12);touch-action:none';
+        box.style.cssText = 'position:absolute;border:2px dashed #0b2552;background:rgba(31,95,214,.12);touch-action:none';
         overlay.appendChild(box);
     }
     function move(e) {
@@ -678,7 +678,7 @@ function setupDrag(overlay) {
 function redrawFields(overlay) {
     for (const f of fields.filter(x => x.page === curPage)) {
         const b = document.createElement('div');
-        b.style.cssText = `position:absolute;left:${f.x}px;top:${f.y}px;width:${f.w}px;height:${f.h}px;border:2px solid #002854`;
+        b.style.cssText = `position:absolute;left:${f.x}px;top:${f.y}px;width:${f.w}px;height:${f.h}px;border:2px solid #0b2552`;
         styleField(b, f.type, f.participantId);
         overlay.appendChild(b);
     }

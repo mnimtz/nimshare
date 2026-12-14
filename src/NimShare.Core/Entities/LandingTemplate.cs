@@ -56,7 +56,7 @@ public class LandingTemplate
     /// <summary>Small footer note (privacy line, contact, etc.).</summary>
     public string? FooterText { get; set; }
 
-    /// <summary>Hex color like "#002854" for the accent (buttons, links).</summary>
+    /// <summary>Hex color like "#1f5fd6" for the accent (buttons, links).</summary>
     public string? PrimaryColor { get; set; }
 
     /// <summary>Blob storage path of the uploaded logo (top-left). Nullable.</summary>

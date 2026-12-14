@@ -3,7 +3,15 @@
     {
       "color" : {
         "color-space" : "srgb",
-        "components" : { "red" : "0.031", "green" : "0.353", "blue" : "0.612", "alpha" : "1.000" }
+        "components" : { "red" : "0.122", "green" : "0.373", "blue" : "0.839", "alpha" : "1.000" }
+      },
+      "idiom" : "universal"
+    },
+    {
+      "appearances" : [ { "appearance" : "luminosity", "value" : "dark" } ],
+      "color" : {
+        "color-space" : "srgb",
+        "components" : { "red" : "0.357", "green" : "0.608", "blue" : "1.000", "alpha" : "1.000" }
       },
       "idiom" : "universal"
     }

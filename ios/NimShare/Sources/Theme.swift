@@ -1,13 +1,14 @@
 import SwiftUI
 
 enum Theme {
-    /// Tungsten Automation primary blue — matches the web app.
-    static let tungstenBlue = Color(red: 0.031, green: 0.353, blue: 0.612)
-    static let tungstenDark = Color(red: 0.078, green: 0.184, blue: 0.310)
+    /// Richtung B: Akzent #1f5fd6 (Name bleibt aus Kompatibilität) — wie die Website.
+    static let tungstenBlue = Color(red: 0.122, green: 0.373, blue: 0.839)
+    /// Richtung B: Nacht #0b2552.
+    static let tungstenDark = Color(red: 0.043, green: 0.145, blue: 0.322)
     static let softBackground = Color(.systemGroupedBackground)
     static let cardBackground = Color(.secondarySystemGroupedBackground)
     static let warnRed = Color(red: 0.78, green: 0.20, blue: 0.20)
-    static let aiBlueTintBg = Color(red: 0.90, green: 0.94, blue: 0.99)
+    static let aiBlueTintBg = Color(red: 0.890, green: 0.929, blue: 1.0) // Eis hell #e3edff
 }
 
 extension Color {

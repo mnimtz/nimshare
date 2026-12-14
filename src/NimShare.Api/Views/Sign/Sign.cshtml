@@ -852,16 +852,16 @@ function renderCertStamp(canvas, cert) {
     ctx.fillStyle = '#f7fafc';
     ctx.fillRect(0, 0, w, h);
     // border
-    ctx.strokeStyle = '#002854';
+    ctx.strokeStyle = '#0b2552';
     ctx.lineWidth = 3;
     ctx.strokeRect(4, 4, w - 8, h - 8);
     // seal icon area (left)
-    ctx.fillStyle = '#002854';
+    ctx.fillStyle = '#0b2552';
     ctx.font = 'bold 72px sans-serif';
     ctx.textBaseline = 'middle';
     ctx.fillText('🔒', 30, h / 2);
     // headline
-    ctx.fillStyle = '#002854';
+    ctx.fillStyle = '#0b2552';
     ctx.font = 'bold 24px sans-serif';
     ctx.textBaseline = 'top';
     ctx.fillText(window.__sig_i18n.stamp_headline, 130, 20);

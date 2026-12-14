@@ -11,50 +11,51 @@ import SwiftUI
 // redeclaring it.
 //
 // Source: nimshare-handoff design brief, "playful/soft" direction (Turn 1 ·
-// Option 1a). Fonts: Red Hat Display / Red Hat Mono, registered as variable
-// fonts under Resources/Fonts + Info.plist UIAppFonts. If the fonts fail to
-// load for any reason, `Font.custom` transparently falls back to the system
-// font — nothing crashes, it just looks like SF Pro until fixed.
+// Option 1a). Richtung B „Kettenglied“ (14.12.2026): Farben auf Akzent
+// #1f5fd6 / Nacht #0b2552 / Eis #7fc0ff / Papier #f5f7fb umgestellt, Schrift
+// ist jetzt die Systemschrift (SF Pro) statt Red Hat Display — wie auf der
+// Website und nimtz.app. Quelle: docs/design/richtung-b/README.md.
 
 extension Theme {
     // MARK: Colors — semantic (adapt to color scheme automatically)
 
-    static let bgTop = Color.dynamic(light: Color(hex: 0xF5F1EA), dark: Color(hex: 0x0B1220))
-    static let bgBottom = Color.dynamic(light: Color(hex: 0xEEE7DB), dark: Color(hex: 0x050912))
-    static let surface2 = Color.dynamic(light: Color(hex: 0xFFFFFF), dark: Color(hex: 0x0F1B2D))
-    static let surfaceMuted = Color.dynamic(light: Color(hex: 0xF5F6F8), dark: Color.white.opacity(0.06))
-    static let border2 = Color.dynamic(light: Color(hex: 0x002854).opacity(0.08), dark: Color.white.opacity(0.08))
+    static let bgTop = Color.dynamic(light: Color(hex: 0xF5F7FB), dark: Color(hex: 0x06142E))
+    static let bgBottom = Color.dynamic(light: Color(hex: 0xEEF2F9), dark: Color(hex: 0x040D1F))
+    static let surface2 = Color.dynamic(light: Color(hex: 0xFFFFFF), dark: Color(hex: 0x101C33))
+    static let surfaceMuted = Color.dynamic(light: Color(hex: 0xEEF1F6), dark: Color.white.opacity(0.06))
+    static let border2 = Color.dynamic(light: Color(hex: 0x0B2552).opacity(0.08), dark: Color.white.opacity(0.08))
 
-    static let textPrimary = Color.dynamic(light: Color(hex: 0x0F1B2D), dark: Color(hex: 0xF5F1EA))
-    static let textSecondary = Color.dynamic(light: Color(hex: 0x0F1B2D).opacity(0.55), dark: Color(hex: 0xF5F1EA).opacity(0.55))
-    static let textTertiary = Color.dynamic(light: Color(hex: 0x0F1B2D).opacity(0.4), dark: Color(hex: 0xF5F1EA).opacity(0.4))
+    static let textPrimary = Color.dynamic(light: Color(hex: 0x17161A), dark: Color(hex: 0xEEF2FA))
+    static let textSecondary = Color.dynamic(light: Color(hex: 0x17161A).opacity(0.6), dark: Color(hex: 0xEEF2FA).opacity(0.6))
+    static let textTertiary = Color.dynamic(light: Color(hex: 0x17161A).opacity(0.42), dark: Color(hex: 0xEEF2FA).opacity(0.42))
 
     // MARK: Colors — brand (redesign palette)
 
-    static let navy = Color(hex: 0x002854)
-    static let navyDark2 = Color(hex: 0x001938)
+    static let navy = Color(hex: 0x0B2552)
+    static let navyDark2 = Color(hex: 0x06142E)
     /// v2.0.1: `navy` itself stays fixed (used for solid fills — buttons,
     /// gradients, chat bubbles — where contrast comes from the fill, not
     /// from being read as icon/text foreground). Everywhere `navy` was used
     /// as `.foregroundStyle`/icon tint on top of the app's own adaptive
     /// background, it went near-invisible in dark mode (dark navy on
     /// near-black). `navyFg` is the adaptive variant for that case.
-    static let navyFg = Color.dynamic(light: Color(hex: 0x002854), dark: Color(hex: 0x7DD3FC))
-    static let cyan = Color(hex: 0x00A0FB)
-    static let cyanBright = Color(hex: 0x7DD3FC)
+    static let navyFg = Color.dynamic(light: Color(hex: 0x0B2552), dark: Color(hex: 0x7FC0FF))
+    /// Richtung B: Akzent #1f5fd6; im dunklen Modus heller (#5b9bff), damit Text und Icons lesbar bleiben.
+    static let cyan = Color.dynamic(light: Color(hex: 0x1F5FD6), dark: Color(hex: 0x5B9BFF))
+    static let cyanBright = Color(hex: 0x7FC0FF)
     static let yellow = Color(hex: 0xFFC600)
     static let yellowDeep = Color(hex: 0xF59E0B)
 
     // MARK: Colors — status
 
-    static let success2 = Color(hex: 0x22C55E)
+    static let success2 = Color(hex: 0x1F9D5B)
     static let warn2 = Color(hex: 0xEA580C)
     static let danger2 = Color(hex: 0xDC2626)
 
     // MARK: Gradients
 
     static let bgGradient = LinearGradient(colors: [bgTop, bgBottom], startPoint: .top, endPoint: .bottom)
-    static let heroGradient = LinearGradient(colors: [navy, Color(hex: 0x003E7E), Color(hex: 0x0055AB)], startPoint: .topLeading, endPoint: .bottomTrailing)
+    static let heroGradient = LinearGradient(colors: [Color(hex: 0x06142E), navy, Color(hex: 0x163A7A), Color(hex: 0x1F5FD6)], startPoint: .topLeading, endPoint: .bottomTrailing)
 
     // MARK: Spacing scale (pt)
     enum Space {
@@ -94,20 +95,18 @@ extension Color {
 // MARK: - Typography
 
 enum TFont {
-    /// Registered family names — see Resources/Fonts + Info.plist UIAppFonts.
-    private static let display = "Red Hat Display"
-    private static let mono = "Red Hat Mono"
+    // Richtung B: Systemschrift (SF Pro / SF Mono).
 
-    static let titleXL = Font.custom(display, size: 28).weight(.heavy)
-    static let titleL = Font.custom(display, size: 22).weight(.heavy)
-    static let titleM = Font.custom(display, size: 18).weight(.heavy)
-    static let titleS = Font.custom(display, size: 15).weight(.bold)
-    static let bodyL = Font.custom(display, size: 14).weight(.medium)
-    static let bodyM = Font.custom(display, size: 13).weight(.medium)
-    static let bodyS = Font.custom(display, size: 12).weight(.medium)
-    static let caption = Font.custom(display, size: 11).weight(.medium)
-    static let micro = Font.custom(display, size: 10).weight(.bold)
-    static let mono12 = Font.custom(mono, size: 12).weight(.semibold)
+    static let titleXL = Font.system(size: 28, weight: .bold)
+    static let titleL = Font.system(size: 22, weight: .bold)
+    static let titleM = Font.system(size: 18, weight: .bold)
+    static let titleS = Font.system(size: 15, weight: .bold)
+    static let bodyL = Font.system(size: 14, weight: .regular)
+    static let bodyM = Font.system(size: 13, weight: .regular)
+    static let bodyS = Font.system(size: 12, weight: .medium)
+    static let caption = Font.system(size: 11, weight: .medium)
+    static let micro = Font.system(size: 10, weight: .bold)
+    static let mono12 = Font.system(size: 12, weight: .semibold, design: .monospaced)
 }
 
 // MARK: - Card modifier

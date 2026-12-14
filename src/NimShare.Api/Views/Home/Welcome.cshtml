@@ -1,18 +1,27 @@
 @{ ViewData["Title"] = T["welcome.title"]; Layout = "_Layout"; }
-<div class="landing-shell">
-    <div class="landing-card" style="max-width: 640px">
-        <div style="text-align:center;margin-bottom:var(--sp-6)">
-            <img src="~/img/logo-400.png" srcset="/img/logo-400.png 1x, /img/logo-800.png 2x"
-                 alt="NimShare" style="max-width:320px;width:100%;height:auto;margin:0 auto"/>
+@* Richtung B (14.12.2026): Kopf in Nacht mit App-Icon, vier Punkte als Karten darunter. *@
+<div style="min-height:100vh;background:var(--tw-gray-100)">
+    <section class="welcome-hero">
+        <img class="welcome-icon" src="~/img/icon.svg" width="112" height="112" alt="NimShare"/>
+        <p class="welcome-kicker">@T["brand.product_name"]</p>
+        <h1>@T["welcome.headline"]</h1>
+        <p>@T["welcome.subhead"]</p>
+        <div class="welcome-actions">
+            <a class="btn btn-primary" href="/login">@T["login.sign_in"]</a>
         </div>
-        <h1 style="text-align:center">@T["welcome.headline"]</h1>
-        <p class="landing-meta">@T["welcome.subhead"]</p>
-        <ul style="margin: var(--sp-6) 0; padding-left: var(--sp-6); color: var(--tw-primary); line-height: 2">
-            <li>@T["welcome.bullet1"]</li>
-            <li>@T["welcome.bullet2"]</li>
-            <li>@T["welcome.bullet3"]</li>
-            <li>@T["welcome.bullet4"]</li>
-        </ul>
-        <a class="btn btn-primary" href="/login">@T["login.sign_in"]</a>
+    </section>
+    <div class="welcome-points">
+        @foreach (var key in new[] { "welcome.bullet1", "welcome.bullet2", "welcome.bullet3", "welcome.bullet4" })
+        {
+            <div class="welcome-point">
+                <span class="welcome-point-mark"><img src="~/img/mark-light.svg" alt=""/></span>
+                @T[key]
+            </div>
+        }
     </div>
+    <p class="welcome-foot">
+        <a href="/privacy">@T["nav.privacy"]</a>
+        <a href="/support">@T["nav.support"]</a>
+        <a href="/imprint">@T["nav.imprint"]</a>
+    </p>
 </div>
