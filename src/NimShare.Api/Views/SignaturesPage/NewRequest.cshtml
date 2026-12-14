@@ -214,10 +214,9 @@ Danke!</textarea>
     </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.min.mjs" type="module"></script>
 <script type="module">
-import * as pdfjsLib from "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.min.mjs";
-pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.worker.min.mjs";
+import * as pdfjsLib from "/lib/pdfjs/pdf.min.mjs?v=4.10.38";
+pdfjsLib.GlobalWorkerOptions.workerSrc = "/lib/pdfjs/pdf.worker.min.mjs?v=4.10.38";
 window.pdfjsLib = pdfjsLib;
 </script>
 <script>
@@ -544,7 +543,7 @@ async function goStep3() {
     renderParticipantChips();
     renderTypeChips();
     const src = '/api/v1/signatures/' + requestId + '/source-pdf';
-    pdfDoc = await pdfjsLib.getDocument(src).promise;
+    pdfDoc = await pdfjsLib.getDocument({ url: src, isEvalSupported: false }).promise;
     curPage = 1;
     await renderPage();
 }

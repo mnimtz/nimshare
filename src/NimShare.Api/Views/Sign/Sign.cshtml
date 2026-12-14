@@ -365,11 +365,10 @@ window.__sig_i18n = {
 };
 </script>
 
-<!-- pdf.js — same CDN as the requester wizard -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.min.mjs" type="module"></script>
+<!-- pdf.js 4.10.38, lokal aus wwwroot/lib/pdfjs (v1.12.26, CVE-2024-4367) -->
 <script type="module">
-import * as pdfjsLib from "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.min.mjs";
-pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.worker.min.mjs";
+import * as pdfjsLib from "/lib/pdfjs/pdf.min.mjs?v=4.10.38";
+pdfjsLib.GlobalWorkerOptions.workerSrc = "/lib/pdfjs/pdf.worker.min.mjs?v=4.10.38";
 
 const wrap = document.getElementById('pdfPages');
 const src = wrap.dataset.src;
@@ -398,7 +397,7 @@ function syncViewedPagesInputs() {
 
 async function render() {
     try {
-        const pdf = await pdfjsLib.getDocument(src).promise;
+        const pdf = await pdfjsLib.getDocument({ url: src, isEvalSupported: false }).promise;
         totalPageCount = pdf.numPages;
         wrap.innerHTML = '';
         for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
