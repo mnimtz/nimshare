@@ -69,7 +69,7 @@
         <p class="landing-meta">
             @if (Model.ExpiresAt is not null)
             {
-                <span>@T["landing.expires_at"] <span class="mono">@Model.ExpiresAt.Value.ToString("u")</span></span>
+                <span>@T["landing.expires_at"] <strong>@UiFormat.When(Model.ExpiresAt.Value)</strong></span>
             }
             @if (Model.MaxDownloads is not null)
             {
@@ -137,14 +137,14 @@
         }
         else if (previewable && Model.HasPassword)
         {
-            <div class="muted" style="margin-top:var(--sp-3);font-size:.85rem">🔒 @T["landing.preview_after_password"]</div>
+            <div class="muted" style="margin-top:var(--sp-3);font-size:.85rem">@T["landing.preview_after_password"]</div>
         }
 
         @if (Model.HasSerialNumber)
         {
             <div class="card" id="serialCard" style="margin-top:var(--sp-4);background:var(--tw-gray-100)">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);flex-wrap:wrap">
-                    <strong>🔑 @T["landing.serial.title"]</strong>
+                    <strong>@T["landing.serial.title"]</strong>
                     <div style="display:flex;gap:var(--sp-2)">
                         <button type="button" class="btn btn-ghost btn-sm" id="serialRevealBtn" onclick="serialReveal()">@T["landing.serial.reveal_button"]</button>
                         <button type="button" class="btn btn-ghost btn-sm" id="serialEmailToggleBtn" onclick="serialToggleEmail()">@T["landing.serial.email_button"]</button>
@@ -231,7 +231,7 @@
                Server matched gegen den Key-Store des Link-Besitzers (exakt
                oder Domain-Wildcard) statt eines fest hinterlegten Werts. *@
             <div class="card" id="keystoreCard" style="margin-top:var(--sp-4);background:var(--tw-gray-100)">
-                <strong>🔑 @T["landing.keystore.title"]</strong>
+                <strong>@T["landing.keystore.title"]</strong>
                 <p class="muted" style="margin:6px 0 0;font-size:.88rem">@T["landing.keystore.lede"]</p>
                 <div class="field" style="max-width:340px;margin-top:8px">
                     <label for="keystoreEmailInput">@T["landing.keystore.email_placeholder"]</label>
@@ -278,7 +278,7 @@
                     const a = document.createElement('a');
                     a.href = d.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
                     a.className = 'btn btn-ghost btn-sm';
-                    a.textContent = (d.isFile ? '📄 ' : '🔗 ') + d.label;
+                    a.textContent = (d.isFile ? '' : '') + d.label;
                     wrap.appendChild(a);
                 });
                 out.appendChild(wrap);
@@ -341,7 +341,7 @@
         }
 
         <div id="aiSummaryBlock" style="margin-top:var(--sp-4)">
-            <button type="button" class="btn btn-ghost btn-sm" id="aiSummaryBtn" onclick="loadAiSummary()">✨ @T["landing.ai_summary"]</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="aiSummaryBtn" onclick="loadAiSummary()">@T["landing.ai_summary"]</button>
             <div id="aiSummaryOut" class="muted" style="margin-top:var(--sp-3);font-style:italic;line-height:1.5"></div>
         </div>
         <script>

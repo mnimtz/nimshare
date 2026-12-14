@@ -271,7 +271,7 @@
   <data name="links.expiry_default_hint"><value>Defaults to 8 weeks from creation if left empty.</value></data>
   <data name="links.permanent_label"><value>Permanent (never expires)</value></data>
   <data name="links.search.placeholder"><value>Search…</value></data>
-  <data name="og.protected_title"><value>🔒 Protected NimShare share</value></data>
+  <data name="og.protected_title"><value>Protected NimShare share</value></data>
   <data name="og.protected_description"><value>This share is password- or access-protected.</value></data>
   <data name="og.file_description"><value>Shared via NimShare — a self-hosted file-sharing platform.</value></data>
   <data name="og.folder_description"><value>{0} files shared via NimShare.</value></data>
@@ -334,7 +334,6 @@
   <data name="landing.download.button"><value>Download</value></data>
   <data name="landing.powered_by"><value>Powered by</value></data>
   <data name="landing.ios_app" xml:space="preserve"><value>Also available on iOS</value></data>
-  <data name="landing.brand_note"><value>Brand-styled with Tungsten Automation guidelines.</value></data>
 
   <data name="share.password.error"><value>Wrong password. Try again.</value></data>
   <data name="share.expired.title"><value>This link has expired</value></data>
@@ -785,7 +784,7 @@ Open the link:
   <data name="sig.new.upload_prep"><value>Preparing upload …</value></data>
   <data name="sig.new.upload_running"><value>Uploading …</value></data>
   <data name="sig.new.upload_processing"><value>Processing …</value></data>
-  <data name="sig.new.upload_done"><value>✓ Uploaded</value></data>
+  <data name="sig.new.upload_done"><value>Uploaded</value></data>
   <data name="sig.new.title_label"><value>Title</value></data>
   <data name="sig.new.title_placeholder"><value>Default: filename</value></data>
   <data name="sig.new.message_label"><value>Message to the recipients</value></data>
@@ -794,7 +793,7 @@ Open the link:
   <data name="sig.new.step3_lede"><value>Pick recipient + field type, then drag on the PDF to place the field. Right-click a field to delete.</value></data>
   <data name="sig.new.for_label"><value>For:</value></data>
   <data name="sig.new.type_label"><value>Type:</value></data>
-  <data name="sig.new.type_signature"><value>✍ Signature</value></data>
+  <data name="sig.new.type_signature"><value>Signature</value></data>
   <data name="sig.new.type_text"><value>Text</value></data>
   <data name="sig.new.type_date"><value>Date</value></data>
   <data name="sig.new.type_checkbox"><value>Checkbox</value></data>
@@ -802,14 +801,14 @@ Open the link:
   <data name="sig.new.page_of"><value>Page {0} / {1}</value></data>
   <data name="sig.new.search.internal_user"><value>NimShare user</value></data>
   <data name="sig.new.search.contact"><value>Contact</value></data>
-  <data name="sig.new.role_signer"><value>✍ Signer</value></data>
-  <data name="sig.new.role_viewer"><value>👁 Read only</value></data>
+  <data name="sig.new.role_signer"><value>Signer</value></data>
+  <data name="sig.new.role_viewer"><value>Read only</value></data>
   <data name="sig.new.chip_signer"><value>Signer</value></data>
   <data name="sig.new.chip_viewer"><value>Reader</value></data>
   <data name="sig.new.email_ph"><value>alice@company.com</value></data>
   <data name="sig.new.name_ph"><value>Alice Customer</value></data>
   <data name="sig.new.next_fields"><value>Next: Place fields →</value></data>
-  <data name="sig.new.send"><value>📨 Send</value></data>
+  <data name="sig.new.send"><value>Send</value></data>
   <data name="sig.new.err.pick_pdf"><value>Please pick a PDF.</value></data>
   <data name="sig.new.err.pdf_only"><value>Only PDF files are allowed.</value></data>
   <data name="sig.new.err.upload_init"><value>Upload init failed: </value></data>
@@ -1202,7 +1201,7 @@ Please open this link to sign:
   <data name="dev.lede"><value>Personal API tokens and webhooks for external automation.</value></data>
   <data name="dev.tokens.heading"><value>API tokens</value></data>
   <data name="dev.tokens.lede"><value>Use tokens for iOS app, CI scripts or automations. Header: Authorization: NimShare-Token &lt;token&gt;.</value></data>
-  <data name="dev.tokens.new_btn"><value>➕ Create new token</value></data>
+  <data name="dev.tokens.new_btn"><value>Create new token</value></data>
   <data name="dev.tokens.none"><value>No tokens yet.</value></data>
   <data name="dev.tokens.col_name"><value>Name</value></data>
   <data name="dev.tokens.col_prefix"><value>Prefix</value></data>
@@ -1222,12 +1221,12 @@ Please open this link to sign:
   <data name="dev.tokens.dialog_expires"><value>Expires (optional)</value></data>
   <data name="dev.tokens.dialog_created"><value>Your new token</value></data>
   <data name="dev.tokens.copy_once"><value>Please copy now — it is shown only once.</value></data>
-  <data name="dev.tokens.copy_btn"><value>📋 Copy</value></data>
-  <data name="dev.tokens.copied"><value>✓ Copied</value></data>
+  <data name="dev.tokens.copy_btn"><value>Copy</value></data>
+  <data name="dev.tokens.copied"><value>Copied</value></data>
   <data name="dev.tokens.done"><value>Done</value></data>
   <data name="dev.webhooks.heading"><value>Webhooks</value></data>
   <data name="dev.webhooks.lede"><value>Receive POST callbacks on events (upload, download, signature). Header X-NimShare-Signature: sha256=… = HMAC(secret, body).</value></data>
-  <data name="dev.webhooks.new_btn"><value>➕ New webhook</value></data>
+  <data name="dev.webhooks.new_btn"><value>New webhook</value></data>
   <data name="dev.webhooks.none"><value>No webhooks yet.</value></data>
   <data name="dev.webhooks.col_url"><value>URL</value></data>
   <data name="dev.webhooks.col_events"><value>Events</value></data>
@@ -1245,7 +1244,7 @@ Please open this link to sign:
   <data name="sign.asks_you_to_sign"><value>asks you to sign this document.</value></data>
   <data name="sign.asks_you_to_ack"><value>asks you to acknowledge this document.</value></data>
   <data name="sign.field_hint"><value>The fields highlighted in yellow show where your signature will be placed — {0} field(s) in total.</value></data>
-  <data name="sign.summary_show"><value>✨ Show summary</value></data>
+  <data name="sign.summary_show"><value>Show summary</value></data>
   <data name="sign.summary_auto"><value>Automatic</value></data>
   <data name="sign.summary_helper"><value>AI TL;DR of the document — a quick read before you sign.</value></data>
   <data name="sign.summary_analyzing"><value>… analysing</value></data>
@@ -1254,14 +1253,14 @@ Please open this link to sign:
   <data name="sign.doc_load_failed"><value>Could not load the document:</value></data>
   <data name="sign.your_name"><value>Your name (for the signature)</value></data>
   <data name="sign.signature_label"><value>Signature</value></data>
-  <data name="sign.mode_draw"><value>🖊 Draw</value></data>
-  <data name="sign.mode_cert"><value>📜 Certificate</value></data>
+  <data name="sign.mode_draw"><value>Draw</value></data>
+  <data name="sign.mode_cert"><value>Certificate</value></data>
   <data name="sign.pad_clear"><value>Clear</value></data>
   <data name="sign.cert_loading"><value>Loading certificate …</value></data>
   <data name="sign.cert_hint_html"><value>If you are signed in and have a default certificate stored under &lt;a href="/signatures/certificates" target="_blank"&gt;Settings › Certificates&lt;/a&gt;, it will be used here. The stamp shows your CN, thumbprint and timestamp — it is embedded into the signature field as an image (just like a hand-drawn signature).</value></data>
   <data name="sign.cert_used_html"><value>Certificate used: &lt;strong&gt;{0}&lt;/strong&gt; — thumbprint &lt;code&gt;{1}&lt;/code&gt;</value></data>
-  <data name="sign.cert_needed_login_html"><value>⚠ The certificate stamp is only available to &lt;strong&gt;signed-in NimShare users&lt;/strong&gt; with a default certificate. Switch to "🖊 Draw" or "📎 Own certificate" — or {loginLink} to use your default.</value></data>
-  <data name="sign.cert_no_default_html"><value>⚠ No default certificate found. Create one under &lt;a href="/signatures/certificates" target="_blank"&gt;Settings › Certificates&lt;/a&gt; and mark it as the default.</value></data>
+  <data name="sign.cert_needed_login_html"><value>The certificate stamp is only available to &lt;strong&gt;signed-in NimShare users&lt;/strong&gt; with a default certificate. Switch to "🖊 Draw" or "📎 Own certificate" — or {loginLink} to use your default.</value></data>
+  <data name="sign.cert_no_default_html"><value>No default certificate found. Create one under &lt;a href="/signatures/certificates" target="_blank"&gt;Settings › Certificates&lt;/a&gt; and mark it as the default.</value></data>
   <data name="sign.cert_load_error"><value>Failed to load the certificate:</value></data>
   <data name="sign.extra_fields"><value>Fill in additional fields</value></data>
   <data name="sign.field_page"><value>Page {0}</value></data>
@@ -1269,9 +1268,9 @@ Please open this link to sign:
   <data name="sign.field_type_date"><value>Date</value></data>
   <data name="sign.field_type_checkbox"><value>Confirmation</value></data>
   <data name="sign.field_confirmed"><value>Confirmed</value></data>
-  <data name="sign.decline"><value>✕ Decline</value></data>
-  <data name="sign.submit_sign"><value>✍ Sign &amp; submit</value></data>
-  <data name="sign.submit_ack"><value>✓ Confirm read</value></data>
+  <data name="sign.decline"><value>Decline</value></data>
+  <data name="sign.submit_sign"><value>Sign &amp; submit</value></data>
+  <data name="sign.submit_ack"><value>Confirm read</value></data>
   <data name="sign.reason_optional"><value>Reason (optional)</value></data>
   <data name="sign.back"><value>Back</value></data>
   <data name="sign.forward_instead"><value>↪ Forward instead</value></data>
@@ -1282,7 +1281,7 @@ Please open this link to sign:
   <data name="sign.reassign_note_optional"><value>Note for the recipient (optional)</value></data>
   <data name="sign.reassign_note_ph"><value>e.g. This belongs with Legal — could you take over?</value></data>
   <data name="sign.reassign_do"><value>↪ Forward</value></data>
-  <data name="sign.audit_title"><value>🕐 History</value></data>
+  <data name="sign.audit_title"><value>History</value></data>
   <data name="sign.audit_empty"><value>No activity yet.</value></data>
   <data name="sign.audit_invited"><value>Invited</value></data>
   <data name="sign.audit_viewed"><value>Opened</value></data>
@@ -1311,7 +1310,7 @@ Please open this link to sign:
   <data name="sign.done_acknowledged_body"><value>Your confirmation has reached {0}.</value></data>
   <data name="sign.done_reassigned"><value>Forwarded</value></data>
   <data name="sign.done_reassigned_body"><value>This request has been forwarded to {0}.</value></data>
-  <data name="sign.mode_byo"><value>📎 Own certificate</value></data>
+  <data name="sign.mode_byo"><value>Own certificate</value></data>
   <data name="sign.byo_hint"><value>Upload your own PFX/P12 file — the certificate is validated in memory and discarded immediately, we never store it.</value></data>
   <data name="sign.byo_file"><value>PFX / P12 file</value></data>
   <data name="sign.byo_password"><value>Password</value></data>

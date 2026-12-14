@@ -131,7 +131,7 @@ public class SignaturePdfService : ISignaturePdfService
 
         var lightGray  = new XSolidBrush(XColor.FromArgb(246, 247, 249));
         var cardBorder = new XPen(XColor.FromArgb(224, 227, 232), 0.75);
-        var accent     = new XSolidBrush(XColor.FromArgb(0, 29, 61)); // Tungsten navy
+        var accent     = new XSolidBrush(XColor.FromArgb(0, 29, 61)); // Nachtblau
         var accentLine = new XPen(XColor.FromArgb(0, 29, 61), 1.2);
         var okGreen    = new XSolidBrush(XColor.FromArgb(42, 127, 42));
         var warnRed    = new XSolidBrush(XColor.FromArgb(200, 40, 40));

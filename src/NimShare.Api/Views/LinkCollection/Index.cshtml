@@ -7,13 +7,13 @@
 }
 <div class="page-header">
     <div>
-        <h1>🔗 @T["linkcol.title"]</h1>
+        <h1>@T["linkcol.title"]</h1>
         <p class="lede">@T["linkcol.lede"]</p>
     </div>
     @if (isAdmin)
     {
         <div>
-            <button class="btn btn-primary" onclick="lcOpenAdd()">➕ @T["linkcol.add"]</button>
+            <button class="btn btn-primary" onclick="lcOpenAdd()">+ @T["linkcol.add"]</button>
         </div>
     }
 </div>
@@ -21,11 +21,11 @@
 @if (links.Count == 0)
 {
     <div class="card" style="text-align:center;padding:48px 20px">
-        <div style="font-size:3rem;opacity:.5">🔗</div>
+        <div class="fm-empty-art">@NimIcons.Svg("bookmark", 44)</div>
         <p class="muted" style="margin-top:8px">@T["linkcol.empty"]</p>
         @if (isAdmin)
         {
-            <button class="btn btn-primary" style="margin-top:12px" onclick="lcOpenAdd()">➕ @T["linkcol.add_first"]</button>
+            <button class="btn btn-primary" style="margin-top:12px" onclick="lcOpenAdd()">+ @T["linkcol.add_first"]</button>
         }
     </div>
 }
@@ -51,7 +51,7 @@ else
                 {
                     <div class="lc-admin">
                         <button title="@T["actions.rename"]" onclick='lcOpenEdit(@Json.Serialize(l.Id), @Json.Serialize(l.Title), @Json.Serialize(l.Url), @Json.Serialize(l.Description ?? ""), @Json.Serialize(l.Emoji ?? ""))'>✎</button>
-                        <button title="@T["actions.delete"]" onclick='lcDelete(@Json.Serialize(l.Id), @Json.Serialize(l.Title))'>🗑</button>
+                        <button title="@T["actions.delete"]" onclick='lcDelete(@Json.Serialize(l.Id), @Json.Serialize(l.Title))'>@NimIcons.Svg("trash", 16)</button>
                     </div>
                 }
             </div>
@@ -82,11 +82,11 @@ else
             </div>
             <div class="field">
                 <label>@T["linkcol.field.title"] *</label>
-                <input type="text" id="lcTitle" placeholder="Tungsten Software Center"/>
+                <input type="text" id="lcTitle" placeholder="Intranet"/>
             </div>
             <div class="field">
                 <label>@T["linkcol.field.url"] *</label>
-                <input type="url" id="lcUrl" placeholder="https://delivery.tungstenautomation.com/"/>
+                <input type="url" id="lcUrl" placeholder="https://intranet.example.com/"/>
             </div>
             <div class="field">
                 <label>@T["linkcol.field.desc"]</label>

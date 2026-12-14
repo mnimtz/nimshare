@@ -12,11 +12,11 @@
 </div>
 
 <div class="library-section-title">
-    <span>📁</span> @T["browse.libraries.mine"]
+    <span>@NimIcons.Svg("folder", 16)</span> @T["browse.libraries.mine"]
 </div>
 <div class="library-grid">
     <a href="/browse/personal" class="library-tile personal">
-        <div class="icon">👤</div>
+        <div class="icon">@NimIcons.Svg("user", 28)</div>
         <div class="info">
             <div class="title">@T["browse.tile.personal"]</div>
             <div class="sub">@T["browse.tile.personal.lede"]</div>
@@ -25,11 +25,11 @@
 </div>
 
 <div class="library-section-title">
-    <span>🌐</span> @T["browse.libraries.shared"]
+    <span>@NimIcons.Svg("globe", 16)</span> @T["browse.libraries.shared"]
 </div>
 <div class="library-grid">
     <a href="/browse/public" class="library-tile public">
-        <div class="icon">🌐</div>
+        <div class="icon">@NimIcons.Svg("globe", 28)</div>
         <div class="info">
             <div class="title">@T["browse.tile.public"]</div>
             <div class="sub">@T["browse.tile.public.lede"]</div>
@@ -38,7 +38,7 @@
 </div>
 
 <div class="library-section-title">
-    <span>👥</span> @T["browse.libraries.groups"]
+    <span>@NimIcons.Svg("users", 16)</span> @T["browse.libraries.groups"]
 </div>
 @if (!groups.Any())
 {

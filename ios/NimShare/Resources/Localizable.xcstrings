@@ -18017,36 +18017,36 @@
         }
       }
     },
-    "Tungsten Software Center": {
+    "Intranet": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tungsten Software Center"
+            "value": "Intranet"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tungsten Software Center"
+            "value": "Intranet"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tungsten Software Center"
+            "value": "Intranet"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tungsten Software Center"
+            "value": "Intranet"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tungsten Software Center"
+            "value": "Intranet"
           }
         }
       }
@@ -20305,36 +20305,36 @@
     "https://admin.ppdf.kofaxcloud.com/": {
       "shouldTranslate": false
     },
-    "https://delivery.tungstenautomation.com/": {
+    "https://intranet.example.com/": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "https://delivery.tungstenautomation.com/"
+            "value": "https://intranet.example.com/"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "https://delivery.tungstenautomation.com/"
+            "value": "https://intranet.example.com/"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "https://delivery.tungstenautomation.com/"
+            "value": "https://intranet.example.com/"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "https://delivery.tungstenautomation.com/"
+            "value": "https://intranet.example.com/"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "https://delivery.tungstenautomation.com/"
+            "value": "https://intranet.example.com/"
           }
         }
       }
@@ -20924,36 +20924,36 @@
         }
       }
     },
-    "z.B. Tungsten Automation": {
+    "z.B. Muster GmbH": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "e.g. Tungsten Automation"
+            "value": "e.g. Example Ltd"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "p. ej. Tungsten Automation"
+            "value": "p. ej. Ejemplo S.L."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "p. ex. Tungsten Automation"
+            "value": "p. ex. Exemple SARL"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "es. Tungsten Automation"
+            "value": "es. Esempio S.r.l."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "bijv. Tungsten Automation"
+            "value": "bijv. Voorbeeld B.V."
           }
         }
       }

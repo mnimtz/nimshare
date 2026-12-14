@@ -19,7 +19,7 @@
        KI-Instanz (Provider != Disabled) UND noch nicht consented. *@
     <div id="dashAiConsentBanner" class="card" style="display:none;margin-bottom:var(--sp-4);border-left:4px solid var(--tw-accent, #ffc600);background:linear-gradient(135deg, rgba(255,198,0,0.10), rgba(11,37,82,0.05));padding:var(--sp-4) var(--sp-5)">
         <div style="display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap">
-            <div style="font-size:2rem;line-height:1">✨</div>
+            <div class="ni-tile">@NimIcons.Svg("sparkles", 22)</div>
             <div style="flex:1;min-width:240px">
                 <div style="font-weight:700;font-size:1.05rem;color:var(--tw-primary)">@T["dashboard.ai_consent.title"]</div>
                 <div class="muted" id="dashAiConsentProvider" style="font-size:.85rem;margin-top:2px"></div>
@@ -91,23 +91,19 @@
         <a class="btn btn-primary" href="/upload">@T["dashboard.new_upload"]</a>
     </div>
 
-    <div class="row" style="gap:var(--sp-6);align-items:stretch">
-        <div class="card" style="flex:1;min-width:220px">
-            <div class="muted">@T["dashboard.stat.files"]</div>
-            <div style="font-size:1.9rem;font-weight:700;color:var(--tw-primary)">@ViewData["FileCount"]</div>
+    <div class="stat-row">
+        <div class="card stat-card">
+            <div class="stat-head"><span class="stat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6.5A2.5 2.5 0 0 0 4 5.5v13A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V9z"/><path d="M14 3v6h6"/></svg></span><span>@T["dashboard.stat.files"]</span></div>
+            <div class="stat-value">@ViewData["FileCount"]</div>
         </div>
-        <div class="card" style="flex:1;min-width:220px">
-            <div class="muted">@T["dashboard.stat.links"]</div>
-            <div style="font-size:1.9rem;font-weight:700;color:var(--tw-primary)">@ViewData["LinkCount"]</div>
+        <div class="card stat-card">
+            <div class="stat-head"><span class="stat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="rotate(-45 12 12)"><rect x="2.5" y="8.5" width="11" height="7" rx="3.5"/><rect x="10.5" y="8.5" width="11" height="7" rx="3.5"/></g></svg></span><span>@T["dashboard.stat.links"]</span></div>
+            <div class="stat-value">@ViewData["LinkCount"]</div>
         </div>
-        <div class="card" style="flex:2;min-width:280px">
-            <div class="muted">@T["dashboard.stat.usage"]</div>
-            <div style="font-size:1rem;color:var(--tw-primary);margin-bottom:6px">
-                @Bytes(usedBytes) / @Bytes(quotaBytes)
-            </div>
-            <div style="height:8px;background:var(--tw-gray-200);border-radius:4px;overflow:hidden">
-                <div style="height:100%;width:@pct.ToString("0")%;background:var(--pillar-gradient-h)"></div>
-            </div>
+        <div class="card stat-card stat-wide">
+            <div class="stat-head"><span class="stat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"/><path d="M4.5 5.5v13c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-13M4.5 12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5"/></svg></span><span>@T["dashboard.stat.usage"]</span></div>
+            <div class="stat-usage"><strong>@Bytes(usedBytes)</strong> <span class="muted">/ @Bytes(quotaBytes)</span></div>
+            <div class="stat-bar"><div style="width:@pct.ToString("0")%"></div></div>
         </div>
     </div>
 
@@ -116,7 +112,7 @@
        nötig, kein Nerv-Faktor bei jedem Dashboard-Besuch. *@
     <div id="dashIosAppCard" class="card" style="display:none;margin-top:var(--sp-6);padding:var(--sp-4) var(--sp-5)">
         <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
-            <div style="width:44px;height:44px;border-radius:12px;background:#000;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <div style="width:44px;height:44px;border-radius:12px;background:var(--tw-primary);display:flex;align-items:center;justify-content:center;flex-shrink:0">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="#fff" aria-hidden="true">
                     <path d="M17 2H7a3 3 0 0 0-3 3v14a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V5a3 3 0 0 0-3-3zm-5 19a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zM17 17H7V5h10v12z"/>
                 </svg>
@@ -167,8 +163,8 @@
                     <tr>
                         <td>@f.Name</td>
                         <td>@Bytes(f.SizeBytes)</td>
-                        <td class="muted mono">@f.ContentType</td>
-                        <td class="muted">@f.CreatedAt.ToString("u")</td>
+                        <td class="muted">@f.ContentType</td>
+                        <td class="muted">@UiFormat.When(f.CreatedAt)</td>
                         <td>
                             <button type="button" class="btn btn-ghost btn-sm" data-id="@f.Id" data-name="@f.Name" onclick="quickShare(this.dataset.id, this.dataset.name)">@T["file.share"]</button>
                         </td>
@@ -198,7 +194,7 @@
                 <input type="text" id="qsUrl" readonly style="font-family:monospace;font-size:13px" onclick="this.select()"/>
             </div>
             <div class="actions" style="gap:8px">
-                <button class="btn btn-primary" id="qsCopy">📋 @T["common.copy"]</button>
+                <button class="btn btn-primary" id="qsCopy">@T["common.copy"]</button>
                 <a class="btn" id="qsManage" href="/links">@T["dashboard.share.manage"]</a>
                 <button type="button" class="btn btn-ghost" onclick="document.getElementById('quickShareDlg').close()">@T["common.close"]</button>
             </div>
@@ -272,7 +268,7 @@ async function quickShare(fileId, name) {
         document.getElementById('qsBusy').style.display = 'none';
         document.getElementById('qsResult').style.display = '';
         const cp = document.getElementById('qsCopy');
-        cp.textContent = '📋 ' + T.copy;
+        cp.textContent = '' + T.copy;
         cp.onclick = () => { navigator.clipboard.writeText(document.getElementById('qsUrl').value); cp.textContent = '✓ ' + T.copied; };
     } catch (e) {
         document.getElementById('qsBusy').style.display = 'none';

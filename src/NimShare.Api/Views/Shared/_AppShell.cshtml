@@ -3,6 +3,9 @@
 @using Microsoft.EntityFrameworkCore
 @using NimShare.Core.Entities
 @inject NimShare.Core.Data.NimShareDbContext DbForShell
+@functions {
+    private static Microsoft.AspNetCore.Html.HtmlString Ic(string name, string cls = "nav-ic") => NimIcons.Svg(name, 18, cls);
+}
 @{
     Layout = "_Layout";
     var currentPath = Context.Request.Path.Value ?? "/";
@@ -73,8 +76,8 @@
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
         <a class="mobile-brand" href="/dashboard">
-            <img src="~/img/icon-64.png" alt="NimShare"/>
-            <span>NimShare</span>
+            <img src="~/img/mark-light.svg" alt=""/>
+            <span>Nim<b>Share</b></span>
         </a>
         <span style="width:30px"></span>
     </header>
@@ -82,7 +85,7 @@
 
     <aside class="sidebar">
         <a class="sidebar-brand" href="/dashboard">
-            <img class="logo-mark" src="~/img/mark-dark.svg" width="34" height="34" alt=""/>
+            <img class="logo-mark" src="~/img/mark-light.svg" width="32" height="32" alt=""/>
             <span class="wordmark">
                 <span class="name">Nim<span>Share</span></span>
                 <span class="product">Share. Upload. Anywhere.</span>
@@ -90,20 +93,20 @@
         </a>
 
         <nav class="sidebar-nav">
-            <a href="/dashboard" class="@Active("/dashboard")">@T["nav.dashboard"]</a>
+            <a href="/dashboard" class="@Active("/dashboard")">@Ic("grid")<span>@T["nav.dashboard"]</span></a>
 
             <!-- ── Ablage: expandable with library sub-items ────────────── -->
             <div class="nav-group @(browseOpen ? "" : "collapsed")" onclick="if(!event.target.closest('a'))this.classList.toggle('collapsed')">
                 <div class="nav-group-head">
-                    <span>📁 @T["nav.storage"]</span>
-                    <span class="chevron">▾</span>
+                    <span class="nav-group-label">@Ic("folder")<span>@T["nav.storage"]</span></span>
+                    <span class="chevron">@Ic("chevron", "chev-ic")</span>
                 </div>
                 <div class="nav-group-body">
                     <a href="/browse/personal" class="nav-sub @(browseOpen && browseKind == "personal" ? "active" : "")">
-                        <span class="nav-sub-ic">👤</span>@T["browse.libraries.mine"]
+                        <span class="nav-sub-ic">@Ic("user", "")</span>@T["browse.libraries.mine"]
                     </a>
                     <a href="/browse/public" class="nav-sub @(browseOpen && browseKind == "public" ? "active" : "")">
-                        <span class="nav-sub-ic">🌐</span>@T["browse.libraries.shared"]
+                        <span class="nav-sub-ic">@Ic("globe", "")</span>@T["browse.libraries.shared"]
                     </a>
                     @* v1.10.102: Group-Bibliotheken aus Sidebar entfernt.
                        Marcus's Präzisierung: Gruppen sind nur noch Verteiler-
@@ -113,22 +116,22 @@
                        tauchen nicht mehr prominent auf. Ordner-ACL für Public
                        kommt in v1.10.103 als eigener Feature-Umbau. *@
                     <a href="/favorites" class="nav-sub @Exact("/favorites")">
-                        <span class="nav-sub-ic">⭐</span>@T["nav.favorites"]
+                        <span class="nav-sub-ic">@Ic("star", "")</span>@T["nav.favorites"]
                     </a>
                     <a href="/shared-with-me" class="nav-sub @Exact("/shared-with-me")">
-                        <span class="nav-sub-ic">🤝</span>@T["nav.shared_with_me"]
+                        <span class="nav-sub-ic">@Ic("users", "")</span>@T["nav.shared_with_me"]
                     </a>
                     <a href="/trash" class="nav-sub @Exact("/trash")">
-                        <span class="nav-sub-ic">🗑</span>@T["nav.trash"]
+                        <span class="nav-sub-ic">@Ic("trash", "")</span>@T["nav.trash"]
                     </a>
                 </div>
             </div>
 
-            <a href="/links"     class="@Exact("/links")">🔗 @T["nav.links"]</a>
+            <a href="/links"     class="@Exact("/links")">@Ic("link")<span>@T["nav.links"]</span></a>
             @* v2.0-web: Reporting-Modul — Kreuz-Link-Auswertung, ergänzt die
                Einzel-Link-Reports unter /links/{id}. Direkt unter "Links"
                eingehängt, da es fachlich am nächsten dran ist. *@
-            <a href="/reporting" class="@Active("/reporting")">📊 @T["nav.reporting"]</a>
+            <a href="/reporting" class="@Active("/reporting")">@Ic("chart")<span>@T["nav.reporting"]</span></a>
             @* v1.11.22: Key-Store/Lizenzverwaltung — Marcus's Anfrage, für
                alle User sichtbar (nicht nur Admins). Owner-Scoping passiert
                serverseitig im Controller (eigene Einträge, Admins sehen
@@ -140,23 +143,23 @@
             }
             <div class="nav-group @(lvOpen ? "" : "collapsed")" onclick="if(!event.target.closest('a'))this.classList.toggle('collapsed')">
                 <div class="nav-group-head">
-                    <span>🔑 @T["nav.keystore"]</span>
-                    <span class="chevron">▾</span>
+                    <span class="nav-group-label">@Ic("key")<span>@T["nav.keystore"]</span></span>
+                    <span class="chevron">@Ic("chevron", "chev-ic")</span>
                 </div>
                 <div class="nav-group-body">
                     <a href="/keystore" class="nav-sub @(currentPath.Equals("/keystore", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
-                        <span class="nav-sub-ic">📋</span>@T["keystore.nav.customers"]
+                        <span class="nav-sub-ic">@Ic("list", "")</span>@T["keystore.nav.customers"]
                     </a>
                     @* v1.11.56: Lizenzen-Vorrat — Schlüssel ohne Kunde einlagern,
                        später einem neu angelegten Kunden zuweisen. *@
                     <a href="/keystore/licenses" class="nav-sub @(currentPath.StartsWith("/keystore/licenses", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
-                        <span class="nav-sub-ic">🔖</span>@T["keystore.licenses.title"]
+                        <span class="nav-sub-ic">@Ic("tag", "")</span>@T["keystore.licenses.title"]
                     </a>
                     <a href="/keystore/documents" class="nav-sub @(currentPath.StartsWith("/keystore/documents", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
-                        <span class="nav-sub-ic">📄</span>@T["keystore.documents.section"]
+                        <span class="nav-sub-ic">@Ic("file", "")</span>@T["keystore.documents.section"]
                     </a>
                     <a href="/keystore/templates" class="nav-sub @(currentPath.StartsWith("/keystore/templates", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
-                        <span class="nav-sub-ic">✉</span>@T["keystore.templates.title"]
+                        <span class="nav-sub-ic">@Ic("mail", "")</span>@T["keystore.templates.title"]
                     </a>
                 </div>
             </div>
@@ -171,61 +174,61 @@
             }
             <div class="nav-group @(sigOpen ? "" : "collapsed")" onclick="if(!event.target.closest('a'))this.classList.toggle('collapsed')">
                 <div class="nav-group-head">
-                    <span>✍ @T["nav.signatures"]</span>
-                    <span class="chevron">▾</span>
+                    <span class="nav-group-label">@Ic("pen")<span>@T["nav.signatures"]</span></span>
+                    <span class="chevron">@Ic("chevron", "chev-ic")</span>
                 </div>
                 <div class="nav-group-body">
                     <a href="/signatures" class="nav-sub @(currentPath.Equals("/signatures", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
-                        <span class="nav-sub-ic">📋</span>@T["nav.sig.overview"]
+                        <span class="nav-sub-ic">@Ic("list", "")</span>@T["nav.sig.overview"]
                     </a>
                     <a href="/signatures/templates" class="nav-sub @(currentPath.StartsWith("/signatures/templates", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
-                        <span class="nav-sub-ic">✉</span>@T["nav.sig.templates"]
+                        <span class="nav-sub-ic">@Ic("mail", "")</span>@T["nav.sig.templates"]
                     </a>
                     <a href="/signatures/contacts" class="nav-sub @(currentPath.StartsWith("/signatures/contacts", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
-                        <span class="nav-sub-ic">👥</span>@T["nav.sig.contacts"]
+                        <span class="nav-sub-ic">@Ic("users", "")</span>@T["nav.sig.contacts"]
                     </a>
                 </div>
             </div>
-            <a href="/signatures/certificates" class="@(currentPath.StartsWith("/signatures/certificates", StringComparison.OrdinalIgnoreCase) ? "active" : "")">🔐 @T["nav.sig.certificates"]</a>
+            <a href="/signatures/certificates" class="@(currentPath.StartsWith("/signatures/certificates", StringComparison.OrdinalIgnoreCase) ? "active" : "")">@Ic("shield")<span>@T["nav.sig.certificates"]</span></a>
             @* v1.10.163: Konnektoren — Cloud-to-Cloud-Import. Marcus: erstmal
                nur für Admins sichtbar, bis das Feature für normale User
                freigegeben wird. *@
             @if (isAdmin)
             {
-                <a href="/settings/connectors" class="@(currentPath.StartsWith("/settings/connectors", StringComparison.OrdinalIgnoreCase) ? "active" : "")">🔌 @T["nav.connectors"]</a>
+                <a href="/settings/connectors" class="@(currentPath.StartsWith("/settings/connectors", StringComparison.OrdinalIgnoreCase) ? "active" : "")">@Ic("plug")<span>@T["nav.connectors"]</span></a>
             }
 
-            <a href="/link-collection" class="@Active("/link-collection")">🔗 @T["nav.linkcol"]</a>
+            <a href="/link-collection" class="@Active("/link-collection")">@Ic("bookmark")<span>@T["nav.linkcol"]</span></a>
             <a href="/notifications" class="@Exact("/notifications")" id="navNotifications">
-                🔔 @T["nav.notifications"]
+                @Ic("bell")<span>@T["nav.notifications"]</span>
                 <span id="navNotifBadge" class="nav-badge" style="display:none"></span>
             </a>
-            <a href="/activity"  class="@Exact("/activity")">🕐 @T["nav.activity"]</a>
-            <a href="/ai/chat"   class="@Active("/ai/chat")">✨ @T["nav.chat"]</a>
+            <a href="/activity"  class="@Exact("/activity")">@Ic("clock")<span>@T["nav.activity"]</span></a>
+            <a href="/ai/chat"   class="@Active("/ai/chat")">@Ic("sparkles")<span>@T["nav.chat"]</span></a>
 
             <div class="nav-section @(settingsOpen ? "" : "collapsed")" style="margin-top:var(--sp-2)" onclick="if(!event.target.closest('a'))this.classList.toggle('collapsed')">
-                <span>@T["nav.settings"]</span><span class="chevron">▾</span>
+                <span>@T["nav.settings"]</span><span class="chevron">@Ic("chevron", "chev-ic")</span>
             </div>
             <div class="nav-section-body">
                 @* v1.10.93: Nur User-relevante Settings für Nicht-Admins.
                    Marcus's Report: „ich kann als normaler User Domain sehen,
                    sollte man nicht — auch keine API-Tokens". Beide Features
                    sind Admin/Power-User-Krams; Standard-User brauchen sie nie. *@
-                <a href="/settings/2fa" class="@Exact("/settings/2fa")">@T["settings.2fa"]</a>
-                <a href="/settings/landing/mine" class="@Exact("/settings/landing/mine")">@T["settings.download_page"]</a>
+                <a href="/settings/2fa" class="@Exact("/settings/2fa")">@Ic("lock")<span>@T["settings.2fa"]</span></a>
+                <a href="/settings/landing/mine" class="@Exact("/settings/landing/mine")">@Ic("layout")<span>@T["settings.download_page"]</span></a>
                 @if (isAdmin)
                 {
-                    <a href="/settings/dev" class="@Exact("/settings/dev")">@T["settings.dev"]</a>
-                    <a href="/settings" class="@Exact("/settings")">@T["nav.domains"]</a>
-                    <a href="/settings/users" class="@Active("/settings/users")">@T["nav.users"]</a>
-                    <a href="/settings/landing/global" class="@Exact("/settings/landing/global")">@T["settings.public_download_page"]</a>
-                    <a href="/settings/email" class="@Active("/settings/email")">@T["nav.email_gateway"]</a>
-                    <a href="/settings/office" class="@Active("/settings/office")">@T["settings.office"]</a>
-                    <a href="/settings/ai" class="@Active("/settings/ai")">@T["nav.ai_gateway"]</a>
-                    <a href="/settings/backup" class="@Active("/settings/backup")">💾 @T["nav.backup"]</a>
-                    <a href="/settings/moderation" class="@Active("/settings/moderation")">🛡 @T["nav.moderation"]</a>
+                    <a href="/settings/dev" class="@Exact("/settings/dev")">@Ic("code")<span>@T["settings.dev"]</span></a>
+                    <a href="/settings" class="@Exact("/settings")">@Ic("globe")<span>@T["nav.domains"]</span></a>
+                    <a href="/settings/users" class="@Active("/settings/users")">@Ic("users")<span>@T["nav.users"]</span></a>
+                    <a href="/settings/landing/global" class="@Exact("/settings/landing/global")">@Ic("layout")<span>@T["settings.public_download_page"]</span></a>
+                    <a href="/settings/email" class="@Active("/settings/email")">@Ic("mail")<span>@T["nav.email_gateway"]</span></a>
+                    <a href="/settings/office" class="@Active("/settings/office")">@Ic("briefcase")<span>@T["settings.office"]</span></a>
+                    <a href="/settings/ai" class="@Active("/settings/ai")">@Ic("sparkles")<span>@T["nav.ai_gateway"]</span></a>
+                    <a href="/settings/backup" class="@Active("/settings/backup")">@Ic("database")<span>@T["nav.backup"]</span></a>
+                    <a href="/settings/moderation" class="@Active("/settings/moderation")">@Ic("shield")<span>@T["nav.moderation"]</span></a>
                     @* v1.11.0: Subdomain-Sharing — Admin-only, wie Users/Backup. *@
-                    <a href="/settings/subdomains" class="@Active("/settings/subdomains")">🌐 @T["subdomains.nav"]</a>
+                    <a href="/settings/subdomains" class="@Active("/settings/subdomains")">@Ic("server")<span>@T["subdomains.nav"]</span></a>
                 }
             </div>
         </nav>
@@ -274,7 +277,7 @@
                 </a>
             </div>
 
-            <div style="margin-top:var(--sp-3);color:rgba(255,255,255,.35);font-size:.7rem;font-family:var(--font-mono);text-align:center">
+            <div class="sidebar-version">
                 NimShare v@(NimShare.Api.BuildInfo.Version)
             </div>
         </div>
@@ -288,7 +291,7 @@
         @if (isAdmin && NimShare.Api.Controllers.StartupState.Errors.Count > 0)
         {
             <div style="background:#fdecea;border-left:4px solid #c22;padding:10px 14px;margin-bottom:16px;border-radius:4px;font-size:.9rem">
-                <strong style="color:#c22">⚠ Startup-Warnung</strong>
+                <strong style="color:#c22">Startup-Warnung</strong>
                 <ul style="margin:6px 0 0 20px;padding:0">
                     @foreach (var e in NimShare.Api.Controllers.StartupState.Errors)
                     {
@@ -474,7 +477,7 @@
                 pop = document.createElement('div');
                 pop.id = 'avatarPop';
                 pop.className = 'avatar-popover';
-                pop.innerHTML = '<a href="/settings/profile">👤 ' + (window.T_profile || 'Profil') + '</a>' +
+                pop.innerHTML = '<a href="/settings/profile">' + (window.T_profile || 'Profil') + '</a>' +
                     '<a href="/logout" class="logout">↩ ' + (window.T_logout || 'Abmelden') + '</a>';
                 document.body.appendChild(pop);
                 const rect = card.getBoundingClientRect();

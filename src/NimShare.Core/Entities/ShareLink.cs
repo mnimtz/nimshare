@@ -62,7 +62,7 @@ public class ShareLink
 
     /// <summary>
     /// Comma-separated allow-list of email addresses or domain wildcards
-    /// (e.g. "alice@acme.com,*.tungstenautomation.com,*@partner.io"). When
+    /// (e.g. "alice@acme.com,*.example.com,*@partner.io"). When
     /// non-empty, the landing page prompts for an email and only serves the
     /// download after it matches. Combined with RequireEmailVerify, we also
     /// OTP-verify the email before the download unlocks.

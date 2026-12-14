@@ -8,7 +8,7 @@
 <div class="page-header">
     <div>
         <a href="/signatures" class="muted" style="text-decoration:none">← @T["nav.signatures"]</a>
-        <h1 style="margin-top:6px">✍ @T["sig.new_request"]</h1>
+        <h1 style="margin-top:6px">@T["sig.new_request"]</h1>
     </div>
 </div>
 
@@ -83,7 +83,7 @@
     </div>
     <div class="field">
         <label style="display:flex;justify-content:space-between;align-items:center">
-            <span>✉ @T["sig.new.email_template"]</span>
+            <span>@T["sig.new.email_template"]</span>
             <span style="display:flex;gap:12px">
                 <a href="#" onclick="openNewTemplateModal();return false" class="muted" style="font-size:.85rem">+ @T["sig.new.new_template"]</a>
                 <a href="/signatures/templates" target="_blank" class="muted" style="font-size:.85rem">@T["sig.new.manage_templates"] →</a>
@@ -100,7 +100,7 @@
    wird das neue Template automatisch im Dropdown selektiert. *@
 <div class="modal-backdrop" id="modalNewTemplate" onclick="if(event.target===this)closeNewTemplateModal()">
     <div class="modal-panel" style="max-width:640px">
-        <h2>✉ @T["sig.new.new_template"]</h2>
+        <h2>@T["sig.new.new_template"]</h2>
         <p class="muted">@T["sig.new.new_template_hint"]</p>
         <div class="field">
             <label>@T["templates.name"]</label>
@@ -134,7 +134,7 @@ Danke!</textarea>
         <div id="ntErr" class="muted" style="color:var(--status-critical);display:none"></div>
         <div class="actions">
             <button type="button" class="btn btn-ghost" onclick="closeNewTemplateModal()">@T["common.cancel"]</button>
-            <button type="button" class="btn btn-primary" onclick="saveNewTemplate()">💾 @T["common.save"]</button>
+            <button type="button" class="btn btn-primary" onclick="saveNewTemplate()">@T["common.save"]</button>
         </div>
     </div>
 </div>
@@ -456,7 +456,7 @@ function renderPList() {
 // anfällig sobald sie colorFor()/styleField() aufriefen; funktionierte nur
 // solange keiner der beiden Pfade je tatsächlich lief).
 const PALETTE = [
-    { border: '#0b2552', bg: 'rgba(11,37,82,.14)', fg: '#0b2552' },   // Tungsten blue
+    { border: '#0b2552', bg: 'rgba(11,37,82,.14)', fg: '#0b2552' },   // Nachtblau
     { border: '#c53030', bg: 'rgba(197,48,48,.12)', fg: '#c53030' },  // red
     { border: '#2f855a', bg: 'rgba(47,133,90,.12)', fg: '#2f855a' },  // green
     { border: '#805ad5', bg: 'rgba(128,90,213,.14)', fg: '#805ad5' },  // purple
@@ -704,7 +704,7 @@ function updateFieldSummary() {
         // normalen Badge-Farbe, damit sowas vor dem Senden auffällt.
         const dup = sigCount > 1;
         const badge = p.role === 'Signer'
-            ? (sigCount > 0 ? `${dup ? '⚠' : '✍'} ${sigCount}` : '⚠ ' + (T.tNoSigYet || 'kein Feld'))
+            ? (sigCount > 0 ? `${dup ? '⚠' : '✍'} ${sigCount}` : '' + (T.tNoSigYet || 'kein Feld'))
             : '👁';
         const borderColor = dup ? '#c53030' : col.border;
         const bg = dup ? 'rgba(197,48,48,.14)' : col.bg;

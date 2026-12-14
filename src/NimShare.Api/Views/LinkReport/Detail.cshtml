@@ -23,7 +23,7 @@
     var isActive = !Model.IsRevoked && (Model.ExpiresAt is null || Model.ExpiresAt > DateTimeOffset.UtcNow);
     // v1.11.41 — Marcus's Report: Zugriffszeiten in der Tabelle standen 2h
     // "falsch" da — e.At ist UTC (ShareLinkAccess.At), wurde aber ohne
-    // Zeitzonen-Konversion direkt gerendert. Instanz ist auf Tungsten/DE
+    // Zeitzonen-Konversion direkt gerendert. Instanz ist auf DE
     // ausgerichtet (Datumsformat "dd.MM." ist bereits deutsch), also fix auf
     // Europe/Berlin statt Browser-/Viewer-Zeitzone — konsistent einfacher
     // als ein Server-Side-Rendering-Problem client-seitig zu lösen.
@@ -32,11 +32,11 @@
 
     string DeviceIcon(string d) => d switch
     {
-        "Desktop" => "🖥",
-        "Mobile" => "📱",
-        "Tablet" => "📲",
-        "Bot" => "🤖",
-        _ => "❔",
+        "Desktop" => "monitor",
+        "Mobile" => "phone",
+        "Tablet" => "tablet",
+        "Bot" => "bot",
+        _ => "globe",
     };
     string FormatTtd(TimeSpan t)
     {
@@ -62,7 +62,7 @@
 <div class="page-header">
     <div>
         <a href="/links" class="muted" style="text-decoration:none">@T["report.back_to_links"]</a>
-        <h1 style="margin-top:6px">📊 @Model.Slug</h1>
+        <h1 style="margin-top:6px">@Model.Slug</h1>
         <p class="lede">
             @target ·
             @if (Model.MaxDownloads is int m)
@@ -80,7 +80,7 @@
         <span class="chip @(isActive ? "chip-ok" : Model.IsRevoked ? "chip-critical" : "chip-warn")">
             @(isActive ? T["report.status.active"] : Model.IsRevoked ? T["report.status.revoked"] : T["report.status.expired"])
         </span>
-        <button class="btn btn-secondary btn-sm" onclick="navigator.clipboard.writeText('@landingUrl')">🔗 @T["report.button.copy"]</button>
+        <button class="btn btn-secondary btn-sm" onclick="navigator.clipboard.writeText('@landingUrl')">@T["report.button.copy"]</button>
     </div>
 </div>
 
@@ -151,7 +151,7 @@
 <div class="row" style="gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:16px">
     <!-- Länder -->
     <div class="card" style="flex:1;min-width:260px">
-        <h2 class="card-title">🌍 @T["report.card.countries"]</h2>
+        <h2 class="card-title">@T["report.card.countries"]</h2>
         @if (!countries.Any())
         {
             <p class="muted">@T["report.empty.countries"]</p>
@@ -177,7 +177,7 @@
     </div>
     <!-- Städte -->
     <div class="card" style="flex:1;min-width:260px">
-        <h2 class="card-title">🏙 @T["report.card.cities"]</h2>
+        <h2 class="card-title">@T["report.card.cities"]</h2>
         @if (!cities.Any())
         {
             <p class="muted">@T["report.empty.cities"]</p>
@@ -205,7 +205,7 @@
 <div class="row" style="gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:16px">
     <!-- Geräte -->
     <div class="card" style="flex:1;min-width:260px">
-        <h2 class="card-title">📱 @T["report.card.devices"]</h2>
+        <h2 class="card-title">@T["report.card.devices"]</h2>
         @if (!devices.Any())
         {
             <p class="muted">@T["report.empty.devices"]</p>
@@ -218,7 +218,7 @@
                 {
                     var pct = total == 0 ? 0 : (int)Math.Round(100.0 * d.Count / total);
                     <div style="display:flex;align-items:center;gap:8px">
-                        <span style="width:32px;font-size:1.2rem;text-align:center">@DeviceIcon(d.Key)</span>
+                        <span style="width:32px;display:flex;justify-content:center;color:var(--tw-muted-blue)">@NimIcons.Svg(DeviceIcon(d.Key), 18)</span>
                         <span style="flex:1;font-size:.9rem">@d.Key</span>
                         <div style="flex:2;height:8px;background:var(--tw-gray-200);border-radius:4px;overflow:hidden">
                             <div style="height:100%;width:@(pct)%;background:#1f5fd6"></div>
@@ -231,7 +231,7 @@
     </div>
     <!-- Zeitzonen -->
     <div class="card" style="flex:1;min-width:260px">
-        <h2 class="card-title">🕒 @T["report.card.timezones"]</h2>
+        <h2 class="card-title">@T["report.card.timezones"]</h2>
         @if (!timezones.Any())
         {
             <p class="muted">@T["report.empty.timezones"]</p>
@@ -258,7 +258,7 @@
 
 <!-- ─────────── Peak-Hour-Heatmap ─────────── -->
 <div class="card" style="margin-bottom:16px">
-    <h2 class="card-title">🔥 @T["report.card.peak_hours"]</h2>
+    <h2 class="card-title">@T["report.card.peak_hours"]</h2>
     @{
         var heatMax = Math.Max(1, heatCells.Max(c => c.Count));
         var dayLabels = new[] {
@@ -318,7 +318,7 @@
                             @r.Label
                             @if (r.IsBot)
                             {
-                                <span class="chip chip-warn" style="font-size:.7rem;padding:1px 6px;margin-left:4px" title="@T["report.referrer.likely_bot_tip"]">🤖 @T["report.referrer.likely_bot"]</span>
+                                <span class="chip chip-warn" style="font-size:.7rem;padding:1px 6px;margin-left:4px" title="@T["report.referrer.likely_bot_tip"]">@T["report.referrer.likely_bot"]</span>
                             }
                         </span>
                         <div style="flex:2;height:8px;background:var(--tw-gray-200);border-radius:4px;overflow:hidden">

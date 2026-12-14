@@ -4,14 +4,14 @@ namespace NimShare.Core.Entities;
 /// v1.10.111 — Ein Eintrag der geteilten Linksammlung (löst das Wiki ab).
 /// Eine einzige firmenweite Liste: Admins pflegen, alle eingeloggten Nutzer
 /// sehen sie. Kein Scope, keine Hierarchie — flache, sortierbare Liste aus
-/// {Titel, URL, optionale Beschreibung}. Beispiel: „Tungsten Software
-/// Center" → https://delivery.tungstenautomation.com/.
+/// {Titel, URL, optionale Beschreibung}. Beispiel: „Intranet" →
+/// https://intranet.example.com/.
 /// </summary>
 public class LinkEntry
 {
     public Guid Id { get; set; } = Guid.NewGuid();
 
-    /// <summary>Anzeigename, z. B. „Tungsten Software Center".</summary>
+    /// <summary>Anzeigename, z. B. „Intranet".</summary>
     public string Title { get; set; } = string.Empty;
 
     /// <summary>Ziel-URL (http/https). Wird serverseitig auf Schema geprüft.</summary>

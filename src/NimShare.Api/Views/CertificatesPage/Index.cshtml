@@ -5,11 +5,11 @@
 }
 <div class="workspace-inner" style="max-width:1000px;margin:0 auto">
     <div class="page-head">
-        <h1>🔐 @T["certs.title"]</h1>
+        <h1>@T["certs.title"]</h1>
         <p class="muted">@T["certs.lede"]</p>
         <div class="row" style="gap:8px;flex-wrap:wrap">
-            <button class="btn btn-primary" onclick="openGen()">✨ @T["certs.new_self"]</button>
-            <button class="btn btn-ghost" onclick="openImport()">📥 @T["certs.import"]</button>
+            <button class="btn btn-primary" onclick="openGen()">@T["certs.new_self"]</button>
+            <button class="btn btn-ghost" onclick="openImport()">@T["certs.import"]</button>
         </div>
     </div>
 
@@ -20,7 +20,7 @@
        kann („Importiere die einmal in deinen Trust-Store"). *@
     <div class="card" style="margin-top:16px;background:linear-gradient(135deg, rgba(11,37,82,.04), rgba(11,37,82,.01));border-left:3px solid var(--tw-primary)">
         <div class="row" style="gap:16px;align-items:center;flex-wrap:wrap">
-            <div style="font-size:2rem">🏛️</div>
+            <div class="ni-tile">@NimIcons.Svg("building", 22)</div>
             <div style="flex:1;min-width:280px">
                 <div style="font-weight:600;font-size:1rem">@T["certs.root_ca.title"]</div>
                 <div class="muted" style="font-size:.85rem;line-height:1.45;margin-top:4px">
@@ -58,7 +58,7 @@
 <!-- Generate self-signed -->
 <div class="modal-backdrop" id="modalGen">
     <div class="modal-panel" style="max-width:560px">
-        <h2>✨ @T["certs.new_self"]</h2>
+        <h2>@T["certs.new_self"]</h2>
         <p class="muted">@T["certs.new_self.hint"]</p>
         <div class="field">
             <label>@T["certs.field.name"]</label>
@@ -71,7 +71,7 @@
         <div class="row" style="gap:12px">
             <div class="field" style="flex:2">
                 <label>@T["certs.field.org"]</label>
-                <input type="text" id="genOrg" placeholder="Tungsten Automation" autocomplete="off"/>
+                <input type="text" id="genOrg" placeholder="Muster GmbH" autocomplete="off"/>
             </div>
             <div class="field" style="flex:1">
                 <label>@T["certs.field.country"]</label>
@@ -102,7 +102,7 @@
 <!-- Import PFX -->
 <div class="modal-backdrop" id="modalImp">
     <div class="modal-panel" style="max-width:560px">
-        <h2>📥 @T["certs.import"]</h2>
+        <h2>@T["certs.import"]</h2>
         <p class="muted">@T["certs.import.hint"]</p>
         <div class="field">
             <label>@T["certs.field.name"]</label>
@@ -147,8 +147,8 @@ async function reload() {
         return;
     }
     tb.innerHTML = items.map(c => {
-        const badge = c.isExpired ? ' <span class="ai-risk">⚠ ' + @Json.Serialize(T["certs.expired"].Value) + '</span>'
-                    : (isSoon(c.notAfter) ? ' <span class="ai-tag">⏰ ' + @Json.Serialize(T["certs.expires_soon"].Value) + '</span>' : '');
+        const badge = c.isExpired ? ' <span class="ai-risk">' + @Json.Serialize(T["certs.expired"].Value) + '</span>'
+                    : (isSoon(c.notAfter) ? ' <span class="ai-tag">' + @Json.Serialize(T["certs.expires_soon"].Value) + '</span>' : '');
         const origin = c.isSelfIssued ? @Json.Serialize(T["certs.origin.self"].Value) : @Json.Serialize(T["certs.origin.import"].Value);
         // v1.11.80: Admin-Cross-View — set-default/delete/export bleiben
         // owner-only (Backend lehnt sonst mit 404 ab), darum für fremde
@@ -162,7 +162,7 @@ async function reload() {
             : (c.isDefault ? '★' : '—');
         const actionsCell = c.isOwn
             ? '<button class="btn btn-ghost" onclick="dlPublic(\'' + c.id + '\')" title="' + @Json.Serialize(T["certs.export_public"].Value) + '">⬇ .cer</button> ' +
-              '<button class="btn btn-ghost" onclick="delCert(\'' + c.id + '\')">🗑</button>'
+              '<button class="btn btn-ghost" onclick="delCert(\'' + c.id + '\')">' + NI.trash + '</button>'
             : '';
         return '<tr' + rowStyle + '>' +
             '<td><strong>' + esc(c.name) + '</strong>' + badge + '</td>' +

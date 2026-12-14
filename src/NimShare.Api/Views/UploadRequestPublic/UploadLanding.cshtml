@@ -57,7 +57,7 @@
         <div class="field" style="margin-top:var(--sp-6)">
             <label for="file">@T["upload.landing.pick_file"]</label>
             <div id="ur-dropzone" class="ur-dropzone" tabindex="0" role="button" aria-label="@T["upload.landing.drop_hint"]">
-                <div class="ur-dropzone-icon">📤</div>
+                <div class="ur-dropzone-icon">@NimIcons.Svg("upload", 40)</div>
                 <div id="ur-dropzone-text">@T["upload.landing.drop_hint"]</div>
                 <input type="file" id="file" name="file" multiple style="display:none"/>
             </div>
@@ -111,7 +111,7 @@
         fileList.innerHTML = '';
         selectedFiles.forEach(f => {
             const li = document.createElement('li');
-            li.textContent = `📄 ${f.name} (${(f.size / 1024 / 1024).toFixed(2)} MB)`;
+            li.textContent = `${f.name} (${(f.size / 1024 / 1024).toFixed(2)} MB)`;
             fileList.appendChild(li);
         });
     }

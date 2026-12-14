@@ -6,7 +6,7 @@
 }
 <div class="page-header">
     <div>
-        <h1>🤝 @T["nav.shared_with_me"]</h1>
+        <h1>@T["nav.shared_with_me"]</h1>
         <p class="lede">@T["shared.lede"]</p>
     </div>
 </div>
@@ -14,7 +14,7 @@
 @if (!shares.Any())
 {
     <div class="fm-empty">
-        <div class="fm-empty-art">🤝</div>
+        <div class="fm-empty-art">@NimIcons.Svg("users", 44)</div>
         <div class="fm-empty-title">@T["share.none"]</div>
     </div>
 }
@@ -37,7 +37,7 @@ else
             <tr class="fm-row">
                 <td>
                     <span class="fm-name">
-                        <span class="fm-icon @(isFile ? "fm-icon-file" : "fm-icon-folder")">@(isFile ? "📄" : "📁")</span>
+                        <span class="fm-icon @(isFile ? "fm-icon-file" : "fm-icon-folder")">@(isFile ? NimIcons.Svg("file") : NimIcons.Svg("folder"))</span>
                         @if (isFile)
                         {
                             @* v1.10.109: GUID direkt interpolieren, kein @@Json.Serialize

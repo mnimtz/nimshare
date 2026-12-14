@@ -2,14 +2,14 @@
 
 > **Status:** v1.9.0 shipped. Everything in the MVP catalogue below is live plus the entire Signature, Wiki, File-Locking, Webhooks, API-Tokens, 2FA, Recurring Uploads, DB-Provider-Wizard, and Zertifikate stack. Roadmap for what's *not* yet shipped lives in [ROADMAP.md](./ROADMAP.md).
 
-> A Seafile-style file-sharing service, purpose-built for the Tungsten/Printix internal ecosystem: minimal to operate, generous in features, brand-consistent.
+> A Seafile-style file-sharing service, built for small teams that need a proper, self-hosted alternative to Dropbox: minimal to operate, generous in features, consistently designed.
 
 ## Goals
 
 1. **Send a file** — upload once, share a link, done. This is the 80% use case and must feel Dropbox-fast.
 2. **Send with rules** — expiry, password, download cap, one-click revoke. This is what a plain Blob SAS can't deliver.
 3. **Send at scale** — many users, multi-GB files, no server tunneling the bytes.
-4. **Send on-brand** — every touchpoint (dashboard, share landing, emails) speaks Tungsten Automation visual language.
+4. **Send on-brand** — every touchpoint (dashboard, share landing, emails) speaks one consistent NimShare design language.
 5. **Send in the user's language** — EFIGS at every layer.
 6. **Send from anywhere** — the same server that powers the web must also power future iOS/Android clients.
 

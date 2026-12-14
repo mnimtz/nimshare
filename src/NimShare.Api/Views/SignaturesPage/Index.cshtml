@@ -25,7 +25,7 @@
 }
 <div class="page-header">
     <div>
-        <h1>✍ @T["sig.title"]</h1>
+        <h1>@T["sig.title"]</h1>
         <p class="lede">@T["sig.lede"]</p>
     </div>
     <a class="btn btn-primary" href="/signatures/new">+ @T["sig.new_request"]</a>
@@ -34,14 +34,14 @@
 @if (!Model.Any())
 {
     <div class="fm-empty">
-        <div class="fm-empty-art">✍</div>
+        <div class="fm-empty-art">@NimIcons.Svg("pen", 44)</div>
         <div class="fm-empty-title">@T["sig.none.title"]</div>
         <div class="fm-empty-hint">@T["sig.none.body"]</div>
     </div>
 }
 else
 {
-    <h2 style="margin-top:0;font-size:1.05rem;color:var(--tw-muted-blue,#5a6b7f)">🔄 @T["sig.section.active"]</h2>
+    <h2 style="margin-top:0;font-size:1.05rem;color:var(--tw-muted-blue,#5a6b7f)">@T["sig.section.active"]</h2>
     @if (activeList.Count == 0)
     {
         <p class="muted" style="margin:8px 0 24px 0">@T["sig.none.body"]</p>
@@ -51,7 +51,7 @@ else
         @await Html.PartialAsync("_SignatureTable", activeList, new ViewDataDictionary(ViewData) { ["LatestInviteNote"] = latestNote })
     }
 
-    <h2 style="margin-top:32px;font-size:1.05rem;color:var(--tw-muted-blue,#5a6b7f)">✅ @T["sig.section.completed"]</h2>
+    <h2 style="margin-top:32px;font-size:1.05rem;color:var(--tw-muted-blue,#5a6b7f)">@T["sig.section.completed"]</h2>
     @if (doneList.Count == 0)
     {
         <p class="muted" style="margin:8px 0 24px 0">@T["sig.section.completed_empty"]</p>
@@ -67,7 +67,7 @@ else
        Section-Rauschen. *@
     @if (abandonedList.Count > 0)
     {
-        <h2 style="margin-top:32px;font-size:1.05rem;color:var(--tw-muted-blue,#5a6b7f)">✕ @T["sig.section.abandoned"]</h2>
+        <h2 style="margin-top:32px;font-size:1.05rem;color:var(--tw-muted-blue,#5a6b7f)">@T["sig.section.abandoned"]</h2>
         @await Html.PartialAsync("_SignatureTable", abandonedList, new ViewDataDictionary(ViewData) { ["LatestInviteNote"] = latestNote })
     }
 }

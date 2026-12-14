@@ -128,7 +128,7 @@ struct GenerateCertSheet: View {
                     TextField("Voller Name der Person", text: $commonName)
                 }
                 Section("Organisation (optional)") {
-                    TextField("z.B. Tungsten Automation", text: $organization)
+                    TextField("z.B. Muster GmbH", text: $organization)
                 }
                 Section("Land (2 Buchstaben)") {
                     TextField("DE, AT, CH, …", text: $country)

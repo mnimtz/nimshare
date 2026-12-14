@@ -5,7 +5,7 @@
 }
 <div class="workspace-inner" style="max-width:1100px;margin:0 auto">
     <div class="page-head">
-        <h1>🔑 @T["keystore.title"]</h1>
+        <h1>@T["keystore.title"]</h1>
         <p class="muted">@T["keystore.lede"]</p>
     </div>
 
@@ -17,7 +17,7 @@
 
     <div id="ksBulkBar" class="card" style="display:none;margin-bottom:12px;background:var(--tw-gray-100);display:flex;align-items:center;justify-content:space-between;gap:12px">
         <span id="ksBulkCount"></span>
-        <button class="btn btn-ghost btn-sm" style="color:var(--status-critical)" onclick="ksBulkDelete()">🗑 @T["keystore.delete_selected"]</button>
+        <button class="btn btn-ghost btn-sm" style="color:var(--status-critical)" onclick="ksBulkDelete()">@T["keystore.delete_selected"]</button>
     </div>
 
     <div id="ksLoading" class="muted">@T["keystore.loading"]</div>
@@ -246,7 +246,7 @@ function ksRender() {
             <td data-th="${@Json.Serialize(T["keystore.col.status"].Value)}"><span class="chip ${st.cls}">${st.label}</span></td>
             ${KS_IS_ADMIN ? `<td data-th="${@Json.Serialize(T["keystore.col.owner"].Value)}" class="muted">${row.isOwnedByMe ? '—' : ksEsc(row.ownerName || '')}</td>` : ''}
             <td>
-                <button class="btn btn-ghost btn-sm" onclick="ksReveal('${row.id}', this)">🔑 @T["keystore.action.reveal"]</button>
+                <button class="btn btn-ghost btn-sm" onclick="ksReveal('${row.id}', this)">@T["keystore.action.reveal"]</button>
                 <button class="btn btn-ghost btn-sm" onclick="ksOpenEdit('${row.id}')">@T["keystore.action.edit"]</button>
                 <button class="btn btn-ghost btn-sm" style="color:var(--status-critical)" onclick="ksDelete('${row.id}')">@T["keystore.action.delete"]</button>
             </td>`;

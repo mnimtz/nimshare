@@ -6,7 +6,7 @@
 <div class="workspace-inner" style="max-width:1100px;margin:0 auto">
     <div class="page-head">
         <a href="/keystore" class="muted" style="text-decoration:none;display:block;margin-bottom:6px">← @T["keystore.title"]</a>
-        <h1>🔖 @T["keystore.licenses.title"]</h1>
+        <h1>@T["keystore.licenses.title"]</h1>
         <p class="muted">@T["keystore.licenses.lede"]</p>
     </div>
 
@@ -153,7 +153,7 @@ function klRender() {
             <td data-th="${@Json.Serialize(T["keystore.licenses.col.customer"].Value)}">${customer}</td>
             ${KL_IS_ADMIN ? `<td data-th="${@Json.Serialize(T["keystore.col.owner"].Value)}" class="muted">${row.isOwnedByMe ? '—' : klEsc(row.ownerName || '')}</td>` : ''}
             <td>
-                <button class="btn btn-ghost btn-sm" onclick="klReveal('${row.id}', this)">🔑 @T["keystore.action.reveal"]</button>
+                <button class="btn btn-ghost btn-sm" onclick="klReveal('${row.id}', this)">@T["keystore.action.reveal"]</button>
                 ${!isAvailable ? `<button class="btn btn-ghost btn-sm" onclick="klReset('${row.id}')">↺ @T["keystore.licenses.action.reset"]</button>` : ''}
                 <button class="btn btn-ghost btn-sm" style="color:var(--status-critical)" onclick="klDelete('${row.id}')">@T["keystore.action.delete"]</button>
             </td>`;

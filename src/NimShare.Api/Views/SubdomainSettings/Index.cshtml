@@ -5,7 +5,7 @@
    Muster: EmailGateway/Index.cshtml (Card + Field + TempData-Flash). *@
 <div class="page-header">
     <div>
-        <h1>🌐 @T["subdomains.title"]</h1>
+        <h1>@T["subdomains.title"]</h1>
         <p class="lede">@T["subdomains.lede"]</p>
     </div>
 </div>
@@ -62,7 +62,7 @@
         </div>
     </div>
     <div style="margin-top:var(--sp-4)">
-        <button type="submit" class="btn btn-primary">💾 @T["actions.save"]</button>
+        <button type="submit" class="btn btn-primary">@T["actions.save"]</button>
     </div>
 </form>
 
@@ -70,7 +70,7 @@
     @Html.AntiForgeryToken()
     <h2 class="card-title">@T["subdomains.setup_dns"]</h2>
     <p class="muted" style="margin-top:0">@T["subdomains.setup_dns_hint"]</p>
-    <button type="submit" class="btn btn-ghost">⚙ @T["subdomains.setup_dns"]</button>
+    <button type="submit" class="btn btn-ghost">@T["subdomains.setup_dns"]</button>
 </form>
 
 <div class="card" style="max-width:720px">
