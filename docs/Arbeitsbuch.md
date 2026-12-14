@@ -4,8 +4,9 @@
 
 | Bereich | Stand |
 |---|---|
-| Server live (nimshare.com) | **v1.12.25** auf .NET 10, live seit 14.12.2026 (Tag `v1.12.25`; Notfall: Image `1.12.22`, Branch `notfall/v1.12.22`) |
-| Server auf Branch `fix/pdfjs-lokal` | **v1.12.26**: pdf.js 4.10.38 lokal statt cdnjs 4.0.379 (CVE-2024-4367); wartet auf PR und Freigabe |
+| Server live (nimshare.com) | **v1.12.25** auf .NET 10 (Notfall: Image `1.12.22`, Branch `notfall/v1.12.22`) |
+| Server auf `main` | **v1.12.26** getaggt (pdf.js lokal, CVE-2024-4367); live nach Neustart der Azure Web App |
+| Server auf Branch `pflege/v1.12.27` | **v1.12.27**: BCrypt 4.2.0, MailKit 5.1.0, GitHub Actions aktuell; wartet auf PR und Freigabe |
 | iOS im App Store | **2.0.8 (Build 71)**, live seit 14.08.2026 |
 | iOS auf `main` | **2.1.0 (Build 72)**, Simulator-Build grün, noch nicht hochgeladen |
 | Nächste iOS-Build-Nummer | **72** (bis zum Upload von 2.1.0) |
@@ -16,8 +17,8 @@
 | Aufgabe | Branch | Build-Nummern | Stand |
 |---|---|---|---|
 | Übernahme, Codecheck, .NET 10 | `main` (PR #6) | 72 (reserviert für iOS 2.1.0) | Live als v1.12.25. |
-| pdf.js lokal und aktuell | `fix/pdfjs-lokal` | – | v1.12.26, Tests grün; wartet auf Merge und Tag. |
-| Pflege: BCrypt, PDFsharp, GitHub Actions, ggf. MailKit 5 | – | – | Geplant als v1.12.27, nach v1.12.26. |
+| pdf.js lokal und aktuell | `main` (PR #7) | – | v1.12.26 gemergt und getaggt. |
+| Pflege: BCrypt, MailKit 5, GitHub Actions | `pflege/v1.12.27` | – | Tests grün, lokal geprüft; wartet auf Merge und Tag. |
 
 ## Entscheidungen
 
@@ -34,6 +35,8 @@
 - **14.12.2026:** SQLite bleibt im **WAL-Modus** (nur `Cache=Shared` entfernt). Risiko: zwei Container gleichzeitig auf derselben DB in Azure Files während eines Deploys.
 - **14.12.2026:** Papierkorb wird nach **30 Tagen** automatisch geleert (`Trash__RetentionDays`, 0 = aus), abgebrochene Uploads nach 24 Stunden. Signatur-Dokumente werden nie endgültig gelöscht.
 - **14.12.2026:** pdf.js kam von cdnjs in **4.0.379** (CVE-2024-4367: Code-Ausführung über präparierte PDFs, betrifft die öffentliche Unterschreiben-Seite) und ohne Prüfsumme. Jetzt **4.10.38 lokal** unter `wwwroot/lib/pdfjs` (aus npm `pdfjs-dist`, Integrität geprüft), `isEvalSupported: false`. Test `StaticAssetTests` verbietet Skripte von fremden Servern in den Views. Bei .NET 10 LTS bleiben (.NET 11 ist kürzer unterstützt).
+- **14.12.2026:** **PDFsharp bleibt auf 6.2.4.** Ab 6.5.0 steht PDFsharp unter **AGPL-3.0** statt MIT und prüft zur Laufzeit eine Lizenz (`PdfSharpLicenseException`, im Test aufgefallen). Nicht ohne Lizenzklärung anheben.
+- **14.12.2026:** **MailKit 5.1.0** (ohne BouncyCastle-Abhängigkeit): nur `using MailKit;` nötig. Versand mit STARTTLS und Anmeldung gegen einen lokalen Testserver geprüft. Adressen ohne Domain werden jetzt abgelehnt (landet wie bisher im Fehler-Log des Versands).
 - **14.12.2026:** iOS 2.1.0 (Build 72): Swift 6, Lokalisierung vollständig, zentrale Abmeldung bei abgelaufenem Token, Sperrbildschirm in eigenem Fenster, ungefährer Standort im Datenschutz-Manifest.
 
 ## Vor dem Deploy (Aufgaben für Marcus)

@@ -1,3 +1,4 @@
+using MailKit;
 using System.Globalization;
 using MailKit.Net.Smtp;
 using Microsoft.Extensions.Localization;
