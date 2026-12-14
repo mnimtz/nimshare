@@ -1,0 +1,2 @@
+pdf.js 4.10.38 (pdfjs-dist, npm, sha512 /Y3fcFrX…OlwdQ==), Apache-2.0.
+Lokal ausgeliefert statt CDN (CVE-2024-4367, v1.12.26).
