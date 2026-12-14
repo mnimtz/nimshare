@@ -3,7 +3,9 @@ using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using NimShare.Api.Services;
 using NimShare.Core.Data;
 using NimShare.Core.Entities;
@@ -20,6 +22,8 @@ public sealed class NimShareFactory : WebApplicationFactory<Program>
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "nimshare-tests", Guid.NewGuid().ToString("N"));
 
     public string DbPath => Path.Combine(_dir, "nimshare.db");
+
+    public InMemoryBlobStorage Blobs { get; } = new();
 
     public NimShareFactory() { }
 
@@ -39,6 +43,11 @@ public sealed class NimShareFactory : WebApplicationFactory<Program>
         builder.UseSetting("ConnectionStrings:Default", $"Data Source={DbPath}");
         builder.UseSetting("DataProtection:KeysPath", Path.Combine(_dir, "dp-keys"));
         builder.UseSetting("App:PublicBaseUrl", "https://nimshare.test");
+        builder.ConfigureTestServices(services =>
+        {
+            services.RemoveAll<IBlobStorageService>();
+            services.AddSingleton<IBlobStorageService>(Blobs);
+        });
     }
 
     protected override void Dispose(bool disposing)
