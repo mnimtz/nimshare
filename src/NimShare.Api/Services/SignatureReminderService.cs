@@ -75,10 +75,16 @@ public class SignatureReminderService : BackgroundService
             catch { CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en"); }
             try
             {
+                // v1.12.28 (Codecheck 2): keine Erinnerung an Fertige (auch bestätigte Viewer)
+                // und bei sequenzieller Reihenfolge nur an Beteiligte, die schon eingeladen sind.
                 foreach (var p in req.Participants.Where(x =>
-                    x.Status != SignatureParticipantStatus.Signed
+                    !SignatureCompletion.IsDone(x)
                     && x.Status != SignatureParticipantStatus.Declined))
                 {
+                    if (req.DeliveryOrder == SignatureDeliveryOrder.Sequential
+                        && !await db.SignatureAudits.AnyAsync(a => a.RequestId == req.Id && a.ParticipantId == p.Id
+                                                                && a.Kind == SignatureAuditKind.Invited, ct))
+                        continue;
                     var already = await db.SignatureAudits.AnyAsync(a =>
                         a.RequestId == req.Id && a.ParticipantId == p.Id
                         && a.Kind == SignatureAuditKind.Invited

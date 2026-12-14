@@ -137,6 +137,8 @@ public class UploadRequestPublicController : Controller
             Folder = link.TargetFolder,
             FolderId = targetFolder.Id,
             Scope = targetFolder.Scope,
+            // v1.12.28 (Codecheck 2): ohne GroupId war die Datei in Gruppenordnern unsichtbar.
+            GroupId = targetFolder.OwnerGroupId,
             Status = StorageFileStatus.Pending,
         };
         file.BlobPath = $"users/{link.OwnerId:N}/{file.Id:N}/{SanitiseFilename(req.Filename)}";

@@ -831,11 +831,7 @@ _ = Task.Run(async () =>
             .Where(r => r.Status == SignatureRequestStatus.Sent)
             .Include(r => r.Participants)
             .ToListAsync();
-        var candidates = stuck.Where(r => r.Participants.All(p =>
-            (p.Role == SignatureParticipantRole.Signer && p.Status == SignatureParticipantStatus.Signed)
-            || (p.Role == SignatureParticipantRole.Viewer
-                && (p.Status == SignatureParticipantStatus.Viewed || p.Status == SignatureParticipantStatus.Signed))
-        )).ToList();
+        var candidates = stuck.Where(r => r.Participants.All(SignatureCompletion.IsDone)).ToList();
         if (candidates.Count > 0)
         {
             log.LogInformation("[STARTUP] Retrying finalize for {Count} stuck signature request(s).", candidates.Count);

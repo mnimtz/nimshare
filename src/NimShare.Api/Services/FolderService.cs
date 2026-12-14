@@ -185,6 +185,25 @@ public class FolderService : IFolderService
             foreach (var sub in subs)
                 await DeleteAsync(sub, cascade: true, ct);
         }
+        // v1.12.28 (Codecheck 2): Verweise auf den Ordner lösen, sonst scheitert das Löschen an
+        // Fremdschlüsseln (500), sobald eine Datei im Papierkorb, ein Ordner-Link, eine
+        // Upload-Anfrage, ein Favorit oder eine Direktfreigabe auf ihn zeigt. Dateien im
+        // Papierkorb wandern in die Wurzel ihrer Bibliothek, damit "Wiederherstellen" sie
+        // sichtbar zurückbringt (vorher FolderId = null → bei Öffentlich/Gruppe unsichtbar).
+        var root = folder;
+        while (root.ParentFolderId is Guid pid)
+        {
+            var parent = await _db.Folders.FindAsync(new object[] { pid }, ct);
+            if (parent is null) break;
+            root = parent;
+        }
+        var stranded = await _db.Files.Where(f => f.FolderId == folderId).ToListAsync(ct);
+        foreach (var f in stranded) f.FolderId = root.Id == folderId ? null : root.Id;
+        _db.ShareLinks.RemoveRange(await _db.ShareLinks.Where(l => l.FolderId == folderId).ToListAsync(ct));
+        _db.UserFavorites.RemoveRange(await _db.UserFavorites.Where(x => x.FolderId == folderId).ToListAsync(ct));
+        _db.DirectShares.RemoveRange(await _db.DirectShares.Where(x => x.FolderId == folderId).ToListAsync(ct));
+        foreach (var u in await _db.UploadRequests.Where(x => x.TargetFolderId == folderId).ToListAsync(ct))
+            u.TargetFolderId = null;
         _db.Folders.Remove(folder);
         await _db.SaveChangesAsync(ct);
     }
