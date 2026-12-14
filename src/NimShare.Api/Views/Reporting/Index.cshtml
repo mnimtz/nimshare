@@ -109,7 +109,7 @@
     {
         <div style="overflow-x:auto">
             <div style="position:relative;min-width:340px">
-                <span style="position:absolute;top:3px;left:6px;font-size:.62rem;color:#8094AA">@maxY</span>
+                <span style="position:absolute;top:3px;left:6px;font-size:.62rem;color:#66636d">@maxY</span>
                 <svg viewBox="0 0 600 200" preserveAspectRatio="none" style="width:100%;height:220px;background:var(--tw-gray-100);border-radius:6px">
                     @{
                         var W = 600.0; var H = 200.0; var pad = 18.0;
@@ -122,13 +122,13 @@
                             double downloads = (p.Downloads / (double)maxY) * (H - 2 * pad);
                             var bw = Math.Max(2.0, barW - 3.0);
                             var dl = p.Day.ToString("dd.MM.yyyy", inv);
-                            <rect x="@F(x)" y="@F(H - pad - landings)" width="@F(bw)" height="@F(landings)" fill="#00A0FB" opacity="0.5"><title>@dl — @p.Landings @T["report.chart.legend.landings"]</title></rect>
-                            <rect x="@F(x)" y="@F(H - pad - downloads)" width="@F(bw)" height="@F(downloads)" fill="#00EB86"><title>@dl — @p.Downloads @T["report.chart.legend.downloads"]</title></rect>
+                            <rect x="@F(x)" y="@F(H - pad - landings)" width="@F(bw)" height="@F(landings)" fill="#1f5fd6" opacity="0.5"><title>@dl — @p.Landings @T["report.chart.legend.landings"]</title></rect>
+                            <rect x="@F(x)" y="@F(H - pad - downloads)" width="@F(bw)" height="@F(downloads)" fill="#7fc0ff"><title>@dl — @p.Downloads @T["report.chart.legend.downloads"]</title></rect>
                         }
-                        <line x1="@F(pad)" y1="@F(H - pad)" x2="@F(W - pad)" y2="@F(H - pad)" stroke="#8094AA" stroke-width="1"/>
+                        <line x1="@F(pad)" y1="@F(H - pad)" x2="@F(W - pad)" y2="@F(H - pad)" stroke="#66636d" stroke-width="1"/>
                     }
                 </svg>
-                <div style="display:flex;padding:3px 3% 0;font-size:.6rem;color:#8094AA">
+                <div style="display:flex;padding:3px 3% 0;font-size:.6rem;color:#66636d">
                     @for (int i = 0; i < n; i++)
                     {
                         <div style="flex:1;text-align:center;white-space:nowrap;overflow:hidden">@((i % lblStep == 0 || i == n - 1) ? Model.Trend[i].Day.ToString("dd.MM", inv) : "")</div>
@@ -137,8 +137,8 @@
             </div>
         </div>
         <div class="row" style="gap:16px;font-size:.8rem;margin-top:6px">
-            <span><span style="display:inline-block;width:12px;height:12px;background:#00A0FB;opacity:.5;border-radius:2px;vertical-align:middle;margin-right:4px"></span>@T["report.chart.legend.landings"]</span>
-            <span><span style="display:inline-block;width:12px;height:12px;background:#00EB86;border-radius:2px;vertical-align:middle;margin-right:4px"></span>@T["report.chart.legend.downloads"]</span>
+            <span><span style="display:inline-block;width:12px;height:12px;background:#1f5fd6;opacity:.5;border-radius:2px;vertical-align:middle;margin-right:4px"></span>@T["report.chart.legend.landings"]</span>
+            <span><span style="display:inline-block;width:12px;height:12px;background:#7fc0ff;border-radius:2px;vertical-align:middle;margin-right:4px"></span>@T["report.chart.legend.downloads"]</span>
         </div>
     }
 </div>

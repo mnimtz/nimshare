@@ -10,7 +10,7 @@
 
 @if (TempData["Notice"] is string n)
 {
-    <div class="card" style="border-left:3px solid var(--status-ok);background:rgba(0,235,134,.06)">@n</div>
+    <div class="card" style="border-left:3px solid var(--status-ok);background:rgba(31,122,74,.07)">@n</div>
 }
 @if (TempData["Error"] is string err)
 {
@@ -74,7 +74,7 @@
         }
         @if (!string.IsNullOrEmpty(keyStatus))
         {
-            <div class="helper" style="margin-top:6px;padding:8px 12px;border-radius:6px;background:@(keyStatus.StartsWith("OK") ? "rgba(0,235,134,.10)" : "rgba(220,38,38,.10)");border-left:3px solid @(keyStatus.StartsWith("OK") ? "var(--status-ok)" : "var(--status-critical)")">
+            <div class="helper" style="margin-top:6px;padding:8px 12px;border-radius:6px;background:@(keyStatus.StartsWith("OK") ? "rgba(31,122,74,.10)" : "rgba(220,38,38,.10)");border-left:3px solid @(keyStatus.StartsWith("OK") ? "var(--status-ok)" : "var(--status-critical)")">
                 <strong>Key-Status:</strong> @keyStatus
             </div>
         }

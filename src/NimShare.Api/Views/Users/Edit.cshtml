@@ -28,7 +28,7 @@
     </div>
 </div>
 
-@if (TempData["Notice"] is string n) { <div class="card" style="border-left:3px solid var(--status-ok);background:rgba(0,235,134,.06);margin-bottom:16px">@n</div> }
+@if (TempData["Notice"] is string n) { <div class="card" style="border-left:3px solid var(--status-ok);background:rgba(31,122,74,.07);margin-bottom:16px">@n</div> }
 @if (TempData["Error"] is string err) { <div class="card" style="border-left:3px solid var(--status-critical);background:rgba(220,38,38,.06);margin-bottom:16px">@err</div> }
 
 <form method="post" action="/settings/users/@Model.Id/update">
@@ -98,7 +98,7 @@
             {
                 var isMember = memberIds.Contains(g.Id);
                 var isManager = managerIds.Contains(g.Id);
-                <label style="display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--tw-gray-300);border-radius:6px;cursor:pointer;background:@(isMember ? "rgba(0,160,251,.08)" : "transparent")">
+                <label style="display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--tw-gray-300);border-radius:6px;cursor:pointer;background:@(isMember ? "rgba(31,95,214,.08)" : "transparent")">
                     <input type="checkbox" name="groupIds" value="@g.Id" @(isMember ? "checked" : "") @(isManager ? "disabled" : "")/>
                     <span style="flex:1">
                         <span style="font-weight:500">@g.Name</span>

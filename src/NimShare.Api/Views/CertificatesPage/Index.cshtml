@@ -18,7 +18,7 @@
        via Popover auf einer signierten Landing — hier prominent für den
        Cert-Manager selbst, damit Marcus den Empfängern den Link direkt geben
        kann („Importiere die einmal in deinen Trust-Store"). *@
-    <div class="card" style="margin-top:16px;background:linear-gradient(135deg, rgba(0,40,84,.04), rgba(0,40,84,.01));border-left:3px solid var(--tw-primary)">
+    <div class="card" style="margin-top:16px;background:linear-gradient(135deg, rgba(11,37,82,.04), rgba(11,37,82,.01));border-left:3px solid var(--tw-primary)">
         <div class="row" style="gap:16px;align-items:center;flex-wrap:wrap">
             <div style="font-size:2rem">🏛️</div>
             <div style="flex:1;min-width:280px">
@@ -156,7 +156,7 @@ async function reload() {
         // eigenen Zertifikate bekommen zusätzlich einen farbigen Zeilen-
         // Hintergrund, damit sie in der Gesamtliste sofort auffindbar sind.
         const ownerCol = isAdmin ? '<td class="muted">' + esc(c.ownerName) + '</td>' : '';
-        const rowStyle = (isAdmin && c.isOwn) ? ' style="background:rgba(0,160,251,.08)"' : '';
+        const rowStyle = (isAdmin && c.isOwn) ? ' style="background:rgba(31,95,214,.08)"' : '';
         const defaultCell = c.isOwn
             ? (c.isDefault ? '★' : '<button class="btn btn-ghost" onclick="setDefault(\'' + c.id + '\')">' + @Json.Serialize(T["certs.set_default"].Value) + '</button>')
             : (c.isDefault ? '★' : '—');

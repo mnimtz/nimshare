@@ -15,7 +15,7 @@ public class QrCodeService : IQrCodeService
         using var gen = new QRCodeGenerator();
         using var data = gen.CreateQrCode(url, QRCodeGenerator.ECCLevel.M);
         var svg = new SvgQRCode(data);
-        return svg.GetGraphic(4, "#002854", "#ffffff", drawQuietZones: true);
+        return svg.GetGraphic(4, "#0b2552", "#ffffff", drawQuietZones: true);
     }
 
     public byte[] RenderPng(string url, int pixelsPerModule = 10)

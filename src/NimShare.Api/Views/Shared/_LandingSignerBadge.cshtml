@@ -22,7 +22,7 @@
     var popId = "certPop-" + Guid.NewGuid().ToString("N")[..8];
 }
 
-<div style="margin:8px 0 12px;font-size:.9rem;color:var(--tw-primary,#002854)">
+<div style="margin:8px 0 12px;font-size:.9rem;color:var(--tw-primary,#0b2552)">
     <span style="color:@chipColor">@chipIcon</span>
     @if (isExpired)
     {
@@ -57,11 +57,11 @@
                 <ol style="margin:6px 0 0 20px;padding:0">
                     <li>
                         @Html.Raw(T["share.cert.verify_step1_html"].Value)
-                        <a href="/nimshare-root.cer" download style="color:var(--tw-primary,#002854);font-weight:600">@T["share.cert.download_root"]</a>
+                        <a href="/nimshare-root.cer" download style="color:var(--tw-primary,#0b2552);font-weight:600">@T["share.cert.download_root"]</a>
                     </li>
                     <li>
                         @Html.Raw(T["share.cert.verify_step2_html"].Value)
-                        <a href="@Model.CertDownloadUrl" download style="color:var(--tw-primary,#002854);font-weight:600">@T["share.cert.download_signer"]</a>
+                        <a href="@Model.CertDownloadUrl" download style="color:var(--tw-primary,#0b2552);font-weight:600">@T["share.cert.download_signer"]</a>
                     </li>
                     <li>@T["share.cert.verify_step3"]</li>
                 </ol>
@@ -71,14 +71,14 @@
         {
             <div style="margin-top:8px;color:#7a5b00;font-style:italic">@T["share.cert.self_issued"]</div>
             <div style="margin-top:6px">
-                <a href="@Model.CertDownloadUrl" download style="color:var(--tw-primary,#002854);font-weight:600">@T["share.cert.download_signer"]</a>
+                <a href="@Model.CertDownloadUrl" download style="color:var(--tw-primary,#0b2552);font-weight:600">@T["share.cert.download_signer"]</a>
                 — @T["share.cert.tofu_hint"]
             </div>
         }
         else
         {
             <div style="margin-top:6px">
-                <a href="@Model.CertDownloadUrl" download style="color:var(--tw-primary,#002854);font-weight:600">@T["share.cert.download_signer"]</a>
+                <a href="@Model.CertDownloadUrl" download style="color:var(--tw-primary,#0b2552);font-weight:600">@T["share.cert.download_signer"]</a>
                 — @T["share.cert.external_hint"]
             </div>
         }

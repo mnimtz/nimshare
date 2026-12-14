@@ -15,5 +15,18 @@ struct MainTabView: View {
                 // Aktivität), Marcus's Feedback: der Name ist missverständlich.
                 .tabItem { Label("Einstellungen", systemImage: "gearshape.fill") }
         }
+        .modifier(SidebarAdaptableTabs())
+    }
+}
+
+/// Richtung B (14.12.2026): Auf dem iPad (und auf dem Mac als iPad-App) werden
+/// die Tabs ab iOS 18 zur Seitenleiste; auf dem iPhone bleibt die Tab-Leiste.
+private struct SidebarAdaptableTabs: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *) {
+            content.tabViewStyle(.sidebarAdaptable)
+        } else {
+            content
+        }
     }
 }

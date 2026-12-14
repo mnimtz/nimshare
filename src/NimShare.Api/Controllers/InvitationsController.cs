@@ -73,13 +73,13 @@ public class InvitationsController : Controller
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f4f7;padding:32px 16px;">
             <tr><td align="center">
               <table role="presentation" width="480" cellpadding="0" cellspacing="0" style="max-width:480px;width:100%;background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.08);">
-                <tr><td style="background:linear-gradient(135deg,#00A0FB 0%,#00EB86 100%);padding:28px 32px;">
+                <tr><td style="background:linear-gradient(135deg,#1f5fd6 0%,#0b2552 100%);padding:28px 32px;">
                   <span style="font-size:20px;font-weight:700;color:#ffffff;letter-spacing:.2px;">NimShare</span>
                 </td></tr>
                 <tr><td style="padding:32px 32px 8px;">
                   <p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:#231F20;">{{introHtml}}</p>
                   <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 24px;">
-                    <tr><td style="border-radius:8px;background:#00A0FB;">
+                    <tr><td style="border-radius:8px;background:#1f5fd6;">
                       <a href="{{encodedUrl}}" style="display:inline-block;padding:13px 28px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:8px;">{{ctaLabel}}</a>
                     </td></tr>
                   </table>

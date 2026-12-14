@@ -6,7 +6,7 @@
     // v1.11.34: gleiches Branding-Pattern wie Share/FolderLanding — Logo,
     // Farbe, Hero und Avatar kommen jetzt vom scope-passenden LandingTemplate
     // statt immer nur dem festen NimShare-Icon (Marcus's Wunsch).
-    var accent = string.IsNullOrWhiteSpace(theme?.PrimaryColor) ? "#002854" : theme!.PrimaryColor!;
+    var accent = string.IsNullOrWhiteSpace(theme?.PrimaryColor) ? "#1f5fd6" : theme!.PrimaryColor!;
 }
 @if (!string.IsNullOrEmpty(theme?.HeroUrl))
 {
@@ -94,7 +94,7 @@
         transition: border-color .15s, background .15s;
     }
     .ur-dropzone:hover, .ur-dropzone:focus-visible { border-color: var(--tw-accent); outline: none; }
-    .ur-dropzone.drag-over { border-color: var(--tw-accent); background: rgba(0, 160, 251, .06); }
+    .ur-dropzone.drag-over { border-color: var(--tw-accent); background: rgba(31, 95, 214, .06); }
     .ur-dropzone-icon { font-size: 2rem; margin-bottom: 4px; }
     #ur-file-list li { padding: 2px 0; }
 </style>
