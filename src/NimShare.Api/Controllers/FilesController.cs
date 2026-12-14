@@ -398,7 +398,14 @@ public class FilesController : ControllerBase
     public async Task<IActionResult> GetById(Guid id, CancellationToken ct)
     {
         var user = await _users.GetOrProvisionAsync(User, ct);
-        var file = await _db.Files.SingleOrDefaultAsync(f => f.Id == id && f.OwnerId == user.Id, ct);
+        // v1.12.24: Projektion statt Entity. Vorher wurde das komplette
+        // StorageFile inkl. Navigation Owner → Files → Owner … serialisiert:
+        // immer HTTP 500 (Objektzyklus) und ohne Zyklus hätte die Antwort den
+        // ganzen User-Datensatz (inkl. Passwort-Hash) enthalten.
+        var file = await _db.Files
+            .Where(f => f.Id == id && f.OwnerId == user.Id)
+            .Select(f => new { f.Id, f.Name, f.SizeBytes, f.ContentType, f.Folder, f.CreatedAt, f.Status })
+            .SingleOrDefaultAsync(ct);
         return file is null ? NotFound() : Ok(file);
     }
 

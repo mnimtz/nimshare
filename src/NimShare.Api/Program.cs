@@ -522,6 +522,10 @@ using (var scope = app.Services.CreateScope())
     {
         try
         {
+            // v1.12.24: Neuinstallation (komplett leere DB) → aktuelles Schema
+            // direkt aus dem Modell anlegen und alle Migrationen stempeln.
+            // Bestands-DBs (Produktion) sind davon nicht betroffen.
+            await BootstrapFreshSqliteDatabaseAsync(db);
             // Rescue path 1: catch-up any columns that never made it in
             // during the "MigrationsAssembly was wrong" era. Idempotent.
             await RepairSqliteMissingColumnsAsync(db, scope.ServiceProvider);
@@ -1291,6 +1295,38 @@ static async Task<bool> ColumnExistsAsync(NimShareDbContext db, string table, st
         if (string.Equals(rdr.GetString(1), column, StringComparison.OrdinalIgnoreCase)) return true;
     }
     return false;
+}
+
+// v1.12.24: Die Migrationen InitialCreate … V176 liegen in NimShare.Api,
+// die MigrationsAssembly ist aber NimShare.Core (V177+). Auf einer leeren
+// DB lief MigrateAsync deshalb ab V177 gegen nicht vorhandene Tabellen
+// ("no such table: Folders") — eine Neuinstallation (Deploy-to-Azure,
+// lokale Entwicklung) konnte nie starten. Für den Fall "DB hat noch gar
+// keine Tabellen" legen wir das aktuelle Schema aus dem Modell an und
+// stempeln jede bekannte Migration, damit künftige Migrationen normal
+// laufen. Sobald irgendeine Tabelle existiert, tut die Methode nichts.
+static async Task BootstrapFreshSqliteDatabaseAsync(NimShareDbContext db)
+{
+    var conn = db.Database.GetConnectionString();
+    await using (var cn = new Microsoft.Data.Sqlite.SqliteConnection(conn))
+    {
+        await cn.OpenAsync();
+        await using var cmd = cn.CreateCommand();
+        cmd.CommandText = "SELECT COUNT(1) FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'";
+        if (Convert.ToInt32(await cmd.ExecuteScalarAsync() ?? 0) > 0) return;
+    }
+
+    var creator = db.GetService<Microsoft.EntityFrameworkCore.Storage.IRelationalDatabaseCreator>();
+    await creator.CreateTablesAsync();
+
+    var history = db.GetService<Microsoft.EntityFrameworkCore.Migrations.IHistoryRepository>();
+    await db.Database.ExecuteSqlRawAsync(history.GetCreateIfNotExistsScript());
+
+    var migAsm = db.GetService<Microsoft.EntityFrameworkCore.Migrations.IMigrationsAssembly>();
+    foreach (var migId in migAsm.Migrations.Keys)
+        await StampMigrationAsync(db, migId);
+
+    Console.Error.WriteLine($"[STARTUP] Neue leere Datenbank: Schema aus dem Modell angelegt, {migAsm.Migrations.Count} Migrationen gestempelt.");
 }
 
 static async Task StampMigrationAsync(NimShareDbContext db, string migId)

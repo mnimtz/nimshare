@@ -508,21 +508,13 @@ public class LinksController : ControllerBase
                      || l.IsPublic)
             .OrderByDescending(l => l.CreatedAt)
             .ToListAsync(ct);
-        // v1.11.27: Marcus's Wunsch — Subdomain-Links sind jetzt für ALLE User
-        // sichtbar (nicht nur eigene/Public-Scope), unabhängig vom Owner.
-        // Lösch-/Bearbeitungsrechte ändern sich NICHT (weiterhin nur Owner
-        // oder Admin, siehe Update()/Delete()) — es geht nur um Sichtbarkeit.
-        var subdomainExtra = await _db.ShareLinks
-            .Include(l => l.File)
-            .Include(l => l.Folder)
-            .Include(l => l.SigningCertificate)
-            .Include(l => l.Owner)
-            .Where(l => l.SubdomainSlug != null && l.SubdomainSlug != "")
-            .ToListAsync(ct);
-        var merged = rows.Concat(subdomainExtra)
-            .GroupBy(l => l.Id).Select(g => g.First())
-            .OrderByDescending(l => l.CreatedAt)
-            .ToList();
+        // v1.12.24 (SECURITY): Der v1.11.27-Zusatz "alle Subdomain-Links für
+        // ALLE User" ist entfernt. v1.12.21 hatte das nur im Web
+        // (HomeController.Links) zurückgenommen; die API — und damit die
+        // iOS-App — lieferte weiterhin fremde Subdomain-Links auf Personal-/
+        // Group-Ziele inklusive funktionierender URL. Subdomain-Links folgen
+        // jetzt derselben Regel wie alle anderen (Filter oben).
+        var merged = rows;
         var subBase = await SubdomainBaseAsync(ct);
         return Ok(merged.Select(l => ToDto(l, user.Id, subBase)));
     }
@@ -607,7 +599,8 @@ public class LinksController : ControllerBase
                 || (l.File != null && l.File.Scope == FileScope.Public)
                 || (l.Folder != null && l.Folder.Scope == FileScope.Public)
                 || l.IsPublic
-                || (l.SubdomainSlug != null && l.SubdomainSlug != "")
+                // v1.12.24 (SECURITY): "jeder Subdomain-Link für alle" entfernt,
+                // gleiche Regel wie HomeController.Links seit v1.12.21.
             ), ct);
         if (link is null) return NotFound();
 
