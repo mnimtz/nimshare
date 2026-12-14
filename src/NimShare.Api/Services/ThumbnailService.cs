@@ -252,6 +252,15 @@ public class ThumbnailWorker : BackgroundService
             return;
         }
 
+        // v1.12.25 (Z3): sehr große Quellen nicht in den Speicher laden.
+        var probeSize = await _blobs.ProbeAsync(job.BlobPath, ct);
+        if (probeSize.SizeBytes > MagickLimits.MaxThumbnailSourceBytes)
+        {
+            _log.LogWarning("Thumb SKIP {File}: {Bytes}B über dem Limit", job.BlobPath, probeSize.SizeBytes);
+            _svc.MarkFailed(job.FileId);
+            return;
+        }
+        MagickLimits.Apply();
         using var srcMs = new MemoryStream();
         var swDl = System.Diagnostics.Stopwatch.StartNew();
         await _blobs.DownloadToAsync(job.BlobPath, srcMs, ct);

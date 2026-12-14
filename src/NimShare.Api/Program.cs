@@ -179,6 +179,8 @@ if (entraConfigured)
 builder.Services.AddSingleton<IJwtTokenService, JwtTokenService>();
 builder.Services.AddSingleton<ISessionValidator, SessionValidator>();
 builder.Services.AddSingleton<ILoginThrottle, LoginThrottle>();
+// v1.12.25 (Z3): ImageMagick-Grenzen prozessweit beim Start setzen.
+MagickLimits.Apply();
 // v1.12.25 (SECURITY, S10): ohne App:PublicBaseUrl bauen Passwort-Reset- und
 // Einladungs-Mails ihre Links aus dem Host-Header der Anfrage — ein Angreifer
 // kann so Reset-Links auf seine Domain umbiegen.

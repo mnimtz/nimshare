@@ -261,12 +261,7 @@ public class AiBrandingController : ControllerBase
     /// <summary>v1.12.8 (Audit): globale ImageMagick-Limits gegen Decompression-
     /// Bombs — ein wenige KB großes PNG kann zu riesigen Pixelflächen dekodieren.
     /// Statisch einmalig gesetzt (ResourceLimits ist prozessweit).</summary>
-    static AiBrandingController()
-    {
-        ResourceLimits.Memory = 256UL * 1024 * 1024; // 256 MB
-        ResourceLimits.Width = 16384;
-        ResourceLimits.Height = 16384;
-    }
+    static AiBrandingController() => MagickLimits.Apply(); // v1.12.25: zentral, siehe MagickLimits
 
     // ── Helpers (rein statisch, kein Zustand) ─────────────────────────────────
 

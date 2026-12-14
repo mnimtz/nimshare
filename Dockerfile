@@ -58,7 +58,7 @@ RUN chown -R ${APP_UID}:${APP_UID} /app
 # App Service reads WEBSITES_PORT; the ASP.NET Core listener follows ASPNETCORE_URLS.
 ENV ASPNETCORE_URLS=http://0.0.0.0:8080 \
     ASPNETCORE_ENVIRONMENT=Production \
-    ConnectionStrings__Default="Data Source=/data/nimshare.db;Cache=Shared" \
+    ConnectionStrings__Default="Data Source=/data/nimshare.db" \
     DOTNET_RUNNING_IN_CONTAINER=true \
     DOTNET_gcServer=1
 
