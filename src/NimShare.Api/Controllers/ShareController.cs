@@ -898,9 +898,8 @@ public class ShareController : Controller
 
     private static string RenderMarkdown(string? md)
     {
-        if (string.IsNullOrWhiteSpace(md)) return "";
-        var pipeline = new MarkdownPipelineBuilder().DisableHtml().UseSoftlineBreakAsHardlineBreak().Build();
-        return Markdown.ToHtml(md, pipeline);
+        // v1.12.25 (SECURITY): gemeinsamer gehärteter Renderer (filtert javascript:-Links).
+        return SafeMarkdown.ToHtml(md);
     }
 
     // v1.10.181: „Alle herunterladen" auf der Gallery-Landing — packt sämtliche

@@ -26,11 +26,13 @@ public class LocalAuthService : ILocalAuthService
 {
     private readonly NimShareDbContext _db;
     private readonly IPasswordHasher _hasher;
+    private readonly ILoginThrottle? _throttle;
 
-    public LocalAuthService(NimShareDbContext db, IPasswordHasher hasher)
+    public LocalAuthService(NimShareDbContext db, IPasswordHasher hasher, ILoginThrottle? throttle = null)
     {
         _db = db;
         _hasher = hasher;
+        _throttle = throttle;
     }
 
     public Task<bool> IsFirstRunAsync(CancellationToken ct = default) =>
@@ -68,9 +70,20 @@ public class LocalAuthService : ILocalAuthService
     public async Task<User?> AuthenticateAsync(string email, string password, CancellationToken ct = default)
     {
         email = email.Trim().ToLowerInvariant();
+        // v1.12.25: Kontosperre nach wiederholten Fehlversuchen (LoginThrottle).
+        if (_throttle?.IsLocked(email) == true) return null;
         var user = await _db.Users.SingleOrDefaultAsync(u => u.Email == email, ct);
-        if (user is null || !user.IsActive || string.IsNullOrEmpty(user.PasswordHash)) return null;
-        if (!_hasher.Verify(password ?? "", user.PasswordHash)) return null;
+        if (user is null || !user.IsActive || string.IsNullOrEmpty(user.PasswordHash))
+        {
+            _throttle?.RegisterFailure(email);
+            return null;
+        }
+        if (!_hasher.Verify(password ?? "", user.PasswordHash))
+        {
+            _throttle?.RegisterFailure(email);
+            return null;
+        }
+        _throttle?.Reset(email);
         var now = DateTimeOffset.UtcNow;
         user.LastSeenAt = now;
         user.LastLoginAt = now;   // v1.10.139: echtes „letzter Login" (Web + iOS)

@@ -37,6 +37,7 @@ public class AuthApiController : ControllerBase
     public record UserDto(Guid Id, string Email, string DisplayName, string Role, string? AvatarUrl, long QuotaBytes, string PreferredCulture);
 
     [AllowAnonymous]
+    [EnableRateLimiting("auth")]
     [HttpPost("login")]
     public async Task<IActionResult> Login([FromBody] LoginRequest req,
         [FromServices] ITotpChallengeStore totpStore, CancellationToken ct)
@@ -57,6 +58,7 @@ public class AuthApiController : ControllerBase
     }
 
     [AllowAnonymous]
+    [EnableRateLimiting("auth")]
     [HttpPost("login/totp")]
     public async Task<IActionResult> LoginTotp([FromBody] TotpSubmitRequest req,
         [FromServices] ITotpChallengeStore totpStore, [FromServices] ITotpService totp,
@@ -166,6 +168,7 @@ public class AuthApiController : ControllerBase
     public record ResetPasswordRequest(Guid Id, string Token, string NewPassword);
 
     [AllowAnonymous]
+    [EnableRateLimiting("auth")]
     [HttpPost("reset-password")]
     public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordRequest req,
         [FromServices] NimShareDbContext db, [FromServices] IPasswordHasher hasher, CancellationToken ct)

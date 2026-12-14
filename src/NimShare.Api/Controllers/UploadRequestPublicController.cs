@@ -233,9 +233,8 @@ public class UploadRequestPublicController : Controller
 
     private static string RenderMarkdown(string? md)
     {
-        if (string.IsNullOrWhiteSpace(md)) return "";
-        var p = new MarkdownPipelineBuilder().DisableHtml().UseSoftlineBreakAsHardlineBreak().Build();
-        return Markdown.ToHtml(md, p);
+        // v1.12.25 (SECURITY): gemeinsamer gehärteter Renderer (filtert javascript:-Links).
+        return SafeMarkdown.ToHtml(md);
     }
 
     private static string SanitiseFilename(string name)

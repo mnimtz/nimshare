@@ -258,6 +258,7 @@
             }
             async function keystoreParseError(r) {
                 if (r.status === 403) return @Json.Serialize(T["landing.serial.error_password"].Value);
+                if (r.status === 428) return @Json.Serialize(T["landing.keystore.use_email"].Value);
                 if (r.status === 404) return @Json.Serialize(T["landing.keystore.not_found"].Value);
                 if (r.status === 422) return @Json.Serialize(T["landing.keystore.invalid_email"].Value);
                 return @Json.Serialize(T["landing.serial.error"].Value);

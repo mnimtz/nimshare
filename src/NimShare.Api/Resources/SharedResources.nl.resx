@@ -1721,8 +1721,9 @@ Bedankt voor het gebruik van NimShare.</value></data>
   <data name="landing.keystore.doc_link"><value>Documentatie</value></data>
   <data name="landing.keystore.valid_until_prefix"><value>Geldig tot: </value></data>
   <data name="landing.keystore.email_sent"><value>Verzonden! Controleer je inbox.</value></data>
+  <data name="landing.keystore.use_email"><value>Om veiligheidsredenen wordt de sleutel alleen getoond nadat je e-mailadres is bevestigd. Gebruik in plaats daarvan „Per e-mail versturen”.</value></data>
   <data name="share.keystore.mode_label"><value>Gebruik in plaats daarvan een licentiesleutel uit de Key-Store</value></data>
-  <data name="share.keystore.mode_hint"><value>De bezoeker identificeert zich met zijn e-mailadres; de bijpassende sleutel uit jouw Key-Store wordt automatisch getoond. Sluit elkaar uit met het vaste serienummer hierboven.</value></data>
+  <data name="share.keystore.mode_hint"><value>De bezoeker voert zijn e-mailadres in en ontvangt de bijpassende sleutel uit jouw Key-Store per e-mail. Alleen als de link bevestiging met een code vereist, wordt hij direct op de pagina getoond. Sluit elkaar uit met het vaste serienummer hierboven.</value></data>
   <data name="share.keystore.doc_url_label"><value>Link naar documentatie tonen</value></data>
   <data name="share.keystore.doc_url_hint"><value>Toont een vaste link naar de PowerPDF-productdocumentatie als knop naast de onthulde sleutel op de landingspagina.</value></data>
   <data name="keystore.field.key_value_serial"><value>Serienummer</value></data>

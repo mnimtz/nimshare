@@ -1724,8 +1724,9 @@ Thanks for using NimShare.</value></data>
   <data name="landing.keystore.doc_link"><value>Documentation</value></data>
   <data name="landing.keystore.valid_until_prefix"><value>Valid until: </value></data>
   <data name="landing.keystore.email_sent"><value>Sent! Check your inbox.</value></data>
+  <data name="landing.keystore.use_email"><value>For security reasons the key is only shown after your email address has been confirmed. Please use "Send by email" instead.</value></data>
   <data name="share.keystore.mode_label"><value>Use license key from Key-Store instead</value></data>
-  <data name="share.keystore.mode_hint"><value>The visitor identifies with their email address; the matching key from your Key-Store is shown to them automatically. Mutually exclusive with the fixed serial number above.</value></data>
+  <data name="share.keystore.mode_hint"><value>The visitor enters their email address and receives the matching key from your Key-Store by email. It is shown directly on the page only if the link requires email confirmation by code. Mutually exclusive with the fixed serial number above.</value></data>
   <data name="share.keystore.doc_url_label"><value>Show documentation link</value></data>
   <data name="share.keystore.doc_url_hint"><value>Shows a fixed link to the PowerPDF product documentation as a button next to the revealed key on the landing page.</value></data>
   <data name="keystore.field.key_value_serial"><value>Serial number</value></data>

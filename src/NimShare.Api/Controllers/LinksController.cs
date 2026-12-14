@@ -924,6 +924,15 @@ public class LinksController : ControllerBase
         return !string.IsNullOrEmpty(password) && _hasher.Verify(password, link.PasswordHash);
     }
 
+    /// <summary>v1.12.25: per Einmal-Code bestätigte Besucher-Adresse dieses Links (oder null).</summary>
+    private string? VerifiedGateEmail(ShareLink link)
+    {
+        if (!link.RequireEmailVerify) return null;
+        if (HttpContext.Session.GetString($"gate.{link.Slug}") != "ok") return null;
+        var e = HttpContext.Session.GetString($"gate.{link.Slug}.email");
+        return string.IsNullOrWhiteSpace(e) ? null : e;
+    }
+
     public record SerialRevealRequest(string? Password);
     public record SerialRevealResponse(string SerialNumber);
 
@@ -1070,7 +1079,18 @@ public class LinksController : ControllerBase
         if (string.IsNullOrWhiteSpace(req.Email) || !req.Email.Contains('@'))
             return Problem(statusCode: 422, title: "Invalid email");
 
-        var match = await FindKeyStoreMatchAsync(link.OwnerId, req.Email, ct);
+        // v1.12.25 (SECURITY): Vorher zeigte dieser Endpoint den Schlüssel für
+        // JEDE eingetippte Adresse an — wer die E-Mail eines Kunden (oder nur
+        // dessen Firmendomain) kannte, bekam dessen Lizenzschlüssel. Direkt
+        // angezeigt wird jetzt nur noch für eine per Code bestätigte Adresse
+        // (Empfänger-Gate mit RequireEmailVerify). Sonst 428: der Besucher
+        // fordert den Schlüssel per E-Mail an — der Versand geht nur an die
+        // eingegebene Adresse und ist damit selbst der Besitznachweis.
+        var verified = VerifiedGateEmail(link);
+        if (verified is null || !string.Equals(verified, req.Email.Trim(), StringComparison.OrdinalIgnoreCase))
+            return Problem(statusCode: 428, title: "Email verification required");
+
+        var match = await FindKeyStoreMatchAsync(link.OwnerId, verified, ct);
         if (match is null) return NotFound();
 
         string plain;

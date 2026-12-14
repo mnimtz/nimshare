@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -120,5 +121,71 @@ public class SessionRevocationTests
         });
         f.Services.GetRequiredService<NimShare.Api.Services.ISessionValidator>().Invalidate(u.Id);
         Assert.Equal(HttpStatusCode.Unauthorized, (await c.GetAsync("/api/v1/auth/me")).StatusCode);
+    }
+}
+
+public class SecurityHardeningTests
+{
+    [Theory]
+    [InlineData("[x](javascript:alert(1))")]
+    [InlineData("[x](JaVaScRiPt:alert(1))")]
+    [InlineData("[x](java\tscript:alert(1))")]
+    [InlineData("[x](data:text/html;base64,PHNjcmlwdD4=)")]
+    [InlineData("<javascript:alert(1)>")]
+    [InlineData("<script>alert(1)</script>")]
+    public void Markdown_entfernt_gefaehrliche_Ziele(string md)
+    {
+        var html = NimShare.Api.Services.SafeMarkdown.ToHtml(md);
+        Assert.DoesNotContain("javascript:", html, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("data:", html, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("<script", html, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void Markdown_behaelt_normale_Links()
+    {
+        var html = NimShare.Api.Services.SafeMarkdown.ToHtml("[Doku](https://example.com/a?b=c) und [Mail](mailto:a@b.de) und [rel](/x/y)");
+        Assert.Contains("href=\"https://example.com/a?b=c\"", html);
+        Assert.Contains("href=\"mailto:a@b.de\"", html);
+        Assert.Contains("href=\"/x/y\"", html);
+    }
+
+    [Fact]
+    public async Task Konto_wird_nach_zehn_Fehlversuchen_gesperrt()
+    {
+        using var f = new NimShareFactory();
+        await f.CreateUserAsync("ziel@nimshare.test");
+        var c = f.CreateClient();
+        for (var i = 0; i < 10; i++)
+            await c.PostAsJsonAsync("/api/v1/auth/login", new { email = "ziel@nimshare.test", password = "falsch-falsch" });
+        var res = await c.PostAsJsonAsync("/api/v1/auth/login", new { email = "ziel@nimshare.test", password = "Test-Passwort-123" });
+        Assert.Equal(HttpStatusCode.Unauthorized, res.StatusCode);
+    }
+
+    [Fact]
+    public async Task Key_Store_zeigt_ohne_bestaetigte_Adresse_nichts_an()
+    {
+        using var f = new NimShareFactory();
+        var owner = await f.CreateUserAsync("owner@nimshare.test");
+        var file = await f.CreateFileAsync(owner.Id);
+        var link = await f.CreateLinkAsync(owner.Id, file.Id, "lizenz");
+        await f.WithDbAsync(async db =>
+        {
+            var l = await db.ShareLinks.SingleAsync(x => x.Id == link.Id);
+            l.KeyStoreMode = true;
+            return await db.SaveChangesAsync();
+        });
+        var c = f.CreateClient();
+        var res = await c.PostAsJsonAsync("/api/v1/links/public/lizenz/keystore/reveal", new { email = "kunde@firma.de" });
+        Assert.Equal((HttpStatusCode)428, res.StatusCode);
+    }
+
+    [Fact]
+    public async Task Antworten_tragen_Sicherheits_Header()
+    {
+        using var f = new NimShareFactory();
+        var res = await f.CreateClient().GetAsync("/login");
+        Assert.True(res.Headers.Contains("Content-Security-Policy"));
+        Assert.Contains("object-src 'none'", string.Join(";", res.Headers.GetValues("Content-Security-Policy")));
     }
 }

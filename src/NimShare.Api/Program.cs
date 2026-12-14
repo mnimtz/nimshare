@@ -178,6 +178,7 @@ if (entraConfigured)
 // policy accepts either.
 builder.Services.AddSingleton<IJwtTokenService, JwtTokenService>();
 builder.Services.AddSingleton<ISessionValidator, SessionValidator>();
+builder.Services.AddSingleton<ILoginThrottle, LoginThrottle>();
 {
     // A separate helper to build the scheme without pulling the whole service
     // provider up here — the JwtTokenService is a singleton so it's safe to
@@ -360,6 +361,18 @@ builder.Services.AddRateLimiter(o =>
             factory: _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions
             {
                 PermitLimit = 240,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+            }));
+    // v1.12.25 (SECURITY): enges IP-Limit für alle Anmelde-Endpunkte (Login,
+    // 2FA, Setup, Passwort-Reset) — vorher ungedrosselt. 20/min reichen für
+    // Tippfehler und mehrere Geräte hinter einer NAT-Adresse.
+    o.AddPolicy("auth", ctx =>
+        System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: ctx.Connection.RemoteIpAddress?.ToString() ?? "anon",
+            factory: _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 20,
                 Window = TimeSpan.FromMinutes(1),
                 QueueLimit = 0,
             }));
@@ -894,6 +907,11 @@ app.Use(async (ctx, next) =>
     h["X-Content-Type-Options"] = "nosniff";
     h["X-Frame-Options"] = "SAMEORIGIN";
     h["Referrer-Policy"] = "strict-origin-when-cross-origin";
+    // v1.12.25: erste, bewusst nicht-brechende CSP-Stufe. Sie verbietet Plugins
+    // (<object>/<embed>), fremde <base>-Ziele und Formular-Absendungen an fremde
+    // Hosts — ohne die Inline-Skripte der Views anzufassen. script-src folgt,
+    // sobald die Inline-Skripte mit Nonces versehen sind.
+    h["Content-Security-Policy"] = "object-src 'none'; base-uri 'self'; form-action 'self' https://login.microsoftonline.com; frame-ancestors 'self'";
     await next();
 });
 

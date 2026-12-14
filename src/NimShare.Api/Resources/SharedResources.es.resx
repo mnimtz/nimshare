@@ -1722,8 +1722,9 @@ Gracias por usar NimShare.</value></data>
   <data name="landing.keystore.doc_link"><value>Documentación</value></data>
   <data name="landing.keystore.valid_until_prefix"><value>Válido hasta: </value></data>
   <data name="landing.keystore.email_sent"><value>¡Enviado! Revisa tu bandeja de entrada.</value></data>
+  <data name="landing.keystore.use_email"><value>Por motivos de seguridad, la clave solo se muestra tras confirmar tu dirección de correo. Usa «Enviar por correo» en su lugar.</value></data>
   <data name="share.keystore.mode_label"><value>Usar clave de licencia del Almacén de claves en su lugar</value></data>
-  <data name="share.keystore.mode_hint"><value>El visitante se identifica con su dirección de correo electrónico; la clave correspondiente de tu Almacén de claves se le muestra automáticamente. Se excluye mutuamente con el número de serie fijo de arriba.</value></data>
+  <data name="share.keystore.mode_hint"><value>El visitante introduce su dirección de correo y recibe por correo la clave correspondiente de tu Almacén de claves. Solo se muestra directamente en la página si el enlace exige confirmación por código. Se excluye mutuamente con el número de serie fijo de arriba.</value></data>
   <data name="share.keystore.doc_url_label"><value>Mostrar enlace a la documentación</value></data>
   <data name="share.keystore.doc_url_hint"><value>Muestra un enlace fijo a la documentación del producto PowerPDF como un botón junto a la clave revelada en la página de destino.</value></data>
   <data name="keystore.field.key_value_serial"><value>Número de serie</value></data>

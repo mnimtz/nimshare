@@ -1722,8 +1722,9 @@ Grazie per usare NimShare.</value></data>
   <data name="landing.keystore.doc_link"><value>Documentazione</value></data>
   <data name="landing.keystore.valid_until_prefix"><value>Valido fino al: </value></data>
   <data name="landing.keystore.email_sent"><value>Inviato! Controlla la tua casella di posta.</value></data>
+  <data name="landing.keystore.use_email"><value>Per motivi di sicurezza la chiave viene mostrata solo dopo la conferma del tuo indirizzo email. Usa invece «Invia via email».</value></data>
   <data name="share.keystore.mode_label"><value>Usa invece una chiave di licenza dal Key-Store</value></data>
-  <data name="share.keystore.mode_hint"><value>Il visitatore si identifica con il proprio indirizzo email; la chiave corrispondente dal tuo Key-Store gli viene mostrata automaticamente. Si esclude a vicenda con il numero di serie fisso sopra.</value></data>
+  <data name="share.keystore.mode_hint"><value>Il visitatore inserisce il proprio indirizzo email e riceve via email la chiave corrispondente dal tuo Key-Store. Viene mostrata direttamente nella pagina solo se il link richiede la conferma tramite codice. Si esclude a vicenda con il numero di serie fisso sopra.</value></data>
   <data name="share.keystore.doc_url_label"><value>Mostra il link alla documentazione</value></data>
   <data name="share.keystore.doc_url_hint"><value>Mostra un link fisso alla documentazione del prodotto PowerPDF come pulsante accanto alla chiave rivelata nella pagina di destinazione.</value></data>
   <data name="keystore.field.key_value_serial"><value>Numero di serie</value></data>

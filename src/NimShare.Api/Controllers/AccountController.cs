@@ -40,6 +40,7 @@ public class AccountController : Controller
     }
 
     [HttpPost("/setup")]
+    [EnableRateLimiting("auth")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Setup(SetupViewModel vm, CancellationToken ct)
     {
@@ -75,6 +76,7 @@ public class AccountController : Controller
     }
 
     [HttpPost("/login")]
+    [EnableRateLimiting("auth")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Login(LoginViewModel vm, string? returnUrl = null, CancellationToken ct = default)
     {
@@ -93,6 +95,7 @@ public class AccountController : Controller
         if (user.TotpEnabled)
         {
             HttpContext.Session.SetString("2fa.awaiting", user.Id.ToString());
+            HttpContext.Session.Remove("2fa.tries");
             HttpContext.Session.SetInt32("2fa.persist", vm.RememberMe ? 1 : 0);
             if (!string.IsNullOrEmpty(returnUrl)) HttpContext.Session.SetString("2fa.return", returnUrl);
             return RedirectToAction(nameof(TwoFactorChallenge));
@@ -111,6 +114,7 @@ public class AccountController : Controller
     }
 
     [HttpPost("/login/2fa")]
+    [EnableRateLimiting("auth")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> TwoFactorSubmit(string code, [FromServices] ITotpService totp, [FromServices] NimShare.Core.Data.NimShareDbContext db, CancellationToken ct)
     {
@@ -122,9 +126,22 @@ public class AccountController : Controller
             return RedirectToAction(nameof(Login));
         if (!totp.Verify(user.TotpSecret, code ?? ""))
         {
+            // v1.12.25 (SECURITY): höchstens 5 Code-Versuche pro Passwort-Login,
+            // danach beginnt die Anmeldung von vorn (vorher unbegrenzt).
+            var tries = (HttpContext.Session.GetInt32("2fa.tries") ?? 0) + 1;
+            if (tries >= 5)
+            {
+                HttpContext.Session.Remove("2fa.awaiting");
+                HttpContext.Session.Remove("2fa.persist");
+                HttpContext.Session.Remove("2fa.return");
+                HttpContext.Session.Remove("2fa.tries");
+                return RedirectToAction(nameof(Login));
+            }
+            HttpContext.Session.SetInt32("2fa.tries", tries);
             ModelState.AddModelError("", _l["err.2fa_code_wrong"].Value);
             return View("TwoFactorChallenge");
         }
+        HttpContext.Session.Remove("2fa.tries");
         var persist = HttpContext.Session.GetInt32("2fa.persist") == 1;
         var returnUrl = HttpContext.Session.GetString("2fa.return");
         HttpContext.Session.Remove("2fa.awaiting");
@@ -263,6 +280,7 @@ public class AccountController : Controller
 
     [AllowAnonymous]
     [HttpPost("/reset-password/{id:guid}")]
+    [EnableRateLimiting("auth")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ResetPassword(Guid id, ResetPasswordViewModel vm,
         [FromServices] NimShareDbContext db, [FromServices] IPasswordHasher hasher, CancellationToken ct)
