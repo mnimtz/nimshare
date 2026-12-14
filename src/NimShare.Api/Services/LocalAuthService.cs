@@ -87,6 +87,7 @@ public class LocalAuthService : ILocalAuthService
             new Claim(ClaimTypes.Email, user.Email),
             new Claim(ClaimTypes.Role, user.Role.ToString()),
             new Claim("local", "true"),
+            new Claim(SessionValidator.StampClaim, SessionValidator.Stamp(user)),
         }, CookieAuthenticationDefaults.AuthenticationScheme);
         var principal = new ClaimsPrincipal(identity);
         return ctx.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal, new AuthenticationProperties

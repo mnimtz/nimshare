@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authentication;
 using System.Globalization;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
@@ -129,6 +130,31 @@ var authBuilder = builder.Services.AddAuthentication(CookieAuthenticationDefault
             ctx.Response.Redirect(ctx.RedirectUri);
             return Task.CompletedTask;
         };
+        // v1.12.25: API-Aufrufe ohne Berechtigung bekommen 403 statt eines
+        // 302 auf /login (Clients konnten "verboten" nicht von "abgemeldet"
+        // unterscheiden).
+        options.Events.OnRedirectToAccessDenied = ctx =>
+        {
+            if (ctx.Request.Path.StartsWithSegments("/api"))
+            {
+                ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
+                return Task.CompletedTask;
+            }
+            ctx.Response.Redirect(ctx.RedirectUri);
+            return Task.CompletedTask;
+        };
+        // v1.12.25 (SECURITY): Sitzung bei Deaktivierung, Rollen- oder
+        // Passwortwechsel beenden (siehe SessionValidator).
+        options.Events.OnValidatePrincipal = async ctx =>
+        {
+            if (ctx.Principal is null) return;
+            var validator = ctx.HttpContext.RequestServices.GetRequiredService<ISessionValidator>();
+            if (!await validator.IsValidAsync(ctx.Principal, ctx.HttpContext.RequestAborted))
+            {
+                ctx.RejectPrincipal();
+                await ctx.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            }
+        };
     });
 
 if (entraConfigured)
@@ -151,6 +177,7 @@ if (entraConfigured)
 // Coexists with the Entra Bearer scheme (when Entra is configured) — the ApiUser
 // policy accepts either.
 builder.Services.AddSingleton<IJwtTokenService, JwtTokenService>();
+builder.Services.AddSingleton<ISessionValidator, SessionValidator>();
 {
     // A separate helper to build the scheme without pulling the whole service
     // provider up here — the JwtTokenService is a singleton so it's safe to
@@ -162,6 +189,18 @@ builder.Services.AddSingleton<IJwtTokenService, JwtTokenService>();
         {
             o.TokenValidationParameters = jwt.ValidationParameters;
             o.SaveToken = true;
+            // v1.12.25 (SECURITY): deaktivierte Benutzer / geänderte Passwörter
+            // und Rollen machen bestehende App-Tokens ungültig.
+            o.Events = new Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerEvents
+            {
+                OnTokenValidated = async ctx =>
+                {
+                    if (ctx.Principal is null) return;
+                    var validator = ctx.HttpContext.RequestServices.GetRequiredService<ISessionValidator>();
+                    if (!await validator.IsValidAsync(ctx.Principal, ctx.HttpContext.RequestAborted))
+                        ctx.Fail("Session revoked.");
+                },
+            };
         })
         .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, ApiTokenAuthHandler>(
             ApiTokenAuthHandler.SchemeName, _ => { });

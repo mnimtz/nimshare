@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication;
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -181,6 +183,11 @@ public class AccountController : Controller
         }
         me.PasswordHash = hasher.Hash(vm.NewPassword);
         await db.SaveChangesAsync(ct);
+        // v1.12.25: Passwortwechsel beendet alle anderen Sitzungen (SessionValidator);
+        // die eigene wird mit neuem Stempel erneuert.
+        var current = await HttpContext.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        await _auth.SignInAsync(HttpContext, me, current.Properties?.IsPersistent ?? false);
+        HttpContext.RequestServices.GetRequiredService<ISessionValidator>().Invalidate(me.Id);
         TempData["Notice"] = _l["notice.password_updated"].Value;
         return RedirectToAction("Settings", "Home");
     }

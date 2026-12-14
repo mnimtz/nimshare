@@ -57,6 +57,7 @@ public class JwtTokenService : IJwtTokenService
             new(ClaimTypes.Email, user.Email),
             new(ClaimTypes.Role, user.Role.ToString()),
             new("local", "true"),
+            new(SessionValidator.StampClaim, SessionValidator.Stamp(user)),
         };
         var token = new JwtSecurityToken(
             issuer: Issuer, audience: Audience,
