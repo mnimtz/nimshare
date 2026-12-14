@@ -511,7 +511,11 @@ public class ShareController : Controller
     public async Task<IActionResult> React(string slug, [FromBody] ReactRequest req, CancellationToken ct)
     {
         var link = await _access.FindActiveAsync(slug, ct);
-        if (link is null) return NotFound();
+        // v1.12.25 (SECURITY, S10): nur für erreichbare Links — nicht nach Ablauf
+        // oder Widerruf und nicht vorbei an Empfänger-/Passwort-Gate (Feedback
+        // erzeugt E-Mails an den Besitzer).
+        if (link is null || link.IsRevoked || (link.ExpiresAt is DateTimeOffset exp && exp <= DateTimeOffset.UtcNow)
+            || !RecipientGateOk(link) || !PasswordGateOk(link)) return NotFound();
         if (req?.Emoji is null || !AllowedReactionEmojis.Contains(req.Emoji))
             return Problem(statusCode: 422, title: "Unknown reaction.");
 
@@ -547,7 +551,11 @@ public class ShareController : Controller
     public async Task<IActionResult> Feedback(string slug, [FromBody] FeedbackRequest req, CancellationToken ct)
     {
         var link = await _access.FindActiveAsync(slug, ct);
-        if (link is null) return NotFound();
+        // v1.12.25 (SECURITY, S10): nur für erreichbare Links — nicht nach Ablauf
+        // oder Widerruf und nicht vorbei an Empfänger-/Passwort-Gate (Feedback
+        // erzeugt E-Mails an den Besitzer).
+        if (link is null || link.IsRevoked || (link.ExpiresAt is DateTimeOffset exp && exp <= DateTimeOffset.UtcNow)
+            || !RecipientGateOk(link) || !PasswordGateOk(link)) return NotFound();
         var message = (req?.Message ?? "").Trim();
         if (string.IsNullOrEmpty(message)) return Problem(statusCode: 422, title: "Message required.");
         if (message.Length > 2000) message = message[..2000];
@@ -978,7 +986,7 @@ public class ShareController : Controller
                     // v1.12.12: relativer Pfad aus dem Teilbaum ("" für Wurzel).
                     var prefix = zipSubtree.GetValueOrDefault(f.FolderId!.Value, "");
                     var rel = prefix.Length == 0 ? f.Name : prefix + "/" + f.Name;
-                    var name = UniqueZipEntryName(rel, used);
+                    var name = UniqueZipEntryName(ZipNames.Safe(rel), used);
                     // v1.10.191: Store statt Optimal-Deflate für Medien (siehe
                     // AlbumZipCache.PickCompression) — CPU-Entlastung auf B1.
                     var entry = zip.CreateEntry(name, AlbumZipCache.PickCompression(f.Name));
@@ -1226,6 +1234,14 @@ public class ShareController : Controller
         if (file is null) return NotFound();
         var probe = await _blobs.ProbeAsync(file.BlobPath, ct);
         if (!probe.Exists) return Problem(statusCode: 409, title: "Blob not found");
+        // v1.12.25 (SECURITY, S7): größer als angemeldet (Limit 100 MB) → verwerfen.
+        if (probe.SizeBytes > file.SizeBytes)
+        {
+            try { await _blobs.DeleteAsync(file.BlobPath, ct); } catch { /* best effort */ }
+            db.Files.Remove(file);
+            await db.SaveChangesAsync(ct);
+            return Problem(statusCode: 413, title: _t["gallery.upload.too_large"].Value);
+        }
         // v1.10.167 (post-review): der Client bestimmt den PUT-Content-Type frei,
         // die Init-MIME-Whitelist ist damit umgehbar. Nach dem Complete den
         // Probe-Type gegen die Whitelist prüfen und den Blob im Zweifel löschen.
@@ -1281,7 +1297,7 @@ public class ShareController : Controller
         if (link.PasswordHash is null) return true;
         // v1.12.22: Passwort-Gate der Landing schaltet auch Uploads frei.
         if (HttpContext.Session.GetString($"gate.pw.{link.Slug}") == "ok") return true;
-        if (HttpContext.Session.GetString($"gate.{link.Slug}") == "ok") return true;
+        // v1.12.25 (SECURITY, S5): Empfänger-Gate ersetzt das Passwort nicht mehr.
         if (!string.IsNullOrEmpty(bodyPassword) && _hasher.Verify(bodyPassword, link.PasswordHash)) return true;
         return false;
     }

@@ -189,3 +189,36 @@ public class SecurityHardeningTests
         Assert.Contains("object-src 'none'", string.Join(";", res.Headers.GetValues("Content-Security-Policy")));
     }
 }
+
+public class SecurityHardeningTests2
+{
+    [Theory]
+    [InlineData("../../etc/passwd", "etc/passwd")]
+    [InlineData("..\\..\\win.ini", "win.ini")]
+    [InlineData("C:\\x\\y.txt", "C_/x/y.txt")]
+    [InlineData("ordner/./bild.jpg", "ordner/bild.jpg")]
+    [InlineData("..", "datei")]
+    public void Zip_Namen_bleiben_im_Archiv(string input, string expected)
+        => Assert.Equal(expected, NimShare.Api.Services.ZipNames.Safe(input));
+
+    [Fact]
+    public async Task Sperrstatus_fremder_Datei_ist_unsichtbar()
+    {
+        using var f = new NimShareFactory();
+        var owner = await f.CreateUserAsync("owner@nimshare.test");
+        await f.CreateUserAsync("other@nimshare.test");
+        var file = await f.CreateFileAsync(owner.Id);
+        var xc = await f.LoginAsync("other@nimshare.test");
+        Assert.Equal(HttpStatusCode.NotFound, (await xc.GetAsync($"/api/v1/files/{file.Id}/lock")).StatusCode);
+        var oc = await f.LoginAsync("owner@nimshare.test");
+        Assert.Equal(HttpStatusCode.OK, (await oc.GetAsync($"/api/v1/files/{file.Id}/lock")).StatusCode);
+    }
+
+    [Fact]
+    public void Webhook_Ziele_im_internen_Netz_werden_abgelehnt()
+    {
+        Assert.False(NimShare.Api.Services.SsrfGuard.IsPubliclyRoutableHttpUrl("http://169.254.169.254/latest"));
+        Assert.False(NimShare.Api.Services.SsrfGuard.IsPubliclyRoutableHttpUrl("http://127.0.0.1:5133/"));
+        Assert.False(NimShare.Api.Services.SsrfGuard.IsPubliclyRoutableHttpUrl("file:///etc/passwd"));
+    }
+}

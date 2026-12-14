@@ -137,7 +137,7 @@ public class AlbumZipCache : IAlbumZipCache
                     ct.ThrowIfCancellationRequested();
                     // v1.12.12: relativer Teilbaum-Pfad ("" für Wurzel).
                     var prefix = subtree.GetValueOrDefault(f.FolderId!.Value, "");
-                    var name = UniqueEntryName(prefix.Length == 0 ? f.Name : prefix + "/" + f.Name, used);
+                    var name = UniqueEntryName(ZipNames.Safe(prefix.Length == 0 ? f.Name : prefix + "/" + f.Name), used);
                     // v1.10.191: Medien (JPEG/HEIC/MP4…) sind bereits komprimiert —
                     // Optimal-Deflate darüber verbrennt auf dem 1-vCPU-B1 nur CPU
                     // (~50s+ pro Album!), die währenddessen dem Thumb-Worker und

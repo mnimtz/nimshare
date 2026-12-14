@@ -161,11 +161,22 @@ public class UploadRequestPublicController : Controller
             .SingleOrDefaultAsync(l => l.Slug == slug, ct);
         if (link is null) return NotFound();
 
-        var file = await _db.Files.SingleOrDefaultAsync(f => f.Id == req.FileId && f.OwnerId == link.OwnerId, ct);
+        // v1.12.25 (SECURITY): nur ausstehende Uploads — vorher konnte ein
+        // anonymer Besucher jede Datei des Besitzers per Id "abschließen".
+        var file = await _db.Files.SingleOrDefaultAsync(f => f.Id == req.FileId && f.OwnerId == link.OwnerId
+            && f.Status == StorageFileStatus.Pending, ct);
         if (file is null) return NotFound();
 
         var probe = await _blobs.ProbeAsync(file.BlobPath, ct);
         if (!probe.Exists) return StatusCode(409);
+        // v1.12.25 (SECURITY, S7): größer als angemeldet → verwerfen.
+        if (probe.SizeBytes > file.SizeBytes)
+        {
+            try { await _blobs.DeleteAsync(file.BlobPath, ct); } catch { /* best effort */ }
+            _db.Files.Remove(file);
+            await _db.SaveChangesAsync(ct);
+            return Problem(statusCode: 413, title: "Upload larger than announced");
+        }
 
         // UploadCount was already incremented atomically in /init. Just mark the
         // file Ready and update the link's last-touched timestamp.

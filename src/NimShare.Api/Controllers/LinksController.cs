@@ -920,7 +920,9 @@ public class LinksController : ControllerBase
         // schaltet auch Serial-/Keystore-Reveal frei — die Landing sendet
         // seither kein Body-Passwort mehr mit (kein prompt() mehr).
         if (HttpContext.Session.GetString($"gate.pw.{link.Slug}") == "ok") return true;
-        if (HttpContext.Session.GetString($"gate.{link.Slug}") == "ok") return true;
+        // v1.12.25 (SECURITY, S5): das Empfänger-Gate (gate.{slug}) ersetzt das
+        // Passwort NICHT mehr — vorher reichte bei Links mit Passwort UND
+        // E-Mail-Liste eine erlaubte (unbestätigte) Adresse.
         return !string.IsNullOrEmpty(password) && _hasher.Verify(password, link.PasswordHash);
     }
 

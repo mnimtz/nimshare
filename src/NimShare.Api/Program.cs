@@ -179,6 +179,11 @@ if (entraConfigured)
 builder.Services.AddSingleton<IJwtTokenService, JwtTokenService>();
 builder.Services.AddSingleton<ISessionValidator, SessionValidator>();
 builder.Services.AddSingleton<ILoginThrottle, LoginThrottle>();
+// v1.12.25 (SECURITY, S10): ohne App:PublicBaseUrl bauen Passwort-Reset- und
+// Einladungs-Mails ihre Links aus dem Host-Header der Anfrage — ein Angreifer
+// kann so Reset-Links auf seine Domain umbiegen.
+if (!builder.Environment.IsDevelopment() && string.IsNullOrWhiteSpace(builder.Configuration[PublicUrlExtensions.ConfigKey]))
+    Console.WriteLine("[STARTUP][WARN] App:PublicBaseUrl ist nicht gesetzt — Links in E-Mails folgen dem Host-Header. Bitte App__PublicBaseUrl setzen.");
 {
     // A separate helper to build the scheme without pulling the whole service
     // provider up here — the JwtTokenService is a singleton so it's safe to
@@ -490,6 +495,10 @@ builder.Services.AddHttpClient("brandfetch", c =>
         c.MaxResponseContentBufferSize = 8_000_000;
     })
     .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
+// v1.12.25 (SECURITY, S8): Webhooks folgen keinen Redirects mehr und
+// verbinden nur zu öffentlichen IPs (Prüfung beim Verbindungsaufbau).
+builder.Services.AddHttpClient("nimshare-webhook")
+    .ConfigurePrimaryHttpMessageHandler(() => SsrfGuard.CreatePinnedHandler());
 builder.Services.AddScoped<IEmailGatewayService, EmailGatewayService>();
 builder.Services.AddScoped<IAiGatewayService, AiGatewayService>();
 builder.Services.AddSingleton<IAiPostProcessor, AiPostProcessor>();

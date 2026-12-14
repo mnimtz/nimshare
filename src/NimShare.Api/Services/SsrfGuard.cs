@@ -35,6 +35,35 @@ public static class SsrfGuard
         return addresses.Length > 0 && addresses.All(IsPublic);
     }
 
+    /// <summary>
+    /// v1.12.25 (SECURITY, S8): Handler, der KEINEN Weiterleitungen folgt und
+    /// beim Verbindungsaufbau die tatsächlich angewählte IP prüft. Schließt
+    /// SSRF über 3xx-Redirects und DNS-Rebinding zwischen Prüfung und Versand.
+    /// </summary>
+    public static SocketsHttpHandler CreatePinnedHandler() => new()
+    {
+        AllowAutoRedirect = false,
+        ConnectCallback = async (ctx, ct) =>
+        {
+            var addresses = IPAddress.TryParse(ctx.DnsEndPoint.Host, out var literal)
+                ? new[] { literal }
+                : await Dns.GetHostAddressesAsync(ctx.DnsEndPoint.Host, ct);
+            var target = addresses.FirstOrDefault(IsPublic)
+                ?? throw new HttpRequestException($"Blocked non-public target {ctx.DnsEndPoint.Host}.");
+            var socket = new Socket(target.AddressFamily, SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };
+            try
+            {
+                await socket.ConnectAsync(new IPEndPoint(target, ctx.DnsEndPoint.Port), ct);
+                return new NetworkStream(socket, ownsSocket: true);
+            }
+            catch
+            {
+                socket.Dispose();
+                throw;
+            }
+        },
+    };
+
     private static bool IsPublic(IPAddress ip)
     {
         if (ip.AddressFamily == AddressFamily.InterNetworkV6 && ip.IsIPv4MappedToIPv6)

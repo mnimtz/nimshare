@@ -334,6 +334,9 @@ public class AiController : ControllerBase
     /// has landed via a valid share link (slug provided).
     /// </summary>
     [AllowAnonymous]
+    // v1.12.25 (SECURITY, S10): anonym erreichbar und kostet pro Aufruf einen
+    // KI-Request — enges Limit pro IP.
+    [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("ai-branding")]
     [HttpPost("summary")]
     public async Task<IActionResult> Summary([FromBody] SummaryReq req,
         [FromServices] ILogger<AiController> log, CancellationToken ct)

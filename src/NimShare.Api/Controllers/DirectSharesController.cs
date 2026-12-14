@@ -196,7 +196,12 @@ public class DirectSharesController : ControllerBase
         // tatsächlich „nur X (plus Ersteller/Admin) sehen ihn". Persönliche/
         // Gruppen-Scope-Ordner sind davon unberührt.
         bool autoPrivatized = false;
-        if (sharedFolder is { Scope: FileScope.Public, IsPrivate: false })
+        // v1.12.25 (SECURITY, S6): nur Ersteller oder Admin dürfen einen
+        // öffentlichen Ordner auf diesem Weg privat schalten. Vorher konnte
+        // ein reiner Leser sich selbst "Read" freigeben und damit den Ordner
+        // für alle anderen unsichtbar machen.
+        var mayPrivatize = me.Role == UserRole.Admin || sharedFolder?.CreatedByUserId == me.Id;
+        if (mayPrivatize && sharedFolder is { Scope: FileScope.Public, IsPrivate: false })
         {
             sharedFolder.IsPrivate = true;
             autoPrivatized = true;

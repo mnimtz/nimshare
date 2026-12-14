@@ -116,6 +116,16 @@ public class FilesController : ControllerBase
 
         var probe = await _blobs.ProbeAsync(file.BlobPath, ct);
         if (!probe.Exists) return Problem(statusCode: 409, title: "Blob not found", detail: "Upload the file bytes before calling complete.");
+        // v1.12.25 (SECURITY, S7): Quota und Limits werden beim Init gegen die
+        // ANGEMELDETE Größe geprüft; der SAS-PUT kann aber beliebig viel
+        // hochladen. Größer als angemeldet → verwerfen.
+        if (file.Status == StorageFileStatus.Pending && probe.SizeBytes > file.SizeBytes)
+        {
+            try { await _blobs.DeleteAsync(file.BlobPath, ct); } catch { /* best effort */ }
+            _db.Files.Remove(file);
+            await _db.SaveChangesAsync(ct);
+            return Problem(statusCode: 413, title: "Upload larger than announced");
+        }
 
         file.SizeBytes = probe.SizeBytes;
         if (!string.IsNullOrEmpty(probe.ContentType)) file.ContentType = probe.ContentType!;
@@ -220,7 +230,7 @@ public class FilesController : ControllerBase
                 foreach (var (blobPath, entryName) in items)
                 {
                     ct.ThrowIfCancellationRequested();
-                    var name = MakeUnique(entryName, used);
+                    var name = MakeUnique(ZipNames.Safe(entryName), used);
                     var entry = zip.CreateEntry(name, System.IO.Compression.CompressionLevel.Optimal);
                     try
                     {
