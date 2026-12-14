@@ -474,6 +474,10 @@ builder.Services.AddHostedService<RecurringUploadReopenerService>();
 // v1.11.50: räumt abgelaufene, nicht-permanente Links/Upload-Requests
 // stündlich weg — siehe ExpiredLinkCleanupService-Doku.
 builder.Services.AddHostedService<ExpiredLinkCleanupService>();
+// v1.12.25 (Z8): gemeinsamer Lösch-Dienst + Papierkorb-Frist.
+builder.Services.AddScoped<IFilePurgeService, FilePurgeService>();
+builder.Services.AddSingleton<TrashRetentionService>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<TrashRetentionService>());
 
 // Session cookie backs the 2FA setup + login-challenge stashes.
 builder.Services.AddDistributedMemoryCache();

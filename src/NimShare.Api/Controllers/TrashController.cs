@@ -66,20 +66,8 @@ public class TrashController : Controller
         var file = await _db.Files.FindAsync(new object[] { id }, ct);
         if (file is null) return NotFound();
         if (me.Role != UserRole.Admin && file.OwnerId != me.Id) return Forbid();
-        var path = file.BlobPath;
-        // Remove dependent rows first — DirectShare/UserFavorite/FileEmbedding/
-        // ActivityEvent all use Restrict on delete, so their presence would
-        // otherwise block the purge.
-        _db.DirectShares.RemoveRange(_db.DirectShares.Where(s => s.FileId == file.Id));
-        _db.UserFavorites.RemoveRange(_db.UserFavorites.Where(f => f.FileId == file.Id));
-        _db.FileEmbeddings.RemoveRange(_db.FileEmbeddings.Where(e => e.FileId == file.Id));
-        _db.Files.Remove(file);
-        await _db.SaveChangesAsync(ct);
-        try { await _blobs.DeleteAsync(path, ct); } catch { /* orphaned bytes, ignore */ }
-        // v1.10.191: Thumb-Cache mitputzen — sonst wächst thumbs/ als Leak,
-        // seit der Worker für JEDES hochgeladene Bild Thumbs baut.
-        try { await _blobs.DeleteAsync($"thumbs/{id:N}/400.jpg", ct); } catch { }
-        try { await _blobs.DeleteAsync($"thumbs/{id:N}/1600.jpg", ct); } catch { }
+        // v1.12.25 (Z8): gemeinsamer Lösch-Dienst (Abhängige, Links, Versionen, Thumbs).
+        await HttpContext.RequestServices.GetRequiredService<IFilePurgeService>().PurgeAsync(new[] { file.Id }, ct);
         TempData["Notice"] = _l["notice.purged_one"].Value;
         return RedirectToAction(nameof(Index));
     }
@@ -98,25 +86,9 @@ public class TrashController : Controller
         // their own by default — nuking every user's trash needs an explicit
         // ?scope=all switch.
         query = query.Where(f => f.OwnerId == me.Id);
-        var files = await query.ToListAsync(ct);
-        var paths = files.Select(f => f.BlobPath).ToList();
-        var ids = files.Select(f => f.Id).ToList();
-        _db.DirectShares.RemoveRange(_db.DirectShares.Where(s => s.FileId != null && ids.Contains(s.FileId!.Value)));
-        _db.UserFavorites.RemoveRange(_db.UserFavorites.Where(f => f.FileId != null && ids.Contains(f.FileId!.Value)));
-        _db.FileEmbeddings.RemoveRange(_db.FileEmbeddings.Where(e => ids.Contains(e.FileId)));
-        _db.Files.RemoveRange(files);
-        await _db.SaveChangesAsync(ct);
-        foreach (var p in paths)
-        {
-            try { await _blobs.DeleteAsync(p, ct); } catch { /* ignore */ }
-        }
-        // v1.10.191: Thumb-Caches der gelöschten Files mitputzen.
-        foreach (var fid in ids)
-        {
-            try { await _blobs.DeleteAsync($"thumbs/{fid:N}/400.jpg", ct); } catch { }
-            try { await _blobs.DeleteAsync($"thumbs/{fid:N}/1600.jpg", ct); } catch { }
-        }
-        TempData["Notice"] = string.Format(_l["notice.purged_many"].Value, files.Count);
+        var ids = await query.Select(f => f.Id).ToListAsync(ct);
+        var purgedCount = await HttpContext.RequestServices.GetRequiredService<IFilePurgeService>().PurgeAsync(ids, ct);
+        TempData["Notice"] = string.Format(_l["notice.purged_many"].Value, purgedCount);
         return RedirectToAction(nameof(Index));
     }
 
@@ -161,13 +133,9 @@ public class TrashController : Controller
         var file = await _db.Files.FindAsync(new object[] { id }, ct);
         if (file is null) return NotFound();
         if (me.Role != UserRole.Admin && file.OwnerId != me.Id) return Forbid();
-        var path = file.BlobPath;
-        _db.Files.Remove(file);
-        await _db.SaveChangesAsync(ct);
-        try { await _blobs.DeleteAsync(path, ct); } catch { /* orphaned */ }
-        // v1.10.191: Thumb-Cache mitputzen (analog Web-Purge).
-        try { await _blobs.DeleteAsync($"thumbs/{id:N}/400.jpg", ct); } catch { }
-        try { await _blobs.DeleteAsync($"thumbs/{id:N}/1600.jpg", ct); } catch { }
+        // v1.12.25 (Z8): gemeinsamer Lösch-Dienst — vorher ohne abhängige Zeilen
+        // (FK-Fehler bei freigegebenen/favorisierten Dateien) und ohne Links/Versionen.
+        await HttpContext.RequestServices.GetRequiredService<IFilePurgeService>().PurgeAsync(new[] { file.Id }, ct);
         return NoContent();
     }
 }
