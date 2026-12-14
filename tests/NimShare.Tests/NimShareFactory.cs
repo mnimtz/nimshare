@@ -21,6 +21,15 @@ public sealed class NimShareFactory : WebApplicationFactory<Program>
 
     public string DbPath => Path.Combine(_dir, "nimshare.db");
 
+    public NimShareFactory() { }
+
+    /// <summary>Startet gegen eine Kopie einer vorhandenen Datenbank (Bestands-DB-Szenario).</summary>
+    public NimShareFactory(string seedDbFile)
+    {
+        Directory.CreateDirectory(_dir);
+        File.Copy(seedDbFile, DbPath);
+    }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         Directory.CreateDirectory(Path.Combine(_dir, "dp-keys"));

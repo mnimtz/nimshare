@@ -15,7 +15,7 @@ public class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<NimShareDb
     {
         var opts = new DbContextOptionsBuilder<NimShareDbContext>();
         opts.UseSqlite("Data Source=nimshare_design.db",
-            b => b.MigrationsAssembly("NimShare.Api"));
+            b => b.MigrationsAssembly("NimShare.Core"));
         return new NimShareDbContext(opts.Options);
     }
 }

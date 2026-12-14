@@ -8,17 +8,60 @@ using NimShare.Core.Data;
 
 #nullable disable
 
-namespace NimShare.Api.Migrations
+namespace NimShare.Core.Migrations
 {
     [DbContext(typeof(NimShareDbContext))]
-    [Migration("20260719082803_V175_BackfillPublicPerms")]
-    partial class V175_BackfillPublicPerms
+    [Migration("20261214061130_V212_Baseline")]
+    partial class V212_Baseline
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "8.0.10");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
+
+            modelBuilder.Entity("NimShare.Core.Entities.AccountRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("CreatedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("DecidedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid?>("DecidedByUserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(320)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Message")
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DecidedByUserId");
+
+                    b.HasIndex("Email");
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("AccountRequests");
+                });
 
             modelBuilder.Entity("NimShare.Core.Entities.ActivityEvent", b =>
                 {
@@ -106,6 +149,12 @@ namespace NimShare.Api.Migrations
                     b.Property<int>("Provider")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("StatusPageProducts")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("StatusPageUrl")
+                        .HasColumnType("TEXT");
+
                     b.Property<long>("UpdatedAt")
                         .HasColumnType("INTEGER");
 
@@ -164,6 +213,222 @@ namespace NimShare.Api.Migrations
                     b.HasIndex("TokenHash");
 
                     b.ToTable("ApiTokens");
+                });
+
+            modelBuilder.Entity("NimShare.Core.Entities.BlockedUser", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("BlockedUserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("CreatedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BlockedUserId");
+
+                    b.HasIndex("UserId", "BlockedUserId")
+                        .IsUnique();
+
+                    b.ToTable("BlockedUsers");
+                });
+
+            modelBuilder.Entity("NimShare.Core.Entities.Connector", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("CreatedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(240)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ExternalAccountId")
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("LastUsedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("OwnerUserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("PreserveFolderStructure")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<byte[]>("RefreshTokenEncrypted")
+                        .IsRequired()
+                        .HasColumnType("BLOB");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerUserId", "Type");
+
+                    b.ToTable("Connectors");
+                });
+
+            modelBuilder.Entity("NimShare.Core.Entities.ConnectorProviderSettings", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ClientId")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
+                    b.Property<byte[]>("ClientSecretEncrypted")
+                        .HasColumnType("BLOB");
+
+                    b.Property<int>("Provider")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Tenant")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("UpdatedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid?>("UpdatedByUserId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Provider")
+                        .IsUnique();
+
+                    b.ToTable("ConnectorProviderSettings");
+                });
+
+            modelBuilder.Entity("NimShare.Core.Entities.Contact", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Company")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("CreatedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("LastUsedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("OwnerUserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Tags")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("UseCount")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerUserId", "Email");
+
+                    b.HasIndex("OwnerUserId", "LastUsedAt");
+
+                    b.ToTable("Contacts");
+                });
+
+            modelBuilder.Entity("NimShare.Core.Entities.ContentReport", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("CreatedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Reason")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("ReporterUserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("Resolution")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ResolutionNote")
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("ResolvedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid?>("ResolvedByUserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("SubjectId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("SubjectKind")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("SubjectLabel")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("SubjectOwnerUserId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReporterUserId");
+
+                    b.HasIndex("ResolvedByUserId");
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.HasIndex("SubjectKind", "SubjectId");
+
+                    b.ToTable("ContentReports");
                 });
 
             modelBuilder.Entity("NimShare.Core.Entities.CustomDomain", b =>
@@ -320,6 +585,54 @@ namespace NimShare.Api.Migrations
                     b.ToTable("EmailGateways");
                 });
 
+            modelBuilder.Entity("NimShare.Core.Entities.EmailTemplate", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("BodyMarkdown")
+                        .IsRequired()
+                        .HasMaxLength(10000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("CreatedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsDefault")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Locale")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("OwnerUserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasMaxLength(400)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("UpdatedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerUserId", "Kind", "Locale");
+
+                    b.ToTable("EmailTemplates");
+                });
+
             modelBuilder.Entity("NimShare.Core.Entities.FileEmbedding", b =>
                 {
                     b.Property<Guid>("FileId")
@@ -342,10 +655,45 @@ namespace NimShare.Api.Migrations
                     b.ToTable("FileEmbeddings");
                 });
 
+            modelBuilder.Entity("NimShare.Core.Entities.FilePin", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("FileId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("PinnedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FileId");
+
+                    b.HasIndex("UserId", "FileId")
+                        .IsUnique();
+
+                    b.HasIndex("UserId", "PinnedAt");
+
+                    b.ToTable("FilePins");
+                });
+
             modelBuilder.Entity("NimShare.Core.Entities.Folder", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Color")
+                        .HasMaxLength(8)
                         .HasColumnType("TEXT");
 
                     b.Property<long>("CreatedAt")
@@ -353,6 +701,16 @@ namespace NimShare.Api.Migrations
 
                     b.Property<Guid>("CreatedByUserId")
                         .HasColumnType("TEXT");
+
+                    b.Property<string>("Emoji")
+                        .HasMaxLength(8)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsPrivate")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -474,6 +832,50 @@ namespace NimShare.Api.Migrations
                     b.ToTable("GroupMemberships");
                 });
 
+            modelBuilder.Entity("NimShare.Core.Entities.InstanceCa", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("CreatedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("NotAfter")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("NotBefore")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<byte[]>("PfxDataEncrypted")
+                        .IsRequired()
+                        .HasColumnType("BLOB");
+
+                    b.Property<string>("SubjectDn")
+                        .IsRequired()
+                        .HasMaxLength(400)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Thumbprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IsActive", "NotAfter");
+
+                    b.ToTable("InstanceCas");
+                });
+
             modelBuilder.Entity("NimShare.Core.Entities.Invitation", b =>
                 {
                     b.Property<Guid>("Id")
@@ -502,6 +904,11 @@ namespace NimShare.Api.Migrations
                     b.Property<Guid>("InvitedByUserId")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("TEXT");
+
                     b.Property<long?>("RevokedAt")
                         .HasColumnType("INTEGER");
 
@@ -527,6 +934,118 @@ namespace NimShare.Api.Migrations
                     b.ToTable("Invitations");
                 });
 
+            modelBuilder.Entity("NimShare.Core.Entities.KeyStoreDocument", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("BlobPath")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("CreatedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("FileName")
+                        .HasMaxLength(300)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("KeyTypesCsv")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("OwnerUserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("UpdatedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Url")
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerUserId");
+
+                    b.ToTable("KeyStoreDocuments");
+                });
+
+            modelBuilder.Entity("NimShare.Core.Entities.KeyStoreEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("AssignedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("CreatedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("CustomerEmail")
+                        .HasMaxLength(250)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CustomerEmailDomain")
+                        .HasMaxLength(250)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CustomerName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsGlobal")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("KeyType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("KeyValueEncrypted")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("OwnerUserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("UpdatedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("ValidFrom")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("ValidUntil")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerUserId");
+
+                    b.HasIndex("OwnerUserId", "CustomerEmail");
+
+                    b.HasIndex("OwnerUserId", "Status");
+
+                    b.ToTable("KeyStoreEntries");
+                });
+
             modelBuilder.Entity("NimShare.Core.Entities.LandingTemplate", b =>
                 {
                     b.Property<Guid>("Id")
@@ -535,6 +1054,12 @@ namespace NimShare.Api.Migrations
 
                     b.Property<string>("BodyMarkdown")
                         .HasMaxLength(4000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("BrandName")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("CreatedByUserId")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("FooterText")
@@ -591,6 +1116,63 @@ namespace NimShare.Api.Migrations
                     b.ToTable("LandingTemplates");
                 });
 
+            modelBuilder.Entity("NimShare.Core.Entities.LinkEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("CreatedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Emoji")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("UpdatedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("LinkEntries");
+                });
+
+            modelBuilder.Entity("NimShare.Core.Entities.LinkPrivacySettings", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("StoreFullIp")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("UpdatedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid?>("UpdatedByUserId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("LinkPrivacySettings");
+                });
+
             modelBuilder.Entity("NimShare.Core.Entities.OfficeSettings", b =>
                 {
                     b.Property<Guid>("Id")
@@ -616,17 +1198,65 @@ namespace NimShare.Api.Migrations
                     b.ToTable("OfficeSettings");
                 });
 
+            modelBuilder.Entity("NimShare.Core.Entities.PasswordResetToken", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("CreatedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(320)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("ExpiresAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("UsedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Email");
+
+                    b.HasIndex("TokenHash");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("PasswordResetTokens");
+                });
+
             modelBuilder.Entity("NimShare.Core.Entities.ShareLink", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("AllowUploads")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("AllowedEmails")
                         .HasMaxLength(2000)
                         .HasColumnType("TEXT");
 
                     b.Property<long>("CreatedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("DisplayAsGallery")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("DocumentationEnabled")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("DownloadCount")
@@ -644,11 +1274,23 @@ namespace NimShare.Api.Migrations
                     b.Property<int>("HitCount")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("IncludeSubfolders")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsPermanent")
+                        .HasColumnType("INTEGER");
+
                     b.Property<bool>("IsPublic")
                         .HasColumnType("INTEGER");
 
                     b.Property<bool>("IsRevoked")
                         .HasColumnType("INTEGER");
+
+                    b.Property<bool>("KeyStoreMode")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid?>("LandingTemplateId")
+                        .HasColumnType("TEXT");
 
                     b.Property<long?>("LastAccessAt")
                         .HasColumnType("INTEGER");
@@ -673,10 +1315,27 @@ namespace NimShare.Api.Migrations
                     b.Property<bool>("RequireEmailVerify")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("SerialNumberEncrypted")
+                        .HasMaxLength(4000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("ShowGpsMap")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid?>("SigningCertificateId")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Slug")
                         .IsRequired()
                         .HasMaxLength(64)
                         .HasColumnType("TEXT");
+
+                    b.Property<string>("SubdomainSlug")
+                        .HasMaxLength(63)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("SubfolderDepth")
+                        .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
 
@@ -684,10 +1343,18 @@ namespace NimShare.Api.Migrations
 
                     b.HasIndex("FolderId");
 
+                    b.HasIndex("LandingTemplateId");
+
                     b.HasIndex("OwnerId");
+
+                    b.HasIndex("SigningCertificateId");
 
                     b.HasIndex("Slug")
                         .IsUnique();
+
+                    b.HasIndex("SubdomainSlug")
+                        .IsUnique()
+                        .HasFilter("\"SubdomainSlug\" IS NOT NULL");
 
                     b.ToTable("ShareLinks");
                 });
@@ -701,13 +1368,27 @@ namespace NimShare.Api.Migrations
                     b.Property<long>("At")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("City")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("CountryCode")
                         .HasMaxLength(2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("DeviceType")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("IpAddress")
+                        .HasMaxLength(45)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("IpHash")
                         .IsRequired()
                         .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Isp")
+                        .HasMaxLength(200)
                         .HasColumnType("TEXT");
 
                     b.Property<int>("Kind")
@@ -718,6 +1399,9 @@ namespace NimShare.Api.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<Guid>("ShareLinkId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Timezone")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("UserAgent")
@@ -731,6 +1415,30 @@ namespace NimShare.Api.Migrations
                     b.ToTable("ShareLinkAccesses");
                 });
 
+            modelBuilder.Entity("NimShare.Core.Entities.ShareLinkReaction", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("CreatedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Emoji")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("ShareLinkId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ShareLinkId");
+
+                    b.ToTable("ShareLinkReactions");
+                });
+
             modelBuilder.Entity("NimShare.Core.Entities.SignatureAudit", b =>
                 {
                     b.Property<long>("Id")
@@ -739,6 +1447,18 @@ namespace NimShare.Api.Migrations
 
                     b.Property<long>("At")
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("City")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Country")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("DeviceType")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("IpAddress")
+                        .HasColumnType("TEXT");
 
                     b.Property<string>("IpHash")
                         .HasMaxLength(64)
@@ -755,6 +1475,9 @@ namespace NimShare.Api.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<Guid>("RequestId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Timezone")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("UserAgent")
@@ -838,6 +1561,9 @@ namespace NimShare.Api.Migrations
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasMaxLength(320)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("IpAddress")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("IpHash")
@@ -938,6 +1664,70 @@ namespace NimShare.Api.Migrations
                     b.ToTable("SignatureRequests");
                 });
 
+            modelBuilder.Entity("NimShare.Core.Entities.SigningCertificate", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("CreatedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsDefault")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsSelfIssued")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Issuer")
+                        .IsRequired()
+                        .HasMaxLength(240)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("LastUsedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("NotAfter")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("NotBefore")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("OwnerUserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<byte[]>("PfxDataEncrypted")
+                        .IsRequired()
+                        .HasColumnType("BLOB");
+
+                    b.Property<string>("SubjectCommonName")
+                        .IsRequired()
+                        .HasMaxLength(240)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Thumbprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("UseCount")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerUserId", "NotAfter");
+
+                    b.HasIndex("OwnerUserId", "Thumbprint")
+                        .IsUnique();
+
+                    b.ToTable("SigningCertificates");
+                });
+
             modelBuilder.Entity("NimShare.Core.Entities.StorageFile", b =>
                 {
                     b.Property<Guid>("Id")
@@ -999,6 +1789,9 @@ namespace NimShare.Api.Migrations
                     b.Property<int>("KeepVersions")
                         .HasColumnType("INTEGER");
 
+                    b.Property<double?>("Latitude")
+                        .HasColumnType("REAL");
+
                     b.Property<string>("LockKind")
                         .HasMaxLength(20)
                         .HasColumnType("TEXT");
@@ -1008,6 +1801,9 @@ namespace NimShare.Api.Migrations
 
                     b.Property<long?>("LockedUntil")
                         .HasColumnType("INTEGER");
+
+                    b.Property<double?>("Longitude")
+                        .HasColumnType("REAL");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -1031,6 +1827,9 @@ namespace NimShare.Api.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("Status")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("ThumbsReadyAt")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("VersionNumber")
@@ -1098,6 +1897,47 @@ namespace NimShare.Api.Migrations
                     b.ToTable("StorageFileVersions");
                 });
 
+            modelBuilder.Entity("NimShare.Core.Entities.SubdomainShareSettings", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("AzureVerificationId")
+                        .HasMaxLength(128)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("BaseDomain")
+                        .IsRequired()
+                        .HasMaxLength(253)
+                        .HasColumnType("TEXT");
+
+                    b.Property<byte[]>("CloudflareApiTokenEncrypted")
+                        .HasColumnType("BLOB");
+
+                    b.Property<string>("CloudflareZoneId")
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Enabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("OriginHost")
+                        .IsRequired()
+                        .HasMaxLength(253)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("UpdatedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid?>("UpdatedByUserId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SubdomainShareSettings");
+                });
+
             modelBuilder.Entity("NimShare.Core.Entities.UploadRequestLink", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1108,6 +1948,9 @@ namespace NimShare.Api.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<long?>("ExpiresAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsPermanent")
                         .HasColumnType("INTEGER");
 
                     b.Property<bool>("IsRevoked")
@@ -1139,9 +1982,16 @@ namespace NimShare.Api.Migrations
                     b.Property<int>("RecurringWindowDays")
                         .HasColumnType("INTEGER");
 
+                    b.Property<Guid?>("SigningCertificateId")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Slug")
                         .IsRequired()
                         .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("SubdomainSlug")
+                        .HasMaxLength(63)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("TargetFolder")
@@ -1155,12 +2005,21 @@ namespace NimShare.Api.Migrations
                     b.Property<int>("UploadCount")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("UseDateSubfolders")
+                        .HasColumnType("INTEGER");
+
                     b.HasKey("Id");
 
                     b.HasIndex("OwnerId");
 
+                    b.HasIndex("SigningCertificateId");
+
                     b.HasIndex("Slug")
                         .IsUnique();
+
+                    b.HasIndex("SubdomainSlug")
+                        .IsUnique()
+                        .HasFilter("\"SubdomainSlug\" IS NOT NULL");
 
                     b.HasIndex("TargetFolderId");
 
@@ -1173,12 +2032,18 @@ namespace NimShare.Api.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
+                    b.Property<long?>("AiConsentedAt")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("AvatarBlobPath")
                         .HasMaxLength(400)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("AvatarUrl")
                         .HasColumnType("TEXT");
+
+                    b.Property<bool>("CanUseSubdomainShares")
+                        .HasColumnType("INTEGER");
 
                     b.Property<long>("CreatedAt")
                         .HasColumnType("INTEGER");
@@ -1201,6 +2066,9 @@ namespace NimShare.Api.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("INTEGER");
 
+                    b.Property<long?>("LastLoginAt")
+                        .HasColumnType("INTEGER");
+
                     b.Property<long?>("LastSeenAt")
                         .HasColumnType("INTEGER");
 
@@ -1211,6 +2079,9 @@ namespace NimShare.Api.Migrations
                     b.Property<string>("PreferredCulture")
                         .IsRequired()
                         .HasMaxLength(5)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PreferredTimezone")
                         .HasColumnType("TEXT");
 
                     b.Property<bool>("PublicCanDelete")
@@ -1226,6 +2097,15 @@ namespace NimShare.Api.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("Role")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("ShowAvatarOnLandings")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("ShowAvatarOnPersonalShares")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("ShowAvatarOnPublicShares")
                         .HasColumnType("INTEGER");
 
                     b.Property<bool>("TotpEnabled")
@@ -1366,71 +2246,14 @@ namespace NimShare.Api.Migrations
                     b.ToTable("Webhooks");
                 });
 
-            modelBuilder.Entity("NimShare.Core.Entities.WikiPage", b =>
+            modelBuilder.Entity("NimShare.Core.Entities.AccountRequest", b =>
                 {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("TEXT");
+                    b.HasOne("NimShare.Core.Entities.User", "DecidedBy")
+                        .WithMany()
+                        .HasForeignKey("DecidedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
-                    b.Property<string>("ContentMarkdown")
-                        .IsRequired()
-                        .HasMaxLength(100000)
-                        .HasColumnType("TEXT");
-
-                    b.Property<long>("CreatedAt")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<Guid>("CreatedByUserId")
-                        .HasColumnType("TEXT");
-
-                    b.Property<Guid?>("LastEditedByUserId")
-                        .HasColumnType("TEXT");
-
-                    b.Property<Guid?>("OwnerGroupId")
-                        .HasColumnType("TEXT");
-
-                    b.Property<Guid?>("OwnerUserId")
-                        .HasColumnType("TEXT");
-
-                    b.Property<Guid?>("ParentPageId")
-                        .HasColumnType("TEXT");
-
-                    b.Property<int>("Scope")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("Slug")
-                        .IsRequired()
-                        .HasMaxLength(120)
-                        .HasColumnType("TEXT");
-
-                    b.Property<int>("SortOrder")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("Title")
-                        .IsRequired()
-                        .HasMaxLength(240)
-                        .HasColumnType("TEXT");
-
-                    b.Property<long>("UpdatedAt")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("CreatedByUserId");
-
-                    b.HasIndex("LastEditedByUserId");
-
-                    b.HasIndex("OwnerGroupId");
-
-                    b.HasIndex("OwnerUserId");
-
-                    b.HasIndex("ParentPageId");
-
-                    b.HasIndex("Scope", "OwnerGroupId");
-
-                    b.HasIndex("Scope", "OwnerUserId");
-
-                    b.ToTable("WikiPages");
+                    b.Navigation("DecidedBy");
                 });
 
             modelBuilder.Entity("NimShare.Core.Entities.ActivityEvent", b =>
@@ -1453,6 +2276,65 @@ namespace NimShare.Api.Migrations
                         .IsRequired();
 
                     b.Navigation("OwnerUser");
+                });
+
+            modelBuilder.Entity("NimShare.Core.Entities.BlockedUser", b =>
+                {
+                    b.HasOne("NimShare.Core.Entities.User", "BlockedUserRef")
+                        .WithMany()
+                        .HasForeignKey("BlockedUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("NimShare.Core.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("BlockedUserRef");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("NimShare.Core.Entities.Connector", b =>
+                {
+                    b.HasOne("NimShare.Core.Entities.User", "Owner")
+                        .WithMany()
+                        .HasForeignKey("OwnerUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Owner");
+                });
+
+            modelBuilder.Entity("NimShare.Core.Entities.Contact", b =>
+                {
+                    b.HasOne("NimShare.Core.Entities.User", "OwnerUser")
+                        .WithMany()
+                        .HasForeignKey("OwnerUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("OwnerUser");
+                });
+
+            modelBuilder.Entity("NimShare.Core.Entities.ContentReport", b =>
+                {
+                    b.HasOne("NimShare.Core.Entities.User", "Reporter")
+                        .WithMany()
+                        .HasForeignKey("ReporterUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("NimShare.Core.Entities.User", "ResolvedBy")
+                        .WithMany()
+                        .HasForeignKey("ResolvedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Reporter");
+
+                    b.Navigation("ResolvedBy");
                 });
 
             modelBuilder.Entity("NimShare.Core.Entities.CustomDomain", b =>
@@ -1505,6 +2387,17 @@ namespace NimShare.Api.Migrations
                     b.Navigation("TargetUser");
                 });
 
+            modelBuilder.Entity("NimShare.Core.Entities.EmailTemplate", b =>
+                {
+                    b.HasOne("NimShare.Core.Entities.User", "OwnerUser")
+                        .WithMany()
+                        .HasForeignKey("OwnerUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("OwnerUser");
+                });
+
             modelBuilder.Entity("NimShare.Core.Entities.FileEmbedding", b =>
                 {
                     b.HasOne("NimShare.Core.Entities.StorageFile", "File")
@@ -1516,17 +2409,36 @@ namespace NimShare.Api.Migrations
                     b.Navigation("File");
                 });
 
+            modelBuilder.Entity("NimShare.Core.Entities.FilePin", b =>
+                {
+                    b.HasOne("NimShare.Core.Entities.StorageFile", "File")
+                        .WithMany()
+                        .HasForeignKey("FileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("NimShare.Core.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("File");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("NimShare.Core.Entities.Folder", b =>
                 {
                     b.HasOne("NimShare.Core.Entities.Group", "OwnerGroup")
                         .WithMany()
                         .HasForeignKey("OwnerGroupId")
-                        .OnDelete(DeleteBehavior.Cascade);
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.HasOne("NimShare.Core.Entities.User", "OwnerUser")
                         .WithMany()
                         .HasForeignKey("OwnerUserId")
-                        .OnDelete(DeleteBehavior.Cascade);
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.HasOne("NimShare.Core.Entities.Folder", "Parent")
                         .WithMany("Children")
@@ -1601,6 +2513,28 @@ namespace NimShare.Api.Migrations
                     b.Navigation("InvitedBy");
                 });
 
+            modelBuilder.Entity("NimShare.Core.Entities.KeyStoreDocument", b =>
+                {
+                    b.HasOne("NimShare.Core.Entities.User", "OwnerUser")
+                        .WithMany()
+                        .HasForeignKey("OwnerUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("OwnerUser");
+                });
+
+            modelBuilder.Entity("NimShare.Core.Entities.KeyStoreEntry", b =>
+                {
+                    b.HasOne("NimShare.Core.Entities.User", "OwnerUser")
+                        .WithMany()
+                        .HasForeignKey("OwnerUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("OwnerUser");
+                });
+
             modelBuilder.Entity("NimShare.Core.Entities.LandingTemplate", b =>
                 {
                     b.HasOne("NimShare.Core.Entities.User", "OwnerUser")
@@ -1609,6 +2543,17 @@ namespace NimShare.Api.Migrations
                         .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("OwnerUser");
+                });
+
+            modelBuilder.Entity("NimShare.Core.Entities.PasswordResetToken", b =>
+                {
+                    b.HasOne("NimShare.Core.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("NimShare.Core.Entities.ShareLink", b =>
@@ -1623,23 +2568,48 @@ namespace NimShare.Api.Migrations
                         .HasForeignKey("FolderId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("NimShare.Core.Entities.LandingTemplate", "LandingTemplate")
+                        .WithMany()
+                        .HasForeignKey("LandingTemplateId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("NimShare.Core.Entities.User", "Owner")
                         .WithMany("ShareLinks")
                         .HasForeignKey("OwnerId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("NimShare.Core.Entities.SigningCertificate", "SigningCertificate")
+                        .WithMany()
+                        .HasForeignKey("SigningCertificateId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.Navigation("File");
 
                     b.Navigation("Folder");
 
+                    b.Navigation("LandingTemplate");
+
                     b.Navigation("Owner");
+
+                    b.Navigation("SigningCertificate");
                 });
 
             modelBuilder.Entity("NimShare.Core.Entities.ShareLinkAccess", b =>
                 {
                     b.HasOne("NimShare.Core.Entities.ShareLink", "ShareLink")
                         .WithMany("Accesses")
+                        .HasForeignKey("ShareLinkId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ShareLink");
+                });
+
+            modelBuilder.Entity("NimShare.Core.Entities.ShareLinkReaction", b =>
+                {
+                    b.HasOne("NimShare.Core.Entities.ShareLink", "ShareLink")
+                        .WithMany("Reactions")
                         .HasForeignKey("ShareLinkId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -1712,6 +2682,17 @@ namespace NimShare.Api.Migrations
                     b.Navigation("SourceFile");
                 });
 
+            modelBuilder.Entity("NimShare.Core.Entities.SigningCertificate", b =>
+                {
+                    b.HasOne("NimShare.Core.Entities.User", "Owner")
+                        .WithMany()
+                        .HasForeignKey("OwnerUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Owner");
+                });
+
             modelBuilder.Entity("NimShare.Core.Entities.StorageFile", b =>
                 {
                     b.HasOne("NimShare.Core.Entities.Folder", "FolderRef")
@@ -1771,12 +2752,19 @@ namespace NimShare.Api.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("NimShare.Core.Entities.SigningCertificate", "SigningCertificate")
+                        .WithMany()
+                        .HasForeignKey("SigningCertificateId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("NimShare.Core.Entities.Folder", "TargetFolderRef")
                         .WithMany()
                         .HasForeignKey("TargetFolderId")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Owner");
+
+                    b.Navigation("SigningCertificate");
 
                     b.Navigation("TargetFolderRef");
                 });
@@ -1828,45 +2816,6 @@ namespace NimShare.Api.Migrations
                     b.Navigation("OwnerUser");
                 });
 
-            modelBuilder.Entity("NimShare.Core.Entities.WikiPage", b =>
-                {
-                    b.HasOne("NimShare.Core.Entities.User", "CreatedByUser")
-                        .WithMany()
-                        .HasForeignKey("CreatedByUserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("NimShare.Core.Entities.User", "LastEditedByUser")
-                        .WithMany()
-                        .HasForeignKey("LastEditedByUserId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("NimShare.Core.Entities.Group", "OwnerGroup")
-                        .WithMany()
-                        .HasForeignKey("OwnerGroupId")
-                        .OnDelete(DeleteBehavior.Cascade);
-
-                    b.HasOne("NimShare.Core.Entities.User", "OwnerUser")
-                        .WithMany()
-                        .HasForeignKey("OwnerUserId")
-                        .OnDelete(DeleteBehavior.Cascade);
-
-                    b.HasOne("NimShare.Core.Entities.WikiPage", "ParentPage")
-                        .WithMany()
-                        .HasForeignKey("ParentPageId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.Navigation("CreatedByUser");
-
-                    b.Navigation("LastEditedByUser");
-
-                    b.Navigation("OwnerGroup");
-
-                    b.Navigation("OwnerUser");
-
-                    b.Navigation("ParentPage");
-                });
-
             modelBuilder.Entity("NimShare.Core.Entities.Folder", b =>
                 {
                     b.Navigation("Children");
@@ -1884,6 +2833,8 @@ namespace NimShare.Api.Migrations
             modelBuilder.Entity("NimShare.Core.Entities.ShareLink", b =>
                 {
                     b.Navigation("Accesses");
+
+                    b.Navigation("Reactions");
                 });
 
             modelBuilder.Entity("NimShare.Core.Entities.SignatureRequest", b =>

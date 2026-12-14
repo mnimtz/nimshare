@@ -624,6 +624,10 @@ using (var scope = app.Services.CreateScope())
             // Damit erledigen sich die drei bisherigen ad-hoc Rescue-Pfade
             // (Folders.IsPrivate/LinkEntries/InstanceCas) systematisch für
             // alle künftigen Migrations desselben Musters.
+            // v1.12.25: Migrationen V177–V211 sind zu V212_Baseline gebündelt.
+            // Bestands-DBs bekommen die Basis nur eingetragen (nach Prüfung
+            // jeder Tabelle/Spalte gegen das Modell), nie ausgeführt.
+            await StampBaselineOverExistingSchemaAsync(db);
             await PreStampAlreadyAppliedMigrationsAsync(db);
             await db.Database.MigrateAsync();
             var pendingAfter = (await db.Database.GetPendingMigrationsAsync()).ToList();
@@ -1396,6 +1400,48 @@ static async Task BootstrapFreshSqliteDatabaseAsync(NimShareDbContext db)
         await StampMigrationAsync(db, migId);
 
     Console.Error.WriteLine($"[STARTUP] Neue leere Datenbank: Schema aus dem Modell angelegt, {migAsm.Migrations.Count} Migrationen gestempelt.");
+}
+
+// v1.12.25: Brücke vom alten Migrationsstand (V177–V211, auf zwei Projekte
+// verteilt, veralteter Snapshot) zur gebündelten Basis V212_Baseline.
+// Neue, leere DBs bekommen das Schema über BootstrapFreshSqliteDatabaseAsync
+// bzw. die Basis-Migration selbst. Bestehende DBs (Produktion) haben das
+// Schema bereits; dort wird die Basis nur in die History eingetragen.
+// Vorher wird jede Tabelle und Spalte des Modells gegen die DB geprüft;
+// Abweichungen landen sichtbar in StartupState (/diagnostics, Admin-Banner).
+static async Task StampBaselineOverExistingSchemaAsync(NimShareDbContext db)
+{
+    var baselineId = db.Database.GetMigrations().FirstOrDefault(m => m.EndsWith("_V212_Baseline", StringComparison.Ordinal));
+    if (baselineId is null) return;
+    var pending = (await db.Database.GetPendingMigrationsAsync()).ToList();
+    if (!pending.Contains(baselineId)) return;
+    if (!await TableExistsAsync(db, "Users")) return; // leere DB → Migrate legt alles an
+
+    var missingTables = new List<string>();
+    var missingColumns = new List<string>();
+    foreach (var table in db.Model.GetRelationalModel().Tables)
+    {
+        if (!await TableExistsAsync(db, table.Name)) { missingTables.Add(table.Name); continue; }
+        foreach (var col in table.Columns)
+        {
+            if (!await ColumnExistsAsync(db, table.Name, col.Name)) missingColumns.Add($"{table.Name}.{col.Name}");
+        }
+    }
+    if (missingTables.Count > 0)
+    {
+        var msg = $"Baseline nicht gestempelt — Tabellen fehlen: {string.Join(", ", missingTables)}. Diese Datenbank ist älter als v1.12.24; bitte zuerst v1.12.24 einspielen.";
+        Console.Error.WriteLine("[STARTUP] " + msg);
+        NimShare.Api.Controllers.StartupState.Add(msg);
+        return;
+    }
+    if (missingColumns.Count > 0)
+    {
+        var msg = $"Schema weicht vom Modell ab, fehlende Spalten: {string.Join(", ", missingColumns)}";
+        Console.Error.WriteLine("[STARTUP] ⚠ " + msg);
+        NimShare.Api.Controllers.StartupState.Add(msg);
+    }
+    await StampMigrationAsync(db, baselineId);
+    Console.Error.WriteLine($"[STARTUP] Bestehendes Schema geprüft, {baselineId} gestempelt (nicht ausgeführt).");
 }
 
 static async Task StampMigrationAsync(NimShareDbContext db, string migId)
