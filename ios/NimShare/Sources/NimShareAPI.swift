@@ -328,6 +328,26 @@ final class NimShareAPI: ObservableObject {
         return (data, filename)
     }
 
+    // v2.0.4: Marcus vermisste auf dem abgeschlossenen Signatur-Screen einen
+    // Weg, den forensischen Audit-Bericht (IP/Zeitstempel/Gerät/Standort je
+    // Ereignis) einzusehen — Web hat das schon lange (/signatures/{id}/audit
+    // + JSON-Export), iOS bot dafür nie einen Einstieg. Gleicher JSON-Export
+    // wie Web, als Datei zum Teilen/Öffnen.
+    func downloadAuditReport(_ id: UUID) async throws -> (Data, String) {
+        let req = request("GET", "api/v1/signatures/\(id)/audit")
+        let (data, resp) = try await perform(req)
+        var filename = "nimshare-audit-\(id.uuidString).json"
+        if let cd = resp.value(forHTTPHeaderField: "Content-Disposition") {
+            if let range = cd.range(of: "filename=\"") {
+                let rest = cd[range.upperBound...]
+                if let end = rest.firstIndex(of: "\"") {
+                    filename = String(rest[..<end])
+                }
+            }
+        }
+        return (data, filename)
+    }
+
     // Delete für Signatur-Vorgänge (Web-UI hat sig.confirm_delete).
     func deleteSignatureRequest(_ id: UUID) async throws {
         let req = request("DELETE", "api/v1/signatures/\(id)")
@@ -649,6 +669,10 @@ final class NimShareAPI: ObservableObject {
         // v1.11.50: explizites "läuft nie ab" — Default false, damit ein
         // fehlendes expiresAt serverseitig auf +8 Wochen defaultet.
         let isPermanent: Bool
+        // v2.0.8 (Server v1.12.12): Ordner-Links — Unterordner rekursiv
+        // einbeziehen + optionale maximale Tiefe (nil = unbegrenzt).
+        let includeSubfolders: Bool?
+        let subfolderDepth: Int?
 
         // v1.10.169: expliziter init mit Defaults. Swift's synthesized
         // memberwise init verschluckt sich an inline `= nil`-Defaults auf
@@ -660,7 +684,8 @@ final class NimShareAPI: ObservableObject {
              notifyOnAccess: Bool, signingCertificateId: UUID?,
              displayAsGallery: Bool? = nil, allowUploads: Bool? = nil,
              subdomainSlug: String? = nil, serialNumber: String? = nil,
-             isPermanent: Bool = false) {
+             isPermanent: Bool = false,
+             includeSubfolders: Bool? = nil, subfolderDepth: Int? = nil) {
             self.fileId = fileId
             self.folderId = folderId
             self.slug = slug
@@ -675,6 +700,8 @@ final class NimShareAPI: ObservableObject {
             self.subdomainSlug = subdomainSlug
             self.serialNumber = serialNumber
             self.isPermanent = isPermanent
+            self.includeSubfolders = includeSubfolders
+            self.subfolderDepth = subfolderDepth
         }
     }
     /// Create a share link with default options (no password, no expiry, no
@@ -1163,14 +1190,17 @@ final class NimShareAPI: ObservableObject {
                              allowUploads: Bool? = nil,
                              subdomainSlug: String? = nil,
                              serialNumber: String? = nil,
-                             isPermanent: Bool = false) async throws -> ShareLinkDto {
+                             isPermanent: Bool = false,
+                             includeSubfolders: Bool? = nil,
+                             subfolderDepth: Int? = nil) async throws -> ShareLinkDto {
         let body = try Self.jsonEncoder.encode(CreateShareLinkBody(
             fileId: fileId, folderId: folderId, slug: slug, password: password,
             maxDownloads: maxDownloads, expiresAt: expiresAt, message: message,
             notifyOnAccess: notifyOnAccess, signingCertificateId: signingCertificateId,
             displayAsGallery: displayAsGallery, allowUploads: allowUploads,
             subdomainSlug: subdomainSlug, serialNumber: serialNumber,
-            isPermanent: isPermanent))
+            isPermanent: isPermanent,
+            includeSubfolders: includeSubfolders, subfolderDepth: subfolderDepth))
         let req = request("POST", "api/v1/links", body: body, contentType: "application/json")
         let (data, _) = try await perform(req)
         return try decode(ShareLinkDto.self, data)
@@ -1279,13 +1309,18 @@ final class NimShareAPI: ObservableObject {
         let req = request("DELETE", "api/v1/me", body: bodyData, contentType: "application/json")
         let (data, resp): (Data, HTTPURLResponse)
         do {
-            guard let (d, r) = try? await URLSession.shared.data(for: req),
-                  let http = r as? HTTPURLResponse else {
+            // v2.0.7 (Audit): das frühere try? schluckte JEDEN Fehler vor den
+            // Cancellation-Catches — die waren toter Code, ein Abbruch kam als
+            // "No HTTP response" an. Jetzt propagieren Fehler in die Catches.
+            let (d, r) = try await URLSession.shared.data(for: req)
+            guard let http = r as? HTTPURLResponse else {
                 throw ApiError.network("No HTTP response")
             }
             (data, resp) = (d, http)
         } catch is CancellationError { throw CancellationError() }
         catch let u as URLError where u.code == .cancelled { throw CancellationError() }
+        catch let e as ApiError { throw e }
+        catch { throw ApiError.network(error.localizedDescription) }
         if resp.statusCode == 401 {
             if let problem = try? Self.jsonDecoder.decode(ProblemDetailsDto.self, from: data),
                let detail = problem.detail {

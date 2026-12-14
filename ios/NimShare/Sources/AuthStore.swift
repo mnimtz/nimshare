@@ -15,6 +15,11 @@ final class AuthStore: ObservableObject {
     @Published var serverURL: URL?
     @Published var api: NimShareAPI?
 
+    /// v2.0.5: Optionales biometrisches App-Schloss (Face ID / Touch ID).
+    /// true = eine bestehende Sitzung ist gesperrt und muss vor Nutzung
+    /// biometrisch entsperrt werden. Rein lokal, kein Server-Gegenpart.
+    @Published var isLocked = false
+
     // v1.10.165: AI-Consent-Cache (Apple 5.1.1(i)). nil = noch nicht geladen,
     // false = User hat abgelehnt oder noch nie zugestimmt, true = zugestimmt.
     // Wird bei bootstrap + Login geladen und nach setAiConsent aktualisiert.
@@ -66,13 +71,18 @@ final class AuthStore: ObservableObject {
     /// zweiten Gerät widerrufener Consent hier lokal spiegelt und das
     /// Consent-Sheet automatisch aufgeht statt einer rohen 403-Fehlermeldung.
     func handleServerErrorForAiConsent(_ error: Error) -> Bool {
-        // v1.11.55: die alte "http 403"-Substring-Prüfung matchte nie —
-        // String(describing:) auf ApiError.http(403, ...) liefert "http(403, ...)"
-        // ohne Leerzeichen. Jeder rohe 403 auf einem AI-Endpoint (nicht nur der
-        // spezifische ai_consent_required-Body) soll das Consent-Sheet öffnen.
-        if case .http(403, _) = error as? ApiError {
-            aiConsented = false
-            return true
+        // v1.11.55: die alte "http 403"-Substring-Prüfung matchte nie (Format von
+        // String(describing:)) — damals wurde deshalb JEDER 403 zum Consent-Sheet.
+        // v2.0.7 (Audit): das trappte bei echten 403ern (Rechte/WAF) in einer
+        // Consent→Retry→Consent-Schleife. Jetzt wird der Body DIREKT aus dem
+        // ApiError gezogen und nur der echte Server-Marker "ai_consent_required"
+        // (AiConsentController.ErrorCode, garantiert im 403-Body) öffnet das Sheet.
+        if case let .http(403, body) = error as? ApiError {
+            if (body ?? "").contains("ai_consent_required") {
+                aiConsented = false
+                return true
+            }
+            return false // echter 403 → normale Fehlermeldung statt Consent-Loop
         }
         let s = String(describing: error).lowercased()
         if s.contains("ai_consent_required") {
@@ -87,6 +97,7 @@ final class AuthStore: ObservableObject {
     private let tokenKey = "nimshare.jwt"
     private let lastEmailKey = "nimshare.lastEmail"
     private let rememberKey = "nimshare.rememberCredentials"
+    private let biometricLockKey = "nimshare.biometricLock"
 
     /// v1.10.59: Werksseitig eingestellte Standard-URL. Marcus's Vorgabe.
     /// User kann via "Server ändern" trotzdem umschalten wenn nötig.
@@ -110,6 +121,30 @@ final class AuthStore: ObservableObject {
         set { defaults.set(newValue, forKey: rememberKey) }
     }
 
+    /// v2.0.5: Nutzer-Opt-in für das biometrische App-Schloss. Default false.
+    var biometricLockEnabled: Bool {
+        get { defaults.bool(forKey: biometricLockKey) }
+        set { defaults.set(newValue, forKey: biometricLockKey) }
+    }
+
+    /// Sperrt eine bestehende Sitzung, wenn das Schloss aktiviert ist
+    /// (App-Start / Rückkehr aus dem Hintergrund).
+    /// v2.0.7 (Audit): Gate auf canAuthenticate (Biometrie ODER Passcode) statt
+    /// nur Biometrie — sonst deaktivierte ein Face-ID-Lockout (5 Fehlversuche,
+    /// bewusst provozierbar) das Schloss komplett, obwohl der Unlock-Pfad den
+    /// Passcode-Fallback beherrscht.
+    func lockIfEnabled() {
+        guard state == .signedIn, biometricLockEnabled, BiometricAuth.canAuthenticate else { return }
+        isLocked = true
+    }
+
+    /// Führt die Biometrie aus; bei Erfolg wird entsperrt. true = entsperrt.
+    func unlock() async -> Bool {
+        let ok = await BiometricAuth.authenticate(reason: String(localized: "NimShare entsperren"))
+        if ok { isLocked = false }
+        return ok
+    }
+
     func bootstrap() async {
         // v1.10.59: Wenn kein Server konfiguriert ist, den default nutzen
         // statt auf einen expliziten Setup-Screen zu warten. Marcus's
@@ -129,6 +164,7 @@ final class AuthStore: ObservableObject {
                 let me = try await api.me()
                 user = me
                 state = .signedIn
+                lockIfEnabled()
                 Task { await refreshAiConsent() }
                 return
             } catch ApiError.notAuthorized {
@@ -145,6 +181,7 @@ final class AuthStore: ObservableObject {
                 // Token und tun so als wären wir signedIn. Beim nächsten
                 // API-Call kommt der echte Auth-Check.
                 state = .signedIn
+                lockIfEnabled()
                 return
             }
         }
@@ -210,7 +247,11 @@ final class AuthStore: ObservableObject {
         Keychain.remove(forKey: tokenKey)
         api?.setToken(nil)
         user = nil
+        isLocked = false
         state = .needsLogin
+        // v2.0.7 (Audit): heruntergeladene Previews/ZIPs dürfen den Logout
+        // nicht überleben — komplettes nimshare-tmp wegräumen.
+        TmpFile.cleanupAll()
     }
 
     func changeServer() {
