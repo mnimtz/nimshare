@@ -26,6 +26,8 @@ public class StorageOptions
 public class BlobStorageService : IBlobStorageService
 {
     private readonly BlobServiceClient _serviceClient;
+
+    public string StorageOrigin => _serviceClient.Uri.GetLeftPart(UriPartial.Authority);
     private readonly StorageOptions _options;
     private readonly StorageSharedKeyCredential? _sharedKey;
 

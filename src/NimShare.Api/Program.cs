@@ -922,6 +922,12 @@ app.UseForwardedHeaders(fwd);
 // Header werden vor dem Response-Start gesetzt, gelten also auch für statische Dateien.
 // (Eine restriktive Content-Security-Policy wäre der nächste Schritt, braucht aber einen
 // Testlauf gegen die Inline-Skripte der Views — daher hier bewusst noch nicht gesetzt.)
+// v1.12.31: Formular-Downloads (POST /s/{slug}, /s/{slug}/f/{id}) leiten per 302 auf eine
+// SAS-Adresse im Blob-Speicher weiter. Browser wenden form-action auch auf dieses Ziel an —
+// ohne den Speicher-Host in der Regel startete seit v1.12.25 kein Download mehr.
+var storageOrigin = app.Services.GetRequiredService<IBlobStorageService>().StorageOrigin;
+var csp = "object-src 'none'; base-uri 'self'; form-action 'self' https://login.microsoftonline.com"
+    + (string.IsNullOrEmpty(storageOrigin) ? "" : " " + storageOrigin) + "; frame-ancestors 'self'";
 app.Use(async (ctx, next) =>
 {
     var h = ctx.Response.Headers;
@@ -932,7 +938,7 @@ app.Use(async (ctx, next) =>
     // (<object>/<embed>), fremde <base>-Ziele und Formular-Absendungen an fremde
     // Hosts — ohne die Inline-Skripte der Views anzufassen. script-src folgt,
     // sobald die Inline-Skripte mit Nonces versehen sind.
-    h["Content-Security-Policy"] = "object-src 'none'; base-uri 'self'; form-action 'self' https://login.microsoftonline.com; frame-ancestors 'self'";
+    h["Content-Security-Policy"] = csp;
     await next();
 });
 

@@ -3,6 +3,12 @@ namespace NimShare.Api.Services;
 public interface IBlobStorageService
 {
     /// <summary>
+    /// Herkunft (Schema, Host, Port) des Blob-Speichers, auf den Download-Links weiterleiten.
+    /// Gehört in die CSP-Regel form-action: Formular-Downloads leiten dorthin weiter (v1.12.31).
+    /// </summary>
+    string StorageOrigin => "";
+
+    /// <summary>
     /// Creates the container if it doesn't exist yet. Idempotent — safe to call on every startup.
     /// </summary>
     Task EnsureContainerAsync(CancellationToken ct = default);

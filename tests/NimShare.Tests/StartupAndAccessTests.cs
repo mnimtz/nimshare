@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using NimShare.Api.Services;
 using NimShare.Core.Entities;
 
 namespace NimShare.Tests;
@@ -189,6 +190,20 @@ public class SecurityHardeningTests
         var res = await f.CreateClient().GetAsync("/login");
         Assert.True(res.Headers.Contains("Content-Security-Policy"));
         Assert.Contains("object-src 'none'", string.Join(";", res.Headers.GetValues("Content-Security-Policy")));
+    }
+
+    [Fact]
+    public async Task CSP_erlaubt_Weiterleitung_von_Formular_Downloads_in_den_Blob_Speicher()
+    {
+        // v1.12.31: Download-Formulare leiten per 302 in den Blob-Speicher weiter; fehlt dessen
+        // Host in form-action, blockiert der Browser den Download (Regression aus v1.12.25).
+        using var f = new NimShareFactory();
+        var origin = f.Services.GetRequiredService<IBlobStorageService>().StorageOrigin;
+        Assert.False(string.IsNullOrEmpty(origin));
+        var res = await f.CreateClient().GetAsync("/login");
+        var csp = string.Join(";", res.Headers.GetValues("Content-Security-Policy"));
+        var formAction = csp.Split(';').Select(x => x.Trim()).Single(x => x.StartsWith("form-action "));
+        Assert.Contains(origin, formAction.Split(' '));
     }
 }
 

@@ -12,6 +12,7 @@ public sealed class InMemoryBlobStorage : IBlobStorageService
     public Task EnsureCorsAsync(CancellationToken ct = default) => Task.CompletedTask;
     public UploadTicket CreateUploadTicket(string blobPath, TimeSpan? ttl = null)
         => new(new Uri("https://blob.test/" + blobPath), "PUT", DateTimeOffset.UtcNow.AddMinutes(15));
+    public string StorageOrigin => "https://blob.test";
     public Uri CreateDownloadSas(string blobPath, string originalFilename, string contentType, TimeSpan? ttl = null)
         => new("https://blob.test/" + blobPath + "?download");
     public Uri CreateInlineSas(string blobPath, string contentType, TimeSpan? ttl = null)
