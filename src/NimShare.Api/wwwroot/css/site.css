@@ -2667,6 +2667,11 @@ label { color: var(--ink-2); font-weight: 500; }
 
 /* Gemeinsame Linien-Icons (NimIcons) */
 .ni { display: inline-block; vertical-align: -3px; flex-shrink: 0; }
+/* v1.12.32: Die globale Regel `svg { max-width: 100%; height: auto }` liess Linien-Symbole
+   in schrumpfenden Knöpfen (Zeilenaktionen der Ablage) auf 0 px fallen; die Knöpfe waren
+   unsichtbar. Symbole behalten immer ihre Grösse aus width/height. */
+svg.ni, svg.fm-svg { max-width: none; }
+.fm-row-actions button { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; }
 .btn .ni, .fm-btn .ni { vertical-align: middle; }
 .ni-tile { width: 40px; height: 40px; border-radius: 11px; background: var(--tw-faint-blue); color: var(--tw-accent); display: grid; place-items: center; flex-shrink: 0; }
 .ni-tile-lg { width: 56px; height: 56px; border-radius: 15px; }
